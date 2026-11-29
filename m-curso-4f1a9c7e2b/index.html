@@ -428,7 +428,7 @@ function estiloTexto(c,L,yBase,cap){ const m=METAL[L.cor]; if(!m) return corAd(L
 const CORES = [['Preto','#111111'],['Branco','#d4d4d4'],['Amarelo','#F5C400'],['Laranja','#ee7a1a'],['Vermelho','#c8202b'],['Rosa','#e86a9a'],['Roxo','#6a3fb0'],['Azul','#1d5fc4'],['Azul claro','#4fb3e8'],['Verde','#1f9d55'],['Cinza','#8a8d90']];
 
 const S = {corSlot:{1:'#ffffff',2:'prata'}, evaCor:'#111111', camadas:[], sel:null, info:null, cat:null, catalogo:null, imgs:{}, nextId:1};
-let FW, FH, mascara;
+let FW, FH, mascara; window.__S=S;
 const folha = document.createElement('canvas');           // textura (o que vai no protetor)
 const mascarada = document.createElement('canvas');
 const alturaRaw = document.createElement('canvas'), alturaFin = document.createElement('canvas');   // mapa de relevo: adesivo = 0,3 mm acima do EVA
@@ -1028,7 +1028,8 @@ let grupoAtual=null;
   window.__posTam=f=>{ if(!pos||pos.tipo==='texto') return;   // texto: tamanho fixo (so existe o que ja foi impresso)
     const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
   dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
-    if(pos){ const p=pontoDe(hitDe(e)); if(p){ off=[pos.x-p[0],pos.y-p[1]]; arr=true; try{ dom.setPointerCapture(e.pointerId); }catch(x){} } } });
+    if(pos){ const p=pontoDe(hitDe(e)); if(p){ if(!acerta(pos,p)){ const L0=camadaEm(p); if(L0&&L0!==pos){ pos=L0; S.sel=L0.id; window.__modoPos&&window.__modoPos(true,L0.tipo==='texto'?'o nome':(L0.origem==='sorriso'?'o sorriso':'o logotipo')); redesenhar(); } }      /* em modo posicionar, tocar em OUTRA peca passa a mover essa peca */
+        off=[pos.x-p[0],pos.y-p[1]]; arr=true; try{ dom.setPointerCapture(e.pointerId); }catch(x){} } } });
   dom.addEventListener('pointermove',e=>{ if(!(pos&&arr)) return; const p=pontoDe(hitDe(e)); if(!p) return; const W=S.info.folha_mm[0],H=S.info.folha_mm[1]; { const m=medir(pos), hx=Math.max(0,(W-m.w)/2), hy=Math.max(0,(H-m.h)/2); pos.x=Math.max(W/2-hx,Math.min(W/2+hx,p[0]+off[0])); pos.y=Math.max(H/2-hy,Math.min(H/2+hy,p[1]+off[1])); } pos.moved=true; redesenhar(); });   // a peca nunca sai da faixa
   dom.addEventListener('pointerup',e=>{ if(pos){ arr=false; dn=null; return; } if(!dn) return; const d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y), dt=performance.now()-dn.t; dn=null; if(d>=8||dt>=400) return;
     const agora=performance.now(), pt={clientX:e.clientX,clientY:e.clientY};
