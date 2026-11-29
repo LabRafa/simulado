@@ -1129,7 +1129,7 @@ let grupoAtual=null;
   const hitDe=e=>{ if(!grupoAtual) return null; const r=dom.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),cam); return ray.intersectObject(grupoAtual,true)[0]; };
   const pontoDe=h=>(h&&h.object.name==='faixa'&&h.uv)?[h.uv.x*S.info.folha_mm[0],h.uv.y*S.info.folha_mm[1]]:null;
   let _ult={x:0,y:0,id:0,t:0};
-  const camadaEm=(p,ciclo)=>{ if(!p) return null; const rev=[...S.camadas].reverse(), todas=rev.filter(l=>acertaPix(l,p)); let L=todas[0]||rev.find(l=>acerta(l,p))||null; if(!L) return null;
+  const camadaEm=(p,ciclo)=>{ if(!p) return null; const rev=[...S.camadas].reverse(), todas=rev.filter(l=>acertaPix(l,p)); let L=todas[0]||rev.find(l=>acerta(l,p))||rev.find(l=>acerta(Object.assign({},l,{h:l.h+8,largura_mm:(l.largura_mm||0)+8}),p))||null; if(!L) return null;      /* tocou perto de um desenho fino: seleciona mesmo assim */
     if(ciclo){ const agora=performance.now(); if(todas.length>1&&_ult.id&&agora-_ult.t<5000&&Math.hypot(p[0]-_ult.x,p[1]-_ult.y)<3){ const i=todas.findIndex(l=>l.id===_ult.id); if(i>=0) L=todas[(i+1)%todas.length]; } _ult={x:p[0],y:p[1],id:L.id,t:agora}; }      /* tocar de novo no mesmo ponto troca para a peca de baixo */
     return L; };
   const avisaSel=L=>{ if(L&&window.__toast) window.__toast('Selecionado: '+(L.tipo==='texto'?'o nome':(L.nome||'logotipo'))); };
