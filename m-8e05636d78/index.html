@@ -365,7 +365,8 @@ const alfaEva=()=>1-0.7*Math.min(1,Math.max(0,(ajAtual().translucido||0)));     
 
 /* ---------- utilidades ---------- */
 const guardar = () => { try{ localStorage.setItem('protetor3d_v3', JSON.stringify({evaCor:S.evaCor, cor1:S.cor1||null, camadas:S.camadas.filter(l=>!l.logo)})); }catch(e){} };
-const carregar = () => { try{ return JSON.parse(localStorage.getItem('protetor3d_v3')||'null'); }catch(e){ return null; } };
+const carregar = () => { try{ if(/[?&]novo/.test(location.search)){ localStorage.removeItem('protetor3d_v3'); try{ history.replaceState(null,'',location.pathname+location.search.replace(/([?&])novo(=[^&]*)?&?/,'$1').replace(/[?&]$/,'')+location.hash); }catch(e){} return null; }   // ?novo = comeca do zero (so apaga o salvo desse aparelho; recarregar depois volta a salvar normalmente)
+  return JSON.parse(localStorage.getItem('protetor3d_v3')||'null'); }catch(e){ return null; } };
 const capRef = {};
 function altCaixa(fam){ if(capRef[fam]) return capRef[fam];
   const c=document.createElement('canvas').getContext('2d'); c.font=`100px "${fam}"`;
@@ -952,6 +953,8 @@ async function iniciar(){
   S.camadas.forEach(L=>{ if(L.tipo==='texto') L.h=altFonte(L.fonte); });      // projeto salvo antes da trava: volta ao tamanho fixo da fonte
   if(!slotL(1)){ await carregaFonte(cat.fontes[0]); S.fonteSel=S.fonteSel||cat.fontes[0]; await criaSlot(1,'SEU NOME',true); arrumaSlots(); }
   { const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; $('#t2').value=b?b.texto:''; if(a) S.corSlot[1]=a.cor; if(b) S.corSlot[2]=b.cor; montaCoresSlot(1); montaCoresSlot(2); }
+  { const W=S.info.folha_mm[0], H=S.info.folha_mm[1];      // cura: peca salva fora da faixa (arrastada pra fora) volta pro lugar
+    for(const L of S.camadas){ if(!(L.x>=0&&L.x<=W&&L.y>=0&&L.y<=H)){ L.x=W/2; L.y=H/2; } else { try{ const m=medir(L), hx=Math.max(0,(W-m.w)/2), hy=Math.max(0,(H-m.h)/2); L.x=Math.max(W/2-hx,Math.min(W/2+hx,L.x)); L.y=Math.max(H/2-hy,Math.min(H/2+hy,L.y)); }catch(e){} } } }
   redesenhar();
 }
 
