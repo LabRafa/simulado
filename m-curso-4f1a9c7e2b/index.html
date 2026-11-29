@@ -318,6 +318,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="sorriso">
       <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um sorriso para colar no protetor. Depois posicione e ajuste o tamanho.</p>
       <div id="g-sorriso" role="list"></div>
+      <button class="apagar" id="b-apagar-sorriso" hidden>Remover o sorriso</button>
       <div class="posicao" id="pos-sorriso"></div>
     </section>
   </div></aside>`;
@@ -330,7 +331,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
   { const SORRISOS=[{nome:'Sorriso com presas',arq:'assets/sorriso/arcada-superior.png'}]; const g=document.getElementById('g-sorriso');
     SORRISOS.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt=""><span>'+t.nome+'</span>';
-      b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o sorriso'); } }; g.append(b); }); }
+      b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__origemLogo='sorriso'; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__origemLogo=null; },4000); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o sorriso'); } }; g.append(b); }); }
 
   fetch('assets/times/times.json').then(r=>r.json()).then(L=>{ const g=document.getElementById('g-times'); L.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar o escudo do '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt="" loading="lazy"><span>'+t.nome+'</span>'; b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); window.__toast&&window.__toast('Escudo do '+t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o escudo'); } }; g.append(b); }); }).catch(()=>{});
 
@@ -373,7 +374,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
   window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; document.getElementById('sh-menos').hidden=document.getElementById('sh-mais').hidden=(que==='o nome'); };
   document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim(); document.getElementById('sh-apagar').onclick=()=>window.__posApagar();
-  document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo();   // toque no protetor/nome/logo abre o painel certo
+  document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo(); document.getElementById('b-apagar-sorriso').onclick=()=>window.__apagarLogo();   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
   // nome da cor escolhida em cada grupo
@@ -382,7 +383,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     const set=(id,t)=>{ const e=document.getElementById(id); if(e&&e.textContent!==t) e.textContent=t; };
     set('n-ext',nome('g-ext')); set('n-int',nome('g-int')||'igual à externa'); set('n-ad',nome('g-ad'));
     if(window.__fundoAtual){ const fa=window.__fundoAtual(); const rot={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul',academia:'Academia'}[fa]||fa; set('n-fundo',rot); sh.querySelectorAll('.fundo-op').forEach(b=>b.classList.toggle('ativa',b.dataset.f===fa)); }
-    if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!e.logo; }
+    if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!e.logo; document.getElementById('b-apagar-sorriso').hidden=!e.logo; }
     if(aberta) sh.querySelectorAll('.cor').forEach(b=>{ const t=(b.title||'cor').split(' (')[0]; if(b.getAttribute('aria-label')!==t) b.setAttribute('aria-label',t); b.setAttribute('aria-pressed',b.classList.contains('ativa')); });
   }
   setInterval(sync,500); sync();
@@ -791,7 +792,7 @@ function logoOriginal(img){      // 29/11/2026 (Rafael): o logotipo entra EXATAM
 function addLogo(img){
   const out=logoOriginal(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
   const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
-  const asp=out.width/out.height, hh=Math.min(18,LOGO_LARG_MAX/asp); nova({tipo:'adesivo',logo:true,arquivo:chave,nome:'Logotipo do cliente',largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff'});   // tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
+  const asp=out.width/out.height, hh=Math.min(18,LOGO_LARG_MAX/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:'Logotipo do cliente',largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff'});   // tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
   $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado como foi enviado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
 async function pdfParaImagem(f){      // PDF: renderiza a 1a pagina em alta (2000 px) com fundo transparente, sem mexer no desenho
   if(!window.pdfjsLib){ await new Promise((ok,err)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload=ok; sc.onerror=err; document.head.append(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
@@ -1013,8 +1014,8 @@ let grupoAtual=null;
   const pontoDe=h=>(h&&h.object.name==='faixa'&&h.uv)?[h.uv.x*S.info.folha_mm[0],h.uv.y*S.info.folha_mm[1]]:null;
   const camadaEm=p=>p?[...S.camadas].reverse().find(l=>acerta(l,p)):null;
   const cli=()=>document.body.classList.contains('cliente');
-  function simples(e){ if(!cli()||!window.__abrirPainel) return; const h=hitDe(e); if(!h) return; let alvo='cores'; const L=camadaEm(pontoDe(h)); if(L){ S.sel=L.id; alvo=(L.tipo==='adesivo'&&L.logo)?'logo':'nome'; } window.__abrirPainel(alvo); }
-  function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':'o logotipo'); }
+  function simples(e){ if(!cli()||!window.__abrirPainel) return; const h=hitDe(e); if(!h) return; let alvo='cores'; const L=camadaEm(pontoDe(h)); if(L){ S.sel=L.id; alvo=(L.tipo==='adesivo'&&L.logo)?(L.origem==='sorriso'?'sorriso':'logo'):'nome'; } window.__abrirPainel(alvo); }
+  function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':(L.origem==='sorriso'?'o sorriso':'o logotipo')); }
   function sairPos(){ if(!pos) return; pos=null; arr=false; reto.enabled=(ctl===reto); livre.enabled=(ctl===livre); window.__modoPos&&window.__modoPos(false); }
   window.__posFim=sairPos;
   window.__posApagar=()=>{ if(!pos) return; const L=pos; sairPos(); if(L.slot===1) window.__apagarNome(); else if(L.logo) window.__apagarLogo(); else { S.camadas=S.camadas.filter(l=>l!==L); S.sel=null; ui(); redesenhar(); guardar(); } };
