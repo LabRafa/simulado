@@ -352,7 +352,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 const $ = s => document.querySelector(s);
-const MOBILE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820||(navigator.deviceMemory&&navigator.deviceMemory<=4);   // 29/11/2026: perfil LEVE (celular): menos pixels, textura menor, sem SMAA, brilho do adesivo menor, desenha so quando muda
+const MOBILE=/[?&]pc/.test(location.search)?false:/[?&]cel/.test(location.search)?true:((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820||(navigator.deviceMemory&&navigator.deviceMemory<=4));   // 29/11/2026: perfil LEVE (celular): menos pixels, textura menor, sem SMAA, brilho do adesivo menor, desenha so quando muda
 const PXMM = MOBILE?20:32;                       // pixels da folha por milímetro (nitidez da textura)
 const METAL={prata:{nome:'Prata (resina arenosa)',css:'linear-gradient(135deg,#f7f9fb,#9aa2a9 55%,#e3e7ea)',par:[[0,'#f7f9fb'],[0.3,'#cbd1d6'],[0.5,'#8d959c'],[0.62,'#dfe3e7'],[1,'#a9b0b6']]},
  ouro:{nome:'Dourado (resina arenosa)',linha:true,css:'linear-gradient(135deg,#fff3b0,#b98a1f 55%,#f3d77a)',par:[[0,'#fff1a8'],[0.3,'#e8c14a'],[0.5,'#a8791a'],[0.62,'#f3d77a'],[1,'#c79a2e']]},
