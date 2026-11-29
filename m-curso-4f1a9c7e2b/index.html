@@ -872,7 +872,7 @@ prev.addEventListener('wheel',e=>{ const p=pontoMM(e); const L=[...S.camadas].re
 
 /* ---------- 3D ---------- */
 const palco=$('#palco');
-const renderer=new THREE.WebGLRenderer({antialias:!MOBILE,alpha:true,preserveDrawingBuffer:!MOBILE,powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.25:1.5)); renderer.domElement.style.touchAction='none'; const GLOW_ESC=MOBILE?0.35:0.5; palco.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!MOBILE,alpha:true,preserveDrawingBuffer:!MOBILE,powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.25:1.5)); window.__rd=renderer; renderer.domElement.style.touchAction='none'; const GLOW_ESC=MOBILE?0.35:0.5; palco.prepend(renderer.domElement);
 const cena=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(32,1,1,1000); window.__cam=cam;
 const livre=new TrackballControls(cam,renderer.domElement); livre.rotateSpeed=1.7; livre.zoomSpeed=1.3; livre.panSpeed=0.9; livre.staticMoving=false; livre.dynamicDampingFactor=0.14; livre.minDistance=40; livre.maxDistance=700;
@@ -971,10 +971,10 @@ function montaCompositor(){
   const alvo=new THREE.WebGLRenderTarget(w*renderer.getPixelRatio(),h*renderer.getPixelRatio(),{samples:MOBILE?2:4,type:THREE.HalfFloatType});
   compositor=new EffectComposer(renderer,alvo);
   compositor.addPass(new RenderPass(cena,cam));
-  passBloom=new UnrealBloomPass(new THREE.Vector2(w*(MOBILE?0.5:1),h*(MOBILE?0.5:1)),0.12,0.4,2.5); compositor.addPass(passBloom);
+  passBloom=new UnrealBloomPass(new THREE.Vector2(w*(MOBILE?0.5:1),h*(MOBILE?0.5:1)),0.12,0.4,2.5); compositor.addPass(passBloom); window.__pb=passBloom;
   // bloom SÓ do adesivo: uma segunda imagem em que só o fio de luz do adesivo aparece, com bloom próprio, somada à imagem final
   const prG=renderer.getPixelRatio(); glowComposer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(Math.max(2,Math.round(w*prG*GLOW_ESC)),Math.max(2,Math.round(h*prG*GLOW_ESC)),{type:THREE.HalfFloatType}));
-  glowComposer.renderToScreen=false; glowComposer.addPass(new RenderPass(cena,cam)); passGlow=new UnrealBloomPass(new THREE.Vector2(w*GLOW_ESC,h*GLOW_ESC),0.9,0.12,0.35); glowComposer.addPass(passGlow);
+  glowComposer.renderToScreen=false; glowComposer.addPass(new RenderPass(cena,cam)); passGlow=new UnrealBloomPass(new THREE.Vector2(w*GLOW_ESC,h*GLOW_ESC),0.9,0.12,0.35); glowComposer.addPass(passGlow); window.__pg=passGlow;
   passMistura=new ShaderPass({uniforms:{tDiffuse:{value:null},tGlow:{value:null}},
     vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:'uniform sampler2D tDiffuse; uniform sampler2D tGlow; varying vec2 vUv; void main(){ gl_FragColor=texture2D(tDiffuse,vUv)+vec4(texture2D(tGlow,vUv).rgb,0.0); }'});
@@ -1004,7 +1004,13 @@ let ateQuando=0, ultimoRender=0; const sujar=(ms=800)=>{ ateQuando=Math.max(ateQ
 document.addEventListener('pointermove',e=>{ if(e.buttons||e.pointerType==='touch') sujar(500); },{passive:true,capture:true});
 reto.addEventListener('change',()=>sujar(900)); livre.addEventListener('change',()=>sujar(900));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sujar(1200); });
-(function laco(){ requestAnimationFrame(laco); { const agora=performance.now(); if(document.hidden) return; if(!girando&&agora>ateQuando&&agora-ultimoRender<2500) return; ultimoRender=agora; }
+/* NITIDEZ EM REPOUSO (29/11/2026): detalhe fino de escudo (linhas do Palmeiras) sumia de longe. Parado por 0,4 s, o quadro e redesenhado com mais pixels; ao mexer, volta ao leve. */
+const PR_BASE=renderer.getPixelRatio(), PR_NITIDO=Math.min(Math.max(devicePixelRatio,1.5)*1.4,2.5); let refinado=false;
+function trocaPR(v){ renderer.setPixelRatio(v); const w=palco.clientWidth,h=palco.clientHeight; renderer.setSize(w,h,false); if(compositor){ compositor.setPixelRatio(v); compositor.setSize(w,h); } }
+(function laco(){ requestAnimationFrame(laco); { const agora=performance.now(); if(document.hidden) return;
+  if(!girando&&agora>ateQuando+400&&!refinado&&!MOBILE&&PR_NITIDO>PR_BASE+0.1&&compositor){ try{ trocaPR(PR_NITIDO); refinado=true; ultimoRender=0; }catch(e){ refinado=true; } }
+  else if(refinado&&(girando||agora<=ateQuando)){ try{ trocaPR(PR_BASE); }catch(e){} refinado=false; ultimoRender=0; }
+  if(!girando&&agora>ateQuando&&agora-ultimoRender<2500&&!(refinado&&ultimoRender===0)) return; ultimoRender=agora; }
   if(girando){ const q=new THREE.Quaternion().setFromAxisAngle(eixo.copy(cam.up).normalize(),0.007); cam.position.sub(ctl.target).applyQuaternion(q).add(ctl.target); }
   renderGlow(); ctl.update(); cam.updateMatrixWorld(); uSolV.value.copy(solMundo).transformDirection(cam.matrixWorldInverse); (compositor||renderer).render(cena,cam); })();
 
@@ -1054,7 +1060,7 @@ async function iniciar(){
   alfaCv.width=FW; alfaCv.height=FH; { const g=alfaCv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,FW,FH); } texAlfa=new THREE.CanvasTexture(alfaCv); texAlfa.flipY=false; texMetal=new THREE.CanvasTexture(metalCv); texMetal.flipY=false; texRug=new THREE.CanvasTexture(rugCv); texRug.flipY=false; mascCv.furta=mascCv.furta||Object.assign(document.createElement('canvas'),{width:FW,height:FH}); texIrid=new THREE.CanvasTexture(mascCv.furta); texIrid.flipY=false;
   texEmi=new THREE.CanvasTexture(emiCv); texEmi.flipY=false; texBorda=new THREE.CanvasTexture(bordaCv); texBorda.flipY=false; texGlint=new THREE.CanvasTexture(glintCv); texGlint.flipY=false; texEmi.colorSpace=THREE.SRGBColorSpace;
   texAltura=new THREE.CanvasTexture(alturaFin); texAltura.flipY=false; texAltura.anisotropy=tex.anisotropy;
-  matFaixa=new THREE.MeshPhysicalMaterial({alphaMap:texAlfa,map:tex,metalnessMap:texMetal,roughnessMap:texRug,iridescence:1,iridescenceMap:texIrid,iridescenceIOR:1.35,iridescenceThicknessRange:[120,450],bumpMap:texAltura,bumpScale:4,emissiveMap:texEmi,emissive:new THREE.Color(0xffffff),emissiveIntensity:0.34,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0,ior:1.9,specularIntensity:1,envMapIntensity:1.5,side:THREE.FrontSide});
+  matFaixa=new THREE.MeshPhysicalMaterial({alphaMap:texAlfa,map:tex,metalnessMap:texMetal,roughnessMap:texRug,iridescence:1,iridescenceMap:texIrid,iridescenceIOR:1.35,iridescenceThicknessRange:[120,450],bumpMap:texAltura,bumpScale:4,emissiveMap:texEmi,emissive:new THREE.Color(0xffffff),emissiveIntensity:0.34,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0,ior:1.9,specularIntensity:1,envMapIntensity:1.5,side:THREE.FrontSide}); window.__mf=matFaixa;
   matCorpo=new THREE.MeshPhysicalMaterial({color:S.evaCor,emissive:new THREE.Color(S.evaCor),emissiveIntensity:0.34,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0,ior:1.9,specularIntensity:1,envMapIntensity:1.5,side:THREE.FrontSide});
   matFaixa.onBeforeCompile=sh=>{ sh.uniforms.uBorda={value:texBorda}; sh.uniforms.uGlint={value:texGlint}; sh.uniforms.uSol=uSol; sh.uniforms.uBril=uBril; sh.uniforms.uSolV=uSolV; sh.uniforms.uSolExp=uSolExp; sh.uniforms.uSolBase=uSolBase; sh.uniforms.uIridMask={value:texIrid}; sh.uniforms.uFurtaA=uFA; sh.uniforms.uFurtaB=uFB; sh.uniforms.uFurtaExp=uFExp; sh.uniforms.uFurtaGain=uFGain; sh.uniforms.uRefl=uRefl; sh.uniforms.uRefAd=uRefAd;
     sh.fragmentShader=sh.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>','#ifdef USE_CLEARCOAT'+String.fromCharCode(10)+' vec3 clearcoatNormal = normal;'+String.fromCharCode(10)+'#endif')
