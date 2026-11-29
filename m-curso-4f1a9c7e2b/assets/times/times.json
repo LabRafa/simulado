@@ -1,82 +1,102 @@
 [
  {
   "nome": "Athletico Paranaense",
-  "arq": "assets/times/athletico-paranaense.png"
+  "arq": "assets/times/athletico-paranaense.png",
+  "mini": "assets/times/mini/athletico-paranaense.png"
  },
  {
   "nome": "Atlético Mineiro",
-  "arq": "assets/times/atletico-mineiro.png"
+  "arq": "assets/times/atletico-mineiro.png",
+  "mini": "assets/times/mini/atletico-mineiro.png"
  },
  {
   "nome": "Bahia",
-  "arq": "assets/times/bahia.png"
+  "arq": "assets/times/bahia.png",
+  "mini": "assets/times/mini/bahia.png"
  },
  {
   "nome": "Botafogo",
-  "arq": "assets/times/botafogo.png"
+  "arq": "assets/times/botafogo.png",
+  "mini": "assets/times/mini/botafogo.png"
  },
  {
   "nome": "Chapecoense",
-  "arq": "assets/times/chapecoense.png"
+  "arq": "assets/times/chapecoense.png",
+  "mini": "assets/times/mini/chapecoense.png"
  },
  {
   "nome": "Corinthians",
-  "arq": "assets/times/corinthians.png"
+  "arq": "assets/times/corinthians.png",
+  "mini": "assets/times/mini/corinthians.png"
  },
  {
   "nome": "Coritiba",
-  "arq": "assets/times/coritiba.png"
+  "arq": "assets/times/coritiba.png",
+  "mini": "assets/times/mini/coritiba.png"
  },
  {
   "nome": "Cruzeiro",
-  "arq": "assets/times/cruzeiro.png"
+  "arq": "assets/times/cruzeiro.png",
+  "mini": "assets/times/mini/cruzeiro.png"
  },
  {
   "nome": "Flamengo",
-  "arq": "assets/times/flamengo.png"
+  "arq": "assets/times/flamengo.png",
+  "mini": "assets/times/mini/flamengo.png"
  },
  {
   "nome": "Fluminense",
-  "arq": "assets/times/fluminense.png"
+  "arq": "assets/times/fluminense.png",
+  "mini": "assets/times/mini/fluminense.png"
  },
  {
   "nome": "Grêmio",
-  "arq": "assets/times/gremio.png"
+  "arq": "assets/times/gremio.png",
+  "mini": "assets/times/mini/gremio.png"
  },
  {
   "nome": "Internacional",
-  "arq": "assets/times/internacional.png"
+  "arq": "assets/times/internacional.png",
+  "mini": "assets/times/mini/internacional.png"
  },
  {
   "nome": "Mirassol",
-  "arq": "assets/times/mirassol.png"
+  "arq": "assets/times/mirassol.png",
+  "mini": "assets/times/mini/mirassol.png"
  },
  {
   "nome": "Palmeiras",
-  "arq": "assets/times/palmeiras.png"
+  "arq": "assets/times/palmeiras.png",
+  "mini": "assets/times/mini/palmeiras.png"
  },
  {
   "nome": "Red Bull Bragantino",
-  "arq": "assets/times/rb-bragantino.png"
+  "arq": "assets/times/rb-bragantino.png",
+  "mini": "assets/times/mini/rb-bragantino.png"
  },
  {
   "nome": "Remo",
-  "arq": "assets/times/clube-do-remo.png"
+  "arq": "assets/times/clube-do-remo.png",
+  "mini": "assets/times/mini/clube-do-remo.png"
  },
  {
   "nome": "Santos",
-  "arq": "assets/times/santos.png"
+  "arq": "assets/times/santos.png",
+  "mini": "assets/times/mini/santos.png"
  },
  {
   "nome": "São Paulo",
-  "arq": "assets/times/sao-paulo.png"
+  "arq": "assets/times/sao-paulo.png",
+  "mini": "assets/times/mini/sao-paulo.png"
  },
  {
   "nome": "Vasco da Gama",
-  "arq": "assets/times/vasco-da-gama.png"
+  "arq": "assets/times/vasco-da-gama.png",
+  "mini": "assets/times/mini/vasco-da-gama.png"
  },
  {
   "nome": "Vitória",
-  "arq": "assets/times/vitoria.png"
+  "arq": "assets/times/vitoria.png",
+  "mini": "assets/times/mini/vitoria.png"
  }
 ]
