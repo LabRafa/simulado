@@ -870,8 +870,8 @@ const montaCeuEnv=()=>{      /* o reflexo do protetor com fundo ceu = o MESMO ce
     'if(y>0.0){ c = y<0.25 ? mix(c0,c1,y/0.25) : (y<0.6 ? mix(c1,c2,(y-0.25)/0.35) : mix(c2,c3,(y-0.6)/0.4)); } else { c=mix(c0*0.85,vec3(0.55,0.62,0.66),pow(-y,0.4)); } gl_FragColor=vec4(c,1.0);} ';
   e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',fragmentShader:fs})));
   const dirSol=new THREE.Vector3(-0.45,0.62,0.64).normalize();
-  const sol=new THREE.Mesh(new THREE.CircleGeometry(24,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.96,0.86).multiplyScalar(90)})); sol.position.copy(dirSol).multiplyScalar(250); sol.lookAt(0,0,0); e.add(sol);
-  const halo=new THREE.Mesh(new THREE.CircleGeometry(95,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.97,0.9).multiplyScalar(5),transparent:true,opacity:0.4,depthWrite:false})); halo.position.copy(dirSol).multiplyScalar(255); halo.lookAt(0,0,0); e.add(halo);
+  const sol=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.97,0.9).multiplyScalar(600)})); sol.position.copy(dirSol).multiplyScalar(250); sol.lookAt(0,0,0); e.add(sol);
+  /* sem halo grande: o reflexo do sol e um ponto pequeno, nitido e muito forte (o bloom da o brilho em volta) */
   return e; };
 window.__envFundo=(nome)=>{ if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
   else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; window.__VK=1; window.__ENVK=1; }
