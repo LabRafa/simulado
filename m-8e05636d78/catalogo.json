@@ -1,0 +1,538 @@
+{
+ "fontes": [
+  {
+   "id": "Flamengo-Vintage-v1.3",
+   "nome": "Flamengo Vintage",
+   "arquivo": "assets/fontes/Flamengo-Vintage-v1.3.otf",
+   "grupo": "Rafa"
+  },
+  {
+   "id": "RAFA-VIIKING",
+   "nome": "RAFA VIIKING",
+   "arquivo": "assets/fontes/RAFA-VIIKING.otf",
+   "grupo": "Rafa"
+  },
+  {
+   "id": "RafaAthletic-Regular",
+   "nome": "RafaAthletic",
+   "arquivo": "assets/fontes/RafaAthletic-Regular.otf",
+   "grupo": "Rafa"
+  },
+  {
+   "id": "Undercover-Regular",
+   "nome": "Undercover",
+   "arquivo": "assets/fontes/Undercover-Regular.otf",
+   "grupo": "Rafa"
+  },
+  {
+   "id": "Anton-Regular",
+   "nome": "Anton",
+   "arquivo": "assets/fontes/Anton-Regular.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "ArchivoBlack-Regular",
+   "nome": "ArchivoBlack",
+   "arquivo": "assets/fontes/ArchivoBlack-Regular.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "BarlowCondensed-ExtraBold",
+   "nome": "BarlowCondensed",
+   "arquivo": "assets/fontes/BarlowCondensed-ExtraBold.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "BebasNeue-Regular",
+   "nome": "BebasNeue",
+   "arquivo": "assets/fontes/BebasNeue-Regular.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "ChakraPetch-Bold",
+   "nome": "ChakraPetch",
+   "arquivo": "assets/fontes/ChakraPetch-Bold.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "RussoOne-Regular",
+   "nome": "RussoOne",
+   "arquivo": "assets/fontes/RussoOne-Regular.ttf",
+   "grupo": "Google"
+  }
+ ],
+ "adesivos": [
+  {
+   "id": "geometricas__geometricas__01-raios",
+   "nome": "01 raios",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__01-raios.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__02-swoosh",
+   "nome": "02 swoosh",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__02-swoosh.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__03-chevrons",
+   "nome": "03 chevrons",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__03-chevrons.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__04-pontos",
+   "nome": "04 pontos",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__04-pontos.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__05-arcos",
+   "nome": "05 arcos",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__05-arcos.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__06-losangos",
+   "nome": "06 losangos",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__06-losangos.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__07-ondas",
+   "nome": "07 ondas",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__07-ondas.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__08-triangulos",
+   "nome": "08 triangulos",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__08-triangulos.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__09-barras",
+   "nome": "09 barras",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__09-barras.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__geometricas__10-blocos",
+   "nome": "10 blocos",
+   "categoria": "geometricas",
+   "arquivo": "assets/adesivos/geometricas__geometricas__10-blocos.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__curva__A-asas",
+   "nome": "A asas",
+   "categoria": "curva",
+   "arquivo": "assets/adesivos/geometricas__curva__A-asas.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__curva__B-cadarco",
+   "nome": "B cadarco",
+   "categoria": "curva",
+   "arquivo": "assets/adesivos/geometricas__curva__B-cadarco.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__curva__C-fluxo",
+   "nome": "C fluxo",
+   "categoria": "curva",
+   "arquivo": "assets/adesivos/geometricas__curva__C-fluxo.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "geometricas__curva__D-zonas",
+   "nome": "D zonas",
+   "categoria": "curva",
+   "arquivo": "assets/adesivos/geometricas__curva__D-zonas.svg",
+   "largura_mm": 135.0,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__risada__risada2-amarela",
+   "nome": "risada2 · com placa amarela",
+   "categoria": "risada",
+   "arquivo": "assets/adesivos/temas__risada__risada2-amarela.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__risada__risada2-branca",
+   "nome": "risada2 · com placa branca",
+   "categoria": "risada",
+   "arquivo": "assets/adesivos/temas__risada__risada2-branca.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__risada__risada2-preta",
+   "nome": "risada2 · com placa preta",
+   "categoria": "risada",
+   "arquivo": "assets/adesivos/temas__risada__risada2-preta.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__risada__risada2-so-tinta",
+   "nome": "risada2 · só o HAHAHA (sem placa)",
+   "categoria": "risada",
+   "arquivo": "assets/adesivos/temas__risada__risada2-so-tinta.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__triades__triades-grande-h18",
+   "nome": "triades grande",
+   "categoria": "triades",
+   "arquivo": "assets/adesivos/temas__triades__triades-grande-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__triades__triades-h18",
+   "nome": "triades",
+   "categoria": "triades",
+   "arquivo": "assets/adesivos/temas__triades__triades-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__vikings__01-mjolnir",
+   "nome": "01 mjolnir",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__01-mjolnir.svg",
+   "largura_mm": 15.98,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__02-valknut",
+   "nome": "02 valknut",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__02-valknut.svg",
+   "largura_mm": 25.64,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__03-aegishjalmr",
+   "nome": "03 aegishjalmr",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__03-aegishjalmr.svg",
+   "largura_mm": 23.0,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__04-vegvisir",
+   "nome": "04 vegvisir",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__04-vegvisir.svg",
+   "largura_mm": 23.0,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__05-machados",
+   "nome": "05 machados",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__05-machados.svg",
+   "largura_mm": 28.34,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__06-drakkar",
+   "nome": "06 drakkar",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__06-drakkar.svg",
+   "largura_mm": 31.32,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__07-gungnir",
+   "nome": "07 gungnir",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__07-gungnir.svg",
+   "largura_mm": 34.0,
+   "altura_mm": 10.8
+  },
+  {
+   "id": "temas__vikings__08-escudo",
+   "nome": "08 escudo",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__08-escudo.svg",
+   "largura_mm": 23.0,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__09-yggdrasil",
+   "nome": "09 yggdrasil",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__09-yggdrasil.svg",
+   "largura_mm": 16.0,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings__10-corvo",
+   "nome": "10 corvo",
+   "categoria": "vikings",
+   "arquivo": "assets/adesivos/temas__vikings__10-corvo.svg",
+   "largura_mm": 34.0,
+   "altura_mm": 17.96
+  },
+  {
+   "id": "temas__vikings-runas__01-galho",
+   "nome": "01 galho",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__01-galho.svg",
+   "largura_mm": 13.32,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__02-seta-farpada",
+   "nome": "02 seta farpada",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__02-seta-farpada.svg",
+   "largura_mm": 34.0,
+   "altura_mm": 16.07
+  },
+  {
+   "id": "temas__vikings-runas__03-tridente",
+   "nome": "03 tridente",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__03-tridente.svg",
+   "largura_mm": 16.29,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__04-sol-bussola",
+   "nome": "04 sol bussola",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__04-sol-bussola.svg",
+   "largura_mm": 23.06,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__05-triangulos",
+   "nome": "05 triangulos",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__05-triangulos.svg",
+   "largura_mm": 25.65,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__06-losango",
+   "nome": "06 losango",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__06-losango.svg",
+   "largura_mm": 18.72,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__07-selo-othala",
+   "nome": "07 selo othala",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__07-selo-othala.svg",
+   "largura_mm": 22.95,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__08-selo-algiz",
+   "nome": "08 selo algiz",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__08-selo-algiz.svg",
+   "largura_mm": 22.96,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__09-bindrune",
+   "nome": "09 bindrune",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__09-bindrune.svg",
+   "largura_mm": 17.71,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__vikings-runas__10-regua",
+   "nome": "10 regua",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__10-regua.svg",
+   "largura_mm": 34.0,
+   "altura_mm": 14.7
+  },
+  {
+   "id": "temas__vikings-runas__11-cortes",
+   "nome": "11 cortes",
+   "categoria": "vikings-runas",
+   "arquivo": "assets/adesivos/temas__vikings-runas__11-cortes.svg",
+   "largura_mm": 25.17,
+   "altura_mm": 23.0
+  },
+  {
+   "id": "temas__faixas__faixa-A-runas",
+   "nome": "faixa A runas",
+   "categoria": "faixas",
+   "arquivo": "assets/adesivos/temas__faixas__faixa-A-runas.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__faixas__faixa-B-sigilo",
+   "nome": "faixa B sigilo",
+   "categoria": "faixas",
+   "arquivo": "assets/adesivos/temas__faixas__faixa-B-sigilo.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__faixas__faixa-C-friso",
+   "nome": "faixa C friso",
+   "categoria": "faixas",
+   "arquivo": "assets/adesivos/temas__faixas__faixa-C-friso.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "temas__faixas__faixa-D-bussola",
+   "nome": "faixa D bussola",
+   "categoria": "faixas",
+   "arquivo": "assets/adesivos/temas__faixas__faixa-D-bussola.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__curva-A-asas__curva-A-asas-h18",
+   "nome": "curva A asas",
+   "categoria": "curva-A-asas",
+   "arquivo": "assets/adesivos/ornamentos__curva-A-asas__curva-A-asas-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__curva-B-cadarco__curva-B-cadarco-h18",
+   "nome": "curva B cadarco",
+   "categoria": "curva-B-cadarco",
+   "arquivo": "assets/adesivos/ornamentos__curva-B-cadarco__curva-B-cadarco-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__curva-C-fluxo__curva-C-fluxo-h18",
+   "nome": "curva C fluxo",
+   "categoria": "curva-C-fluxo",
+   "arquivo": "assets/adesivos/ornamentos__curva-C-fluxo__curva-C-fluxo-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__curva-D-zonas__curva-D-zonas-h18",
+   "nome": "curva D zonas",
+   "categoria": "curva-D-zonas",
+   "arquivo": "assets/adesivos/ornamentos__curva-D-zonas__curva-D-zonas-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-01-raios__geo-01-raios-h18",
+   "nome": "geo 01 raios",
+   "categoria": "geo-01-raios",
+   "arquivo": "assets/adesivos/ornamentos__geo-01-raios__geo-01-raios-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-02-swoosh__geo-02-swoosh-h18",
+   "nome": "geo 02 swoosh",
+   "categoria": "geo-02-swoosh",
+   "arquivo": "assets/adesivos/ornamentos__geo-02-swoosh__geo-02-swoosh-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-03-chevrons__geo-03-chevrons-h18",
+   "nome": "geo 03 chevrons",
+   "categoria": "geo-03-chevrons",
+   "arquivo": "assets/adesivos/ornamentos__geo-03-chevrons__geo-03-chevrons-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-04-pontos__geo-04-pontos-h18",
+   "nome": "geo 04 pontos",
+   "categoria": "geo-04-pontos",
+   "arquivo": "assets/adesivos/ornamentos__geo-04-pontos__geo-04-pontos-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-05-arcos__geo-05-arcos-h18",
+   "nome": "geo 05 arcos",
+   "categoria": "geo-05-arcos",
+   "arquivo": "assets/adesivos/ornamentos__geo-05-arcos__geo-05-arcos-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-06-losangos__geo-06-losangos-h18",
+   "nome": "geo 06 losangos",
+   "categoria": "geo-06-losangos",
+   "arquivo": "assets/adesivos/ornamentos__geo-06-losangos__geo-06-losangos-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-07-ondas__geo-07-ondas-h18",
+   "nome": "geo 07 ondas",
+   "categoria": "geo-07-ondas",
+   "arquivo": "assets/adesivos/ornamentos__geo-07-ondas__geo-07-ondas-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-08-triangulos__geo-08-triangulos-h18",
+   "nome": "geo 08 triangulos",
+   "categoria": "geo-08-triangulos",
+   "arquivo": "assets/adesivos/ornamentos__geo-08-triangulos__geo-08-triangulos-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-09-barras__geo-09-barras-h18",
+   "nome": "geo 09 barras",
+   "categoria": "geo-09-barras",
+   "arquivo": "assets/adesivos/ornamentos__geo-09-barras__geo-09-barras-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  },
+  {
+   "id": "ornamentos__geo-10-blocos__geo-10-blocos-h18",
+   "nome": "geo 10 blocos",
+   "categoria": "geo-10-blocos",
+   "arquivo": "assets/adesivos/ornamentos__geo-10-blocos__geo-10-blocos-h18.svg",
+   "largura_mm": 142.55,
+   "altura_mm": 18.0
+  }
+ ]
+}

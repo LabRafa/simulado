@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protetor modelo 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bancada:#E4E7E1; --papel:#fff; --texto:#262626; --fraco:#6B6F67; --traco:#C3C7BF;
+  --eva:#F5C400; --eva-escuro:#C99F00; --painel:#F1F3EE; --sel:#1769e0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]){--bancada:#1c1e1b;--papel:#2a2c28;--texto:#ecece8;--fraco:#a2a69c;--traco:#44473f;--painel:#232522}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bancada);color:var(--texto);font:14px/1.45 "Bahnschrift","Segoe UI",system-ui,sans-serif}
+h1{font:700 22px "Bahnschrift Condensed","Bahnschrift",sans-serif;margin:0}
+h2{font:700 13px "Bahnschrift Condensed","Bahnschrift",sans-serif;letter-spacing:.04em;margin:0 0 6px;color:var(--fraco);text-transform:uppercase}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;min-height:100%}
+.col-esq{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cartao{background:var(--painel);border:1px solid var(--traco);border-radius:10px;padding:12px}
+#palco{background:radial-gradient(circle at 50% 35%,#f4f6f1 0%,#c9cfc4 100%);position:relative;height:min(52vh,500px);min-height:300px;padding:0;overflow:hidden}
+#palco canvas{display:block;width:100%;height:100%}
+.barra{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button,select,input[type=text]{font:inherit}
+button{background:var(--papel);color:var(--texto);border:1px solid var(--traco);border-radius:7px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--eva-escuro)}
+button.principal{background:var(--eva);border-color:var(--eva-escuro);font-weight:700;color:#111}
+button.perigo{color:#b3261e}
+#folha{width:100%;display:block;border-radius:6px;touch-action:none;cursor:grab;background:#d9ddd5}
+.dica{color:var(--fraco);font-size:12px;margin:6px 0 0}
+.lado{display:flex;flex-direction:column;gap:12px}
+.cores{display:flex;flex-wrap:wrap;gap:7px}
+.cor{width:30px;height:30px;border-radius:50%;border:2px solid var(--traco);cursor:pointer;padding:0}
+.cor.ativa{outline:3px solid var(--sel);outline-offset:1px}
+.linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.linha label{min-width:72px;color:var(--fraco);font-size:12px}
+input[type=text]{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--traco);border-radius:7px;background:var(--papel);color:var(--texto)}
+input[type=range]{flex:1;min-width:90px}
+input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--traco);border-radius:6px;background:none}
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:210px;overflow:auto}
+.tile{background:var(--papel);border:1px solid var(--traco);border-radius:7px;padding:6px;cursor:pointer;text-align:center;font-size:12px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tile:hover{border-color:var(--eva-escuro)}
+.tile.ativa{outline:2px solid var(--sel)}
+.tile .amostra{font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%}
+.tile img{max-width:100%;height:34px;object-fit:contain;background:#bbb;border-radius:3px;padding:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{padding:3px 9px;border-radius:99px;border:1px solid var(--traco);background:var(--papel);font-size:12px;cursor:pointer}
+.chip.ativa{background:var(--eva);border-color:var(--eva-escuro);color:#111}
+#camadas{display:flex;flex-direction:column;gap:4px}
+.camada{display:flex;gap:6px;align-items:center;background:var(--papel);border:1px solid var(--traco);border-radius:7px;padding:5px 8px;cursor:pointer}
+.camada.ativa{outline:2px solid var(--sel)}
+.camada span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vazio{color:var(--fraco);font-size:12px}
+@media (min-width:901px){.col-esq{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto}}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+details.grupo{border-top:1px solid var(--traco);padding:6px 0}
+details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
+.aj{display:grid;grid-template-columns:130px 1fr 44px;gap:6px;align-items:center;margin:3px 0;font-size:12px}
+.aj label{color:var(--fraco)} .aj span{text-align:right;font-variant-numeric:tabular-nums}
+.cliente #c-ajustes{display:none}
+
+/* ===== VERSAO CLARA (Rafael, 29/11/2026): produto em tela cheia + 3 botoes (Cores, Nome, Logotipo); cada um abre UMA folha ===== */
+.cliente .app{display:none}
+#shell{display:none}
+.cliente #shell{display:flex}
+#shell{
+  --papel:#eeece7; --cartao:#fbfaf7; --tinta:#17191c; --mudo:#777c84; --linha:rgba(23,25,28,.11); --ac:#17191c;
+  position:fixed;inset:0;z-index:5;background:var(--papel);color:var(--tinta);flex-direction:row;
+  font:15px/1.45 "Instrument Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#shell *{box-sizing:border-box}
+#sh-palco{position:relative;flex:1;min-width:0;min-height:0}
+#sh-palco #palco{position:absolute;inset:0;height:auto;min-height:0;border:0;border-radius:0;padding:0}
+#sh-palco .barra{display:none}
+#shell .marca{position:absolute;left:24px;top:20px;z-index:3;font:800 24px/1 "Big Shoulders Display","Bahnschrift Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;pointer-events:none}
+#shell .marca span{display:block;font:500 13px "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none;color:var(--mudo);margin-top:5px}
+#sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
+#sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
+#sh-dock button:hover{background:rgba(23,25,28,.06)}
+#sh-dock button.on{background:var(--tinta);color:#fff}
+#sh-folha{width:0;overflow:hidden;background:var(--cartao);border-left:1px solid var(--linha);transition:width .35s cubic-bezier(.2,.8,.2,1);flex:none}
+#sh-folha.on{width:400px}
+#sh-folha .miolo{width:400px;height:100%;padding:22px 24px 28px;overflow:auto;display:flex;flex-direction:column}
+#sh-folha .topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+#sh-folha .topo b{font:800 26px/1 "Big Shoulders Display","Bahnschrift Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#sh-folha .topo button{background:var(--tinta);color:#fff;border:0;border-radius:99px;padding:9px 18px;font:600 14px "Instrument Sans",sans-serif;cursor:pointer}
+#sh-folha .p{display:none}#sh-folha .p.on{display:block}
+#shell .grupo-cor{margin-bottom:26px}
+#shell .grupo-cor .cab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+#shell .grupo-cor .cab b{font:700 16px "Instrument Sans",sans-serif}
+#shell .grupo-cor .cab em{font-style:normal;color:var(--mudo);font-size:13.5px}
+#shell .cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#shell .cor{width:100%;aspect-ratio:1;height:auto;border-radius:50%;border:1px solid rgba(23,25,28,.2);padding:0;cursor:pointer;transition:transform .15s}
+#shell .cor:hover{transform:scale(1.07)}
+#shell .cor.ativa{outline:2.5px solid var(--tinta);outline-offset:3px}
+#shell label.campo{display:block;color:var(--mudo);font-size:13.5px;margin-bottom:9px}
+#shell #t1{width:100%;font:800 32px/1.1 "Big Shoulders Display","Bahnschrift Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:14px 16px;border-radius:14px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);outline:none}
+#shell #t1:focus{border-color:var(--tinta)}
+#shell #fontes{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:none;overflow:visible}
+#shell .tile{background:#fff;border:1px solid var(--linha);border-radius:14px;color:var(--tinta);min-height:70px;padding:10px;gap:4px}
+#shell .tile .amostra{font-size:23px;color:var(--tinta)}
+#shell .tile div:last-child{color:var(--mudo);font-size:12px}
+#shell .tile.ativa{outline:2px solid var(--tinta)}
+#shell .posicao{margin-top:22px}
+#shell .posicao canvas{width:100%;display:block;border-radius:12px;background:#e4e1da;max-height:150px;object-fit:contain;touch-action:none}
+#shell .posicao small{display:block;color:var(--mudo);font-size:12.5px;margin-top:8px}
+#shell .soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1.5px dashed rgba(23,25,28,.28);border-radius:18px;padding:30px 18px;cursor:pointer;background:#fff;transition:border-color .2s}
+#shell .soltar:hover,#shell .soltar.sobre{border-color:var(--tinta)}
+#shell .soltar b{font:700 17px "Instrument Sans",sans-serif}
+#shell .soltar span{color:var(--mudo);font-size:13px;max-width:30ch}
+#shell .soltar input{display:none}
+#shell #logo-colar{margin-top:10px;width:100%;background:none;border:1px solid var(--linha);color:var(--tinta);border-radius:12px;padding:11px;font:600 14px "Instrument Sans",sans-serif;cursor:pointer}
+#shell #logo-aviso{color:var(--mudo);font-size:13px;margin-top:10px;min-height:1.4em}
+@media (max-width:760px){
+  #shell{flex-direction:column}
+  #sh-palco{flex:1}
+  #shell .marca{left:16px;top:14px;font-size:20px}
+  #sh-dock{bottom:14px}
+  #sh-dock button{padding:12px 18px;font-size:14.5px}
+  #sh-folha{width:100%;height:0;border-left:0;border-top:1px solid var(--linha);transition:height .35s cubic-bezier(.2,.8,.2,1)}
+  #sh-folha.on{width:100%;height:50vh}
+  #sh-folha .miolo{width:100%;padding:16px 16px 24px}
+  #shell .cores{grid-template-columns:repeat(6,1fr);gap:8px}
+}
+@media (prefers-reduced-motion:reduce){#shell *{transition:none!important}}
+button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
+#b-cliente{margin-left:8px}
+.slot{margin:8px 0}.slot label.rot{display:block;color:var(--fraco);font-size:12px;margin-bottom:3px}.slot input[type=text]{width:100%;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="col-esq">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <h1>Protetor modelo 3D</h1>
+      <span class="dica" id="medidas"></span><button id="b-cliente" hidden>Ver como cliente</button> <button id="b-rosto" title="Abre outra janela com um rosto 3D usando o protetor">Ver no rosto (outra janela)</button>
+    </div>
+    <div class="cartao" id="palco">
+      <div class="barra">
+        <button id="b-modo" title="">Modo: reto</button>
+        <button id="b-reto" title="Deixa a peça reta de novo">Endireitar</button>
+        <button id="b-gira" title="Girar sozinho">Girar</button>
+        <button id="b-frente" title="Ver de frente">Frente</button>
+        <button id="b-cima" title="Ver por baixo (base do protetor)">Por baixo</button>
+        <button id="b-baixo" title="Ver por dentro (cavidades dos dentes)">Por dentro</button>
+        <button id="b-fundo" title="Trocar o fundo do 3D: claro, branco ou preto">Fundo: claro</button>
+      </div>
+    </div>
+        <div class="cartao" id="c-folha">
+      <h2>Folha plana (a faixa da frente, em tamanho real)</h2>
+      <canvas id="folha"></canvas>
+      <p class="dica">Arraste para mover, role o mouse sobre a peça para mudar o tamanho. O protetor em cima mostra o resultado na hora. No 3D: botão esquerdo gira para qualquer lado, roda do mouse aproxima, botão direito move.</p>
+    </div>
+  </div>
+
+  <div class="lado">
+    <div class="cartao">
+      <h2>Tamanho do protetor</h2>
+      <div class="chips" id="estilos"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Cor do EVA · camada externa (2)</h2>
+      <div class="cores" id="cores"></div>
+      <div class="slot" style="margin-top:10px"><label class="rot">Camada interna (1) · a que fica junto dos dentes</label><div class="cores" id="cores-c1"></div></div>
+      <div class="linha" style="margin-top:10px"><label>Translucidez do EVA</label><input type="range" id="barra-transl" min="0" max="1" step="0.01" value="0"><span class="dica" id="val-transl">0,00</span></div>
+      <div class="dica">0 = opaco · quanto mais, mais a cor da camada interna aparece, embaçada. Vale para a cor externa escolhida.</div>
+    </div>
+
+    <div class="cartao">
+      <h2>Texto</h2>
+      <div class="slot"><label class="rot">Texto 1</label><input type="text" id="t1" placeholder="Digite o nome ou número"><div class="cores" id="cores-t1"></div></div>
+      <div class="slot"><label class="rot">Texto 2 (por exemplo adesivo prata ou dourado)</label><input type="text" id="t2" placeholder="Digite o segundo texto (opcional)"><div class="cores" id="cores-t2"></div></div>
+      <div class="grade" id="fontes"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Logotipo do cliente</h2>
+      <div class="dica" style="margin-bottom:8px">Envie qualquer imagem (foto, print, mesmo mal recortado). O sistema tira o fundo, recorta rente ao desenho e coloca no protetor com altura entre 1,5 e 1,9 cm.</div>
+      <input type="file" id="logo-arq" accept="image/*"> <button id="logo-colar" type="button">Colar imagem (Ctrl+V)</button>
+      <div class="dica" id="logo-aviso" style="margin-top:6px"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Adesivos</h2>
+      <div class="chips" id="chips"></div>
+      <div class="grade" id="adesivos"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Peça selecionada</h2>
+      <div id="camadas"></div>
+      <div id="ajustes" hidden>
+        <div class="linha" id="l-texto"><label>Texto</label><input type="text" id="a-texto"></div>
+        <div class="linha"><label>Altura (mm)</label><input type="range" id="a-h" min="3" max="19" step="0.5"><span id="v-h"></span></div>
+        <div class="linha"><label>Girar</label><input type="range" id="a-rot" min="-180" max="180" step="1"><span id="v-rot"></span></div>
+        <div class="linha" id="l-acompanha"><label>Curvar</label><input type="checkbox" id="a-acompanha"><span class="dica">a base do texto ou do adesivo acompanha a borda do protetor</span></div>
+        <div class="linha" id="l-cor"><label>Cor</label><input type="color" id="a-cor"></div>
+        <div class="linha" id="l-borda"><label>Contorno</label><input type="checkbox" id="a-borda"><input type="color" id="a-cor-borda" value="#ffffff"></div>
+        <div class="linha" id="l-semplaca"><label>Sem a placa</label><input type="checkbox" id="a-semplaca"><span class="dica">tira o fundo do desenho (fica só a tinta)</span></div>
+        <div class="linha" id="l-pintar"><label>Pintar tudo</label><input type="checkbox" id="a-pintar"><span class="dica">(uma cor só)</span></div>
+        <div class="linha">
+          <button id="b-centro">Centralizar</button><button id="b-dup">Duplicar</button>
+          <button id="b-frente-c">Para frente</button><button id="b-tras-c">Para trás</button>
+          <button class="perigo" id="b-del">Apagar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cartao" id="c-ajustes">
+      <h2>Brilho e cor (ajuste fino) · admin</h2>
+      <details class="grupo" id="paleta-det" open><summary>Paleta do EVA: a cor REAL de cada bolinha</summary>
+        <div class="dica">Escolha a cor do seu EVA de verdade (seletor ou conta-gotas). "Exata" = usa a cor sem acrescentar saturação nem escurecimento.</div>
+        <div id="paleta"></div></details>
+      <div class="linha"><b id="aj-cor"></b></div>
+      <div class="linha"><label>Editar a</label><button id="aj-ed-ext" class="mini">camada externa (2)</button><button id="aj-ed-int" class="mini">camada interna (1)</button></div>
+      <div class="linha"><label>Cor real do EVA</label><input type="color" id="aj-corbase" title="A cor exata do EVA que você tem"><button id="aj-conta-gotas" title="Pega a cor de qualquer ponto da tela (por exemplo uma foto do seu EVA)">Conta-gotas</button><button id="aj-corbase-reset" class="mini" title="Voltar à cor original desta bolinha">cor original</button></div>
+      <div class="linha"><label>Furta-cor</label><input type="color" id="furta-a" title="Cor de frente"><input type="color" id="furta-b" title="Cor inclinada"><span class="dica">cor de frente → cor inclinada</span></div>
+      <div class="linha"><label>Valer para</label><label style="min-width:0"><input type="checkbox" id="aj-todas"> todas as cores (desmarcado = só esta cor)</label></div>
+      <div id="ajfino"></div>
+      <div class="linha"><button id="b-aj-reset" title="Volta esta cor (ou todas, se marcado) ao aprovado">Restaurar padrão</button><button id="b-aj-antes" title="Desfaz tudo o que você mexeu desde que abriu o programa">Voltar ao que estava ao abrir</button><button class="principal" id="b-aj-enviar" title="Manda as suas cores e ajustes direto para o Jonatas">Enviar ao Jonatas</button><button id="b-aj-copiar">Copiar meus ajustes</button></div>
+      <div class="dica" id="aj-aviso">Mexa nos controles até ficar no ponto certo, depois clique em "Copiar meus ajustes" e me mande.</div>
+    </div>
+
+    <div class="cartao">
+      <h2>Pedido</h2>
+      <div class="linha">
+        <button class="principal" id="b-png-folha">Baixar a folha (PNG)</button>
+        <button id="b-png-3d">Baixar foto 3D</button>
+        <button id="b-json">Copiar pedido</button>
+      </div>
+      <div class="dica" id="aviso"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if(/[?&]admin/.test(location.search)) return;
+  document.body.classList.add('cliente');
+  const sh=document.createElement('div'); sh.id='shell';
+  sh.innerHTML=`
+  <div id="sh-palco">
+    <div class="marca">Protetor bucal<span>Monte o seu e veja na hora</span></div>
+    <nav id="sh-dock"><button data-p="cores">Cores</button><button data-p="nome">Nome</button><button data-p="logo">Logotipo</button></nav>
+  </div>
+  <aside id="sh-folha"><div class="miolo">
+    <div class="topo"><b id="sh-tit"></b><button id="sh-ok">Pronto</button></div>
+    <section class="p" data-p="cores">
+      <div class="grupo-cor"><div class="cab"><b>Externa</b><em id="n-ext"></em></div><div id="g-ext"></div></div>
+      <div class="grupo-cor"><div class="cab"><b>Interna</b><em id="n-int"></em></div><div id="g-int"></div></div>
+      <div class="grupo-cor"><div class="cab"><b>Adesivo</b><em id="n-ad"></em></div><div id="g-ad"></div></div>
+    </section>
+    <section class="p" data-p="nome">
+      <label class="campo" for="t1">Nome ou número</label><div id="g-nome"></div>
+      <div class="posicao" id="pos-nome"></div>
+      <label class="campo" style="margin-top:22px">Fonte</label><div id="g-fontes"></div>
+    </section>
+    <section class="p" data-p="logo">
+      <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Escolha uma imagem ou arraste até aqui.</span></label>
+      <div id="g-colar"></div><div id="g-aviso"></div>
+      <div class="posicao" id="pos-logo"></div>
+    </section>
+  </div></aside>`;
+  document.body.append(sh);
+  const mv=(a,b)=>{ const x=document.getElementById(a),y=document.getElementById(b); if(x&&y) y.append(x); };
+  sh.querySelector('#sh-palco').insertBefore(document.getElementById('palco'),sh.querySelector('.marca'));
+  mv('cores','g-ext'); mv('cores-c1','g-int'); mv('cores-t1','g-ad'); mv('t1','g-nome'); mv('fontes','g-fontes');
+  const t1=document.getElementById('t1'); t1.placeholder='Digite o nome'; t1.autocomplete='off';
+  const arq=document.getElementById('logo-arq'); const soltar=sh.querySelector('#g-soltar'); soltar.append(arq);
+  mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
+  const colar=document.getElementById('logo-colar'); colar.textContent='Colar imagem (Ctrl+V)';
+  ['dragenter','dragover'].forEach(e=>soltar.addEventListener(e,ev=>{ev.preventDefault();soltar.classList.add('sobre');}));
+  ['dragleave','drop'].forEach(e=>soltar.addEventListener(e,ev=>{ev.preventDefault();soltar.classList.remove('sobre');}));
+  soltar.addEventListener('drop',ev=>{ const f=ev.dataTransfer.files&&ev.dataTransfer.files[0]; if(f){ const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); } });
+  // a faixa da frente (folha plana) mora dentro de Nome e de Logotipo: o mesmo desenho, mudando de lugar
+  const folha=document.getElementById('folha'); const dica=document.createElement('small'); dica.textContent='Arraste para posicionar. Role sobre o desenho para mudar o tamanho.';
+  const TIT={cores:'Cores',nome:'Nome',logo:'Logotipo'}; let aberta=null;
+  const folhaEl=sh.querySelector('#sh-folha'), botoes=sh.querySelectorAll('#sh-dock button');
+  function abrir(p){
+    if(aberta===p){ aberta=null; folhaEl.classList.remove('on'); botoes.forEach(b=>b.classList.remove('on')); return; }
+    aberta=p; botoes.forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+    sh.querySelectorAll('#sh-folha .p').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+    document.getElementById('sh-tit').textContent=TIT[p];
+    if(p!=='cores'){ const alvo=document.getElementById(p==='nome'?'pos-nome':'pos-logo'); alvo.append(folha,dica); }
+    folhaEl.classList.add('on');
+  }
+  botoes.forEach(b=>b.onclick=()=>abrir(b.dataset.p));
+  document.getElementById('sh-ok').onclick=()=>abrir(aberta);
+  // nome da cor escolhida em cada grupo
+  function sync(){
+    const nome=(id)=>{ const a=document.querySelector('#'+id+' .cor.ativa'); return a?(a.title||'').split(' (')[0]:''; };
+    const set=(id,t)=>{ const e=document.getElementById(id); if(e&&e.textContent!==t) e.textContent=t; };
+    set('n-ext',nome('g-ext')); set('n-int',nome('g-int')||'igual à externa'); set('n-ad',nome('g-ad'));
+  }
+  setInterval(sync,300); sync();
+})();
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {TrackballControls} from 'three/addons/controls/TrackballControls.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+
+const $ = s => document.querySelector(s);
+const PXMM = 32;                       // pixels da folha por milímetro (nitidez da textura)
+const METAL={prata:{nome:'Prata (resina arenosa)',css:'linear-gradient(135deg,#f7f9fb,#9aa2a9 55%,#e3e7ea)',par:[[0,'#f7f9fb'],[0.3,'#cbd1d6'],[0.5,'#8d959c'],[0.62,'#dfe3e7'],[1,'#a9b0b6']]},
+ ouro:{nome:'Dourado (resina arenosa)',linha:true,css:'linear-gradient(135deg,#fff3b0,#b98a1f 55%,#f3d77a)',par:[[0,'#fff1a8'],[0.3,'#e8c14a'],[0.5,'#a8791a'],[0.62,'#f3d77a'],[1,'#c79a2e']]},
+ prata2:{nome:'Prateado liso',contorno:false,css:'linear-gradient(135deg,#fbfcfd,#c9d0d6 60%,#aab2b9)',par:[[0,'#fbfcfd'],[0.4,'#e1e6ea'],[0.75,'#c6cdd3'],[1,'#a9b1b8']]},
+ ouro2:{nome:'Dourado liso',contorno:false,css:'linear-gradient(135deg,#fff3b0,#e0b447 60%,#c4902a)',par:[[0,'#fff1a8'],[0.35,'#f1cc55'],[0.7,'#dba935'],[1,'#c4902a']]},
+ furta:{nome:'Furta-cor',contorno:false,css:'linear-gradient(135deg,#18d6a0,#7d3cff)',par:[[0,'#c9ced6'],[1,'#a9b0b9']]}};
+const ehMetal=L=>L.tipo==='texto'&&!!METAL[L.cor];
+const temContorno=L=>ehMetal(L)&&METAL[L.cor].contorno!==false;     // só prata e dourado ARENOSOS têm contorno preto; os lisos não
+function misturaHex(a,b,k){ const x=new THREE.Color(a), y=new THREE.Color(b); return '#'+x.lerp(y,k).getHexString(); }
+function cinzaFurta(i){ const g=Math.max(0,Math.min(1,(ajAtual().furtaBase??0.5)+(i===0?0.06:-0.06))); const v=Math.round(g*255).toString(16).padStart(2,'0'); return '#'+v+v+v; }       // base neutra do furta-cor (a cor vem do ângulo)
+function ajustaFurta(hex){ const P=ajAtual(); const c=new THREE.Color(hex), hsl={}; c.getHSL(hsl); c.setHSL(hsl.h,Math.min(1,hsl.s*(P.furtaSat??1)),Math.min(0.92,hsl.l*(P.furtaLum??1))); return '#'+c.getHexString(); }
+function corAd(cor){ if(!cor) return cor; const k=String(cor).toLowerCase(); if(k!=='#ffffff'&&k!=='#fff') return cor; let n=0.82; try{ n=ajAtual().adBranco??0.83; }catch(e){} const v=Math.round(Math.max(0,Math.min(1,n))*255); return `rgb(${v},${v},${v})`; }   // Rafael, 20/11/2026: adesivo branco estava iluminado demais (branco no branco)
+function estiloTexto(c,L,yBase,cap){ const m=METAL[L.cor]; if(!m) return corAd(L.cor); const g=c.createLinearGradient(0,yBase-cap,0,yBase);
+  const k=(ajAtual().metalLinha!==undefined)?ajAtual().metalLinha:0;                // faixa escura no meio do metal: 0 = sem (degradê liso)
+  m.par.forEach(([p,cor],i)=>{ let cc=(L.cor==='furta')?cinzaFurta(i):cor; if(m.linha!==false&&METAL[L.cor].par.length===5&&i===2) cc=misturaHex(misturaHex(m.par[1][1],m.par[3][1],0.5),cor,k); g.addColorStop(p,cc); }); return g; }
+const CORES = [['Preto','#111111'],['Branco','#d4d4d4'],['Amarelo','#F5C400'],['Laranja','#ee7a1a'],['Vermelho','#c8202b'],['Rosa','#e86a9a'],['Roxo','#6a3fb0'],['Azul','#1d5fc4'],['Azul claro','#4fb3e8'],['Verde','#1f9d55'],['Cinza','#8a8d90']];
+
+const S = {corSlot:{1:'#ffffff',2:'prata'}, evaCor:'#111111', camadas:[], sel:null, info:null, cat:null, catalogo:null, imgs:{}, nextId:1};
+let FW, FH, mascara;
+const folha = document.createElement('canvas');           // textura (o que vai no protetor)
+const mascarada = document.createElement('canvas');
+const alturaRaw = document.createElement('canvas'), alturaFin = document.createElement('canvas');   // mapa de relevo: adesivo = 0,3 mm acima do EVA
+const camadasCv=document.createElement('canvas'); let matCamada1, texBorda, texGlint, texIrid; const mascCv={}; const bandaCv=document.createElement('canvas'), glintCv=document.createElement('canvas'), amostraCv=document.createElement('canvas'); const uFA={value:new THREE.Color('#18d6a0')}, uFB={value:new THREE.Color('#7d3cff')}, uFExp={value:2.2}, uFGain={value:1.3}; const uSol={value:3.5}, uBril={value:6}, uSolV={value:new THREE.Vector3(0,1,0)}, uSolExp={value:40}, uSolBase={value:0.15}; const solMundo=new THREE.Vector3(0,1,0); let texAltura, texMetal, texRug, texEmi; const metalPrataCv=document.createElement('canvas'), metalOuroCv=document.createElement('canvas'), tmpGraoCv=document.createElement('canvas'); let ruidoCv=null, ruidoTam=0; const bordaCv=document.createElement('canvas'), emiCv=document.createElement('canvas'); const rugCv=document.createElement('canvas'); const metalCv=document.createElement('canvas');
+const prev = $('#folha');
+const uRefl={value:0}, uRefAd={value:0};      // reflexo visível em EVA claro: os painéis de luz do estúdio aparecem como faixas de sombra (no preto aparecem claras)
+let tex, matFaixa, matCorpo, texAlfa; const prevFurtaCv=document.createElement('canvas'); const alfaCv=document.createElement('canvas');
+const alfaEva=()=>1-0.7*Math.min(1,Math.max(0,(ajAtual().translucido||0)));       // opacidade REAL do EVA (a cor continua a mesma; a placa de baixo aparece)
+
+/* ---------- utilidades ---------- */
+const guardar = () => { try{ localStorage.setItem('protetor3d_v3', JSON.stringify({evaCor:S.evaCor, cor1:S.cor1||null, camadas:S.camadas.filter(l=>!l.logo)})); }catch(e){} };
+const carregar = () => { try{ return JSON.parse(localStorage.getItem('protetor3d_v3')||'null'); }catch(e){ return null; } };
+const capRef = {};
+function altCaixa(fam){ if(capRef[fam]) return capRef[fam];
+  const c=document.createElement('canvas').getContext('2d'); c.font=`100px "${fam}"`;
+  const m=c.measureText('H'); return capRef[fam] = (m.actualBoundingBoxAscent||72); }
+function medir(L){
+  if(L.tipo==='texto'){
+    const c=folha.getContext('2d'); const fs=100*(L.h*PXMM)/altCaixa(L.fonte); c.font=`${fs}px "${L.fonte}"`;
+    return {w:c.measureText(L.texto||' ').width/PXMM, h:L.h, fs};
+  }
+  const im=imagemL(L); const r=im&&im.naturalWidth? im.naturalWidth/im.naturalHeight : L.largura_mm/L.altura_mm;
+  return {w:L.h*r, h:L.h};
+}
+let baixoCol=null;     // borda de baixo do contorno (px da folha) em cada coluna
+let baixoSig=null;
+function calculaBorda(sigMm){ baixoSig=sigMm;
+  const tc=document.createElement('canvas'); tc.width=FW; tc.height=FH; const x=tc.getContext('2d'); x.drawImage(mascara,0,0,FW,FH);
+  const d=x.getImageData(0,0,FW,FH).data; const b=new Float32Array(FW);
+  for(let i=0;i<FW;i++){ let r=-1; for(let j=FH-1;j>=0;j--){ if(d[(j*FW+i)*4+3]>128){ r=j; break; } } b[i]=r; }
+  for(let i=0;i<FW;i++) if(b[i]<0) b[i]=i>0?b[i-1]:0;
+  // curva MUITO lisa (gaussiana de ~2 mm): o texto acompanha a forma geral do protetor, sem copiar os degraus do contorno
+  const sig=Math.max(0.3,sigMm)*PXMM, R=Math.ceil(sig*3), ker=new Float32Array(2*R+1); let soma=0; for(let q=-R;q<=R;q++){ const w=Math.exp(-(q*q)/(2*sig*sig)); ker[q+R]=w; soma+=w; }
+  const s=new Float32Array(FW); for(let q=0;q<FW;q++){ let a=0; for(let r=-R;r<=R;r++){ a+=b[Math.min(FW-1,Math.max(0,q+r))]*ker[r+R]; } s[q]=a/soma; }
+  baixoCol=s; }
+function textoCanvas(L,modo){
+  const m=medir(L); const cap=L.h*PXMM, pad=Math.ceil(2.2*PXMM); const w=Math.ceil(m.w*PXMM+2*pad), h=Math.ceil(cap*1.5+2*pad);
+  const t=document.createElement('canvas'); t.width=w; t.height=h; const c=t.getContext('2d'); c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic';
+  const y=pad+cap, x=w/2;
+  const metal=ehMetal(L);
+  if(metal&&modo!=='metal'&&temContorno(L)){ c.lineJoin='round'; c.lineWidth=0.7*PXMM; c.strokeStyle=modo==='cor'?'#0d0d0d':'#fff'; c.strokeText(L.texto,x,y); }      // contorno preto leve
+  if(L.borda&&!metal){ c.lineJoin='round'; c.lineWidth=1.6*PXMM; c.strokeStyle=modo==='cor'?L.corBorda:'#fff'; c.strokeText(L.texto,x,y); }
+  c.fillStyle=modo==='cor'?estiloTexto(c,L,y,cap):'#fff'; c.fillText(L.texto,x,y); return {t,pad,w,h,cap}; }
+function colarCurvado(c,o,L){        // a base das letras acompanha a curva da borda de baixo do protetor
+  const X0=L.x*PXMM-o.w/2, Y0=L.y*PXMM-o.cap/2-o.pad; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol?baixoCol[xc]:0;
+  for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol?baixoCol[X]-ref:0; c.drawImage(o.t,i,0,1,o.h,X,Y0+d,1,o.h); } }
+function imagem(arq){
+  if(S.imgs[arq]) return S.imgs[arq];
+  const sp=arq.endsWith('#sp'), base=sp?arq.slice(0,-3):arq; const im=new Image(); im.onload=redesenhar; S.imgs[arq]=im;
+  if(!sp){ im.src=base; }
+  else { fetch(base).then(r=>r.text()).then(txt=>{ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt.replace(/<path[^>]*fill="[^"]*"[^>]*\/>/,'')); }); }     // tira a placa de fundo (o 1º traço com fill)
+  return im; }
+const imagemL=L=>imagem(L.semPlaca?L.arquivo+'#sp':L.arquivo);
+
+/* ---------- desenho da folha ---------- */
+function imgCv(L,m,modo){            // adesivo em um canvas próprio (cor ou branco) para colar curvado
+  const im=imagemL(L); if(!(im.complete&&im.naturalWidth)) return null;
+  const w=Math.ceil(m.w*PXMM), h=Math.ceil(m.h*PXMM); const t=document.createElement('canvas'); t.width=w; t.height=h; const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h);
+  if(modo==='altura'||L.pintar){ tc.globalCompositeOperation='source-in'; tc.fillStyle=modo==='altura'?'#fff':corAd(L.cor); tc.fillRect(0,0,w,h); }
+  return {t,w,h,cap:h,pad:0}; }
+function dobrarAdesivo(c,o,L){      // dobra o adesivo rigidamente pela curva: cada fatia fina gira conforme a inclinação da borda (não estica nem achata)
+  const X0=L.x*PXMM-o.w/2, Yb=L.y*PXMM-o.h/2+o.h; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol[xc]; const sw=6, K=48;
+  const bx=x=>baixoCol[Math.min(FW-1,Math.max(0,Math.round(x)))];
+  for(let i=0;i<o.w;i+=sw){ const xm=X0+i+sw/2; if(xm<0||xm>=FW) continue; const d=bx(xm)-ref; const ang=Math.atan2(bx(xm+K)-bx(xm-K),2*K); const w=Math.min(sw+1,o.w-i);
+    c.save(); c.translate(xm,Yb+d); c.rotate(ang); c.drawImage(o.t,i,0,w,o.h,-sw/2,-o.h,w,o.h); c.restore(); } }
+const imgCurva=L=>L.tipo!=='texto'&&L.acompanha!==false&&!L.rot&&baixoCol;
+function desenharCamada(c,L){
+  if(imgCurva(L)){ const o=imgCv(L,medir(L),'cor'); if(o) dobrarAdesivo(c,o,L); return; }
+  if(L.tipo==='texto'&&L.acompanha!==false&&!L.rot&&baixoCol){ colarCurvado(c,textoCanvas(L,'cor'),L); return; }
+  const m=medir(L);
+  c.save(); c.translate(L.x*PXMM,L.y*PXMM); c.rotate(L.rot*Math.PI/180);
+  if(L.tipo==='texto'){
+    c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic';
+    const y=(L.h*PXMM)/2;
+    if(temContorno(L)){ c.lineJoin='round'; c.lineWidth=0.7*PXMM; c.strokeStyle='#0d0d0d'; c.strokeText(L.texto,0,y); }
+    else if(L.borda){ c.lineJoin='round'; c.lineWidth=1.6*PXMM; c.strokeStyle=L.corBorda; c.strokeText(L.texto,0,y); }
+    c.fillStyle=estiloTexto(c,L,y,L.h*PXMM); c.fillText(L.texto,0,y);
+  } else {
+    const im=imagemL(L);
+    if(im.complete&&im.naturalWidth){
+      const w=m.w*PXMM,h=m.h*PXMM;
+      if(L.pintar){
+        const t=document.createElement('canvas'); t.width=Math.ceil(w); t.height=Math.ceil(h);
+        const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h); tc.globalCompositeOperation='source-in'; tc.fillStyle=corAd(L.cor); tc.fillRect(0,0,w,h);
+        c.drawImage(t,-w/2,-h/2);
+      } else c.drawImage(im,-w/2,-h/2,w,h);
+    }
+  }
+  c.restore();
+}
+function desenharAltura(c,L){
+  if(imgCurva(L)){ const o=imgCv(L,medir(L),'altura'); if(o) dobrarAdesivo(c,o,L); return; }
+  if(L.tipo==='texto'&&L.acompanha!==false&&!L.rot&&baixoCol){ colarCurvado(c,textoCanvas(L,'altura'),L); return; }
+  const m=medir(L);
+  c.save(); c.translate(L.x*PXMM,L.y*PXMM); c.rotate(L.rot*Math.PI/180);
+  if(L.tipo==='texto'){
+    c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic'; c.fillStyle='#fff'; c.strokeStyle='#fff';
+    const y=(L.h*PXMM)/2;
+    if(temContorno(L)){ c.lineJoin='round'; c.lineWidth=0.7*PXMM; c.strokeText(L.texto,0,y); }
+    else if(L.borda){ c.lineJoin='round'; c.lineWidth=1.6*PXMM; c.strokeText(L.texto,0,y); }
+    c.fillText(L.texto,0,y);
+  } else {
+    const im=imagemL(L);
+    if(im.complete&&im.naturalWidth){
+      const w=m.w*PXMM,h=m.h*PXMM; const tc2=document.createElement('canvas'); tc2.width=Math.ceil(w); tc2.height=Math.ceil(h);
+      const x=tc2.getContext('2d'); x.drawImage(im,0,0,w,h); x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,w,h);
+      c.drawImage(tc2,-w/2,-h/2);
+    }
+  }
+  c.restore();
+}
+function ruidoDe(gs){                      // grão aleatório (cada ponto vale ~0,05 mm quando gs=1)
+  gs=Math.max(1,Math.round(gs)); if(ruidoCv&&ruidoTam===gs) return ruidoCv; ruidoTam=gs;
+  const w=Math.ceil(FW/gs), h=Math.ceil(FH/gs); const p=document.createElement('canvas'); p.width=w; p.height=h; const x=p.getContext('2d'); const im=x.createImageData(w,h);
+  for(let i=0;i<w*h;i++){ const v=Math.random()*255; im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v; im.data[i*4+3]=255; } x.putImageData(im,0,0);
+  const c=document.createElement('canvas'); c.width=FW; c.height=FH; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(p,0,0,FW,FH); ruidoCv=c; return c; }
+function estrela(c,x,y,r){ c.save(); c.translate(x,y); c.globalCompositeOperation='lighter';
+  for(const a of [0,Math.PI/2,Math.PI/4,-Math.PI/4]){ const L=(a%(Math.PI/2)===0)?r:r*0.6; const g=c.createLinearGradient(-L,0,L,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,1)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    c.save(); c.rotate(a); c.fillStyle=g; c.fillRect(-L,-0.8,2*L,1.6); c.restore(); }
+  const rg=c.createRadialGradient(0,0,0,0,0,r*0.4); rg.addColorStop(0,'rgba(255,255,255,1)'); rg.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=rg; c.fillRect(-r,-r,2*r,2*r); c.restore(); }
+function desenharBrilhos(PQ){        // estrelas de sol em pontos da borda dos adesivos
+  const gc=glintCv.getContext('2d'); gc.globalCompositeOperation='source-over'; gc.globalAlpha=1; gc.fillStyle='#000'; gc.fillRect(0,0,FW,FH);
+  if(PQ.brilhosQtd<0.005||PQ.brilhosForca<0.05) return;
+  const sw=Math.ceil(FW/2), sh=Math.ceil(FH/2); amostraCv.width=sw; amostraCv.height=sh; const ax=amostraCv.getContext('2d'); ax.drawImage(bordaCv,0,0,sw,sh);
+  const d=ax.getImageData(0,0,sw,sh).data;
+  for(let y=0;y<sh;y++) for(let x=0;x<sw;x++){ if(d[(y*sw+x)*4]<60) continue; const hs=((x*73856093)^(y*19349663))>>>0; if((hs%1000)/1000<PQ.brilhosQtd*0.03) estrela(gc,x*2+1,y*2+1,PQ.brilhosTam); } }
+function desenharMetal(c,L,tipo){          // só o miolo prateado/dourado (sem o contorno preto) em branco: vira o mapa de metal
+  if(!ehMetal(L)||(tipo&&L.cor!==tipo)) return;
+  if(L.acompanha!==false&&!L.rot&&baixoCol){ colarCurvado(c,textoCanvas(L,'metal'),L); return; }
+  const m=medir(L); c.save(); c.translate(L.x*PXMM,L.y*PXMM); c.rotate(L.rot*Math.PI/180); c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic'; c.fillStyle='#fff'; c.fillText(L.texto,0,(L.h*PXMM)/2); c.restore();
+}
+let agendado=false;
+function redesenhar(){ if(agendado) return; agendado=true; requestAnimationFrame(()=>{ agendado=false; pintar(); }); }
+function pintar(){
+  if(!FW) return;
+  if(baixoCol){ const Pc=ajAtual(); if(baixoSig!==Pc.curvaSuave) calculaBorda(Pc.curvaSuave); }
+  const c=folha.getContext('2d');
+  c.fillStyle='#'+evaVivo().getHexString(); c.fillRect(0,0,folha.width,folha.height);
+  { const PS=ajAtual(); camadasCv.width=FW; camadasCv.height=FH; const cc=camadasCv.getContext('2d'); cc.clearRect(0,0,FW,FH); S.camadas.forEach(L=>desenharCamada(cc,L));
+    c.save(); if(PS.relevoSombra>0.004){ c.shadowColor=`rgba(0,0,0,${Math.min(1,PS.relevoSombra*0.85)})`; c.shadowBlur=PS.relevoSombraLarg*PXMM; c.shadowOffsetX=0.1*PXMM; c.shadowOffsetY=0.16*PXMM; }
+    c.drawImage(camadasCv,0,0); c.restore(); }     // o adesivo projeta uma sombra de contato: dá a espessura de qualquer ângulo
+  const ar=alturaRaw.getContext('2d'); ar.fillStyle='#000'; ar.fillRect(0,0,FW,FH); S.camadas.forEach(L=>desenharAltura(ar,L));
+  { if(alfaCv.width!==FW||alfaCv.height!==FH){ alfaCv.width=FW; alfaCv.height=FH; } const al=alfaCv.getContext('2d'); const v=Math.round(alfaEva()*255); al.globalCompositeOperation='source-over'; al.globalAlpha=1; al.fillStyle=`rgb(${v},${v},${v})`; al.fillRect(0,0,FW,FH); al.globalCompositeOperation='lighter'; al.drawImage(alturaRaw,0,0); al.globalCompositeOperation='source-over'; if(texAlfa) texAlfa.needsUpdate=true; }      // opacidade: EVA = translucidez escolhida; adesivo/texto = 100 %
+  const af=alturaFin.getContext('2d'); af.fillStyle='#000'; af.fillRect(0,0,FW,FH); const PQ=ajAtual(); af.filter=`blur(${PQ.quina}px)`; af.drawImage(alturaRaw,0,0); af.filter='none';
+  // fio de brilho suave nos cantos do adesivo (emissivo): |borrado - nítido| = faixa fina em volta da borda
+  // fio de luz ULTRAFINO: núcleo de ~1 px (bem forte) + uma aura leve em volta (largura e força configuráveis)
+  const tN=tmpGraoCv.getContext('2d'), tA=bandaCv.getContext('2d');
+  for(const [g,r] of [[tN,0.45],[tA,PQ.bordaLarg]]){ g.globalAlpha=1; g.globalCompositeOperation='source-over'; g.fillStyle='#000'; g.fillRect(0,0,FW,FH);
+    g.filter=`blur(${r}px)`; g.drawImage(alturaRaw,0,0); g.filter='none'; g.globalCompositeOperation='difference'; g.drawImage(alturaRaw,0,0); g.globalCompositeOperation='source-over'; }
+  const bc=bordaCv.getContext('2d'); bc.globalAlpha=1; bc.globalCompositeOperation='source-over'; bc.fillStyle='#000'; bc.fillRect(0,0,FW,FH);
+  bc.globalCompositeOperation='lighter'; bc.globalAlpha=Math.min(1,PQ.bordaSkirt*2); bc.drawImage(bandaCv,0,0); bc.globalAlpha=1; bc.drawImage(tmpGraoCv,0,0); bc.drawImage(tmpGraoCv,0,0); bc.drawImage(tmpGraoCv,0,0); bc.globalCompositeOperation='source-over';
+  const ec=emiCv.getContext('2d'); ec.globalCompositeOperation='source-over'; ec.globalAlpha=1; ec.drawImage(folha,0,0);
+  ec.globalCompositeOperation='lighter'; ec.globalAlpha=Math.min(1,PQ.bordaBrilho*2.4); ec.drawImage(bordaCv,0,0); ec.drawImage(bordaCv,0,0); ec.drawImage(bordaCv,0,0); ec.globalAlpha=1; ec.globalCompositeOperation='source-over';
+  { const gc0=glintCv.getContext('2d'); gc0.globalCompositeOperation='source-over'; gc0.fillStyle='#000'; gc0.fillRect(0,0,FW,FH); }
+  if(tex){ tex.needsUpdate=true; } if(texEmi){ texEmi.needsUpdate=true; } if(texBorda){ texBorda.needsUpdate=true; } if(texGlint){ texGlint.needsUpdate=true; }
+  const PM=ajAtual(); const mm=metalCv.getContext('2d'); mm.globalAlpha=1; mm.globalCompositeOperation='source-over'; mm.fillStyle='#000'; mm.fillRect(0,0,FW,FH);
+  const TIPOS=Object.keys(METAL);
+  for(const tp of TIPOS){ const cvx=(mascCv[tp]=mascCv[tp]||Object.assign(document.createElement('canvas'),{width:FW,height:FH})); const g=cvx.getContext('2d'); g.globalAlpha=1; g.globalCompositeOperation='source-over'; g.fillStyle='#000'; g.fillRect(0,0,FW,FH); S.camadas.forEach(L=>desenharMetal(g,L,tp));
+    if(tp!=='furta'){ mm.globalCompositeOperation='lighter'; mm.drawImage(cvx,0,0); mm.globalCompositeOperation='source-over'; } }          // branco = adesivo metálico (o furta-cor é película, não metal)
+  const rr=rugCv.getContext('2d'); rr.globalAlpha=1; rr.globalCompositeOperation='source-over'; rr.fillStyle='#fff'; rr.fillRect(0,0,FW,FH);
+  for(const tp of TIPOS){ rr.globalAlpha=1-(PM[(tp==='prata'?'ouro':tp)+'Rug']??0.2); rr.globalCompositeOperation='difference'; rr.drawImage(mascCv[tp],0,0); }
+  rr.globalAlpha=1; rr.globalCompositeOperation='source-over';
+  for(const tp of TIPOS){ const gr=PM[(tp==='prata'?'ouro':tp)+'Grao']||0; if(gr<0.005) continue;      // granulação fina de resina (só nos tipos que têm)
+    const tg=tmpGraoCv.getContext('2d'); tg.globalAlpha=1; tg.globalCompositeOperation='source-over'; tg.fillStyle='#000'; tg.fillRect(0,0,FW,FH); tg.drawImage(mascCv[tp],0,0);
+    tg.globalCompositeOperation='multiply'; tg.drawImage(ruidoDe(PM.graoTam),0,0); tg.globalCompositeOperation='source-over';
+    rr.globalCompositeOperation='lighter'; rr.globalAlpha=gr*0.8; rr.drawImage(tmpGraoCv,0,0); rr.globalAlpha=1; rr.globalCompositeOperation='source-over';
+    af.globalCompositeOperation='lighter'; af.globalAlpha=gr*0.5; af.drawImage(tmpGraoCv,0,0); af.globalAlpha=1; af.globalCompositeOperation='source-over'; }
+  if(texIrid) texIrid.needsUpdate=true;
+  if(texAltura){ texAltura.needsUpdate=true; } if(texMetal){ texMetal.needsUpdate=true; } if(texRug){ texRug.needsUpdate=true; }
+  if(matCorpo){ matCorpo.color.copy(evaVivo()); matCorpo.emissive.copy(evaVivo()); }
+  if(matCamada1){ const hx1=S.cor1||S.evaCor; const c1=evaVivoDe(hx1); if(S.cor1) c1.multiplyScalar(1-(ajDe(hx1).internaEscura??0.45));       // placa interna da MESMA cor da externa = mesma config, sem escurecer      // a camada interna, por dentro, recebe menos luz
+    matCamada1.color.copy(c1); matCamada1.emissive.copy(c1); }
+  // prévia 2D com o recorte do contorno
+  const mc=mascarada.getContext('2d'); mc.clearRect(0,0,FW,FH); mc.globalCompositeOperation='source-over'; mc.drawImage(folha,0,0);
+  if(mascCv.furta){ const Pf=ajAtual(); const g0=prevFurtaCv; if(g0.width!==FW||g0.height!==FH){ g0.width=FW; g0.height=FH; } const g=g0.getContext('2d'); g.globalCompositeOperation='source-over'; g.clearRect(0,0,FW,FH);
+    const gr=g.createLinearGradient(0,0,FW*0.45,FH*1.6); [[0,Pf.furtaCorA||'#18d6a0'],[0.3,'#2673ff'],[0.6,Pf.furtaCorB||'#7d3cff'],[1,'#ff66d9']].forEach(([p,c])=>gr.addColorStop(p,c)); g.fillStyle=gr; g.fillRect(0,0,FW,FH);
+    g.globalCompositeOperation='multiply'; g.drawImage(mascCv.furta,0,0); g.globalCompositeOperation='source-over'; mc.globalCompositeOperation='source-over'; mc.save(); mc.globalCompositeOperation='screen'; mc.drawImage(g0,0,0); mc.restore(); }      // prévia plana: o furta-cor aparece colorido (no 3D a cor muda com o ângulo)
+  mc.globalCompositeOperation='destination-in'; mc.drawImage(mascara,0,0,FW,FH); mc.globalCompositeOperation='source-over';
+  const p=prev.getContext('2d'); p.clearRect(0,0,FW,FH); p.drawImage(mascarada,0,0);
+  const L=sel(); if(L){ const m=medir(L); p.save(); p.translate(L.x*PXMM,L.y*PXMM); p.rotate(L.rot*Math.PI/180);
+    p.strokeStyle='#1769e0'; p.lineWidth=3; p.setLineDash([12,8]); p.strokeRect(-m.w*PXMM/2-6,-m.h*PXMM/2-6,m.w*PXMM+12,m.h*PXMM+12); p.restore(); }
+  guardar();
+}
+const AJ_DEF=[
+ ['Cor da borracha',[['matiz','Matiz (tom)',-180,180,1,0],['satEva','Saturação da cor',0,2.5,0.01,1.3],['lumEva','Luminosidade da cor',0.4,1.8,0.01,1.02],['emissivo','Luz própria (cor viva)',0,1,0.01,0.34],['claridadeEva','Claridade do EVA (só a cor, não o brilho)',0.4,1.2,0.01,1],['internaEscura','Camada interna: escurecer',0,0.9,0.01,0.45],['reflexoClaro','Reflexo em EVA claro (sombras do reflexo)',0,0.8,0.01,0],['reflexoAdesivo','Reflexo no adesivo (mais brilho de estúdio sobre o adesivo)',0,1.2,0.01,0],['translucido','Translúcido: quanto a camada de trás aparece (0 = opaco)',0,1,0.01,0]]],
+ ['Brilho da superfície',[['rug','Rugosidade (0 = espelho)',0,1,0.005,0.06],['verniz','Verniz brilhante',0,1,0.01,1],['rugVerniz','Rugosidade do verniz',0,1,0.005,0],['especular','Força do reflexo',0,1,0.01,1],['ior','Índice de reflexo (IOR)',1,2.33,0.01,1.9],['metal','Efeito metal',0,1,0.01,0],['env','Reflexo do estúdio',0,4,0.05,1.5],['horizonte','Brilho do horizonte (véu cinza)',0,1.6,0.01,0.75],['tingir','Reflexo colorido (cor da peça)',0,1,0.01,0],['sombraInterna','Sombra da cavidade (por dentro)',0,1,0.01,0]]],
+ ['Adesivo / texto',[['adBranco','Adesivo branco: nível do branco (menor = mais cinza, menos brilho)',0.4,1,0.01,0.83],['relevo','Relevo do adesivo',0,14,0.1,4],['quina','Quina do relevo (menor = mais viva)',0.3,4,0.05,1.0],['relevoSombra','Sombra do adesivo (dá volume, de qualquer ângulo)',0,1,0.01,0.2],['relevoSombraLarg','Sombra do adesivo: largura (mm)',0,1.5,0.01,0.3],['curvaSuave','Texto curvo: suavidade da curva (mm; maior = mais reto)',0.5,12,0.1,2.0],['bordaBrilho','Halo suave na borda (fosco)',0,1,0.01,0],['bordaLarg','Aura do fio: largura (px)',0.3,8,0.1,1.0],['bordaSkirt','Aura do fio: força (0 = só o fio)',0,1,0.01,0.3],['bordaSol','Brilho de sol na borda (força)',0,12,0.1,3.5],['solExp','Sol: concentração (maior = ponto menor)',2,300,1,14],['solBase','Sol: brilho fixo (aparece sempre)',0,1,0.01,0.3],['solAz','Sol: direção (giro)',-180,180,1,0],['solEl','Sol: altura',0,90,1,14],['metalLinha','Metal: linha escura do meio (0 = sem)',0,1,0.01,0],['prata2Rug','Prateado liso: rugosidade',0,1,0.01,0.1],['ouro2Rug','Dourado liso: rugosidade',0,1,0.01,0.1],['furtaRug','Furta-cor: rugosidade',0,1,0.01,0.12],['furtaForca','Furta-cor: intensidade da mudança de cor',0,1,0.01,0.8],['furtaEsp','Furta-cor: espessura da película (muda as cores)',150,900,5,450],['furtaBase','Furta-cor: claridade da base (0 = preto, 1 = branco)',0.1,0.95,0.01,0.3],['furtaExp','Furta-cor: quanto a cor muda com o ângulo',0.4,8,0.05,2.2],['furtaGain','Furta-cor: brilho da cor',0,4,0.05,1.7],['prataRug','Prata: rugosidade (menor = espelho)',0,1,0.01,0.18],['prataGrao','Prata: granulação fina',0,1,0.01,0],['ouroRug','Dourado: rugosidade (menor = espelho)',0,1,0.01,0.5],['ouroGrao','Dourado: granulação fina (resina)',0,1,0.01,0.6],['graoTam','Tamanho do grão (1 = ultrafino)',1,5,0.1,1]]],
+ ['Luz e imagem',[['luzDir','Luz de destaque',0,6,0.05,2.2],['exposicao','Exposição (claridade)',0.3,2.5,0.01,1],['contraste','Contraste',0.5,2,0.01,1],['satFinal','Saturação da imagem',0,2,0.01,1]]],
+ ['Bloom do adesivo (age só no adesivo)',[['adBloomForca','Força do brilho',0,3,0.01,0.9],['adBloomRaio','Espalhamento',0,1,0.01,0.12],['adBloomLimiar','Só brilha acima de',0,3,0.01,0.35]]],
+ ['Brilho de borda (bloom da peça toda)',[['bloomForca','Força do brilho',0,1.5,0.01,0.12],['bloomRaio','Espalhamento',0,1,0.01,0.4],['bloomLimiar','Só brilha acima de',0,6,0.05,2.5]]]];
+const AJ_PADRAO={}; AJ_DEF.forEach(g=>g[1].forEach(r=>AJ_PADRAO[r[0]]=r[5]));
+const ADMIN=/[?&]admin/.test(location.search);   // 29/11/2026: a versao normal e a enxuta; o painel de ajustes so abre com ?admin
+const BASE_RAFAEL={matiz:-1,satEva:1.3,lumEva:0.63,emissivo:0.34,rug:1,verniz:0.23,rugVerniz:0.06,especular:0,ior:1.34,metal:0,env:1.1,luzDir:2.2,exposicao:1,contraste:1,satFinal:1,bloomForca:0.12,bloomRaio:0.4,bloomLimiar:2.5,horizonte:0.75,tingir:0,sombraInterna:0,internaEscura:0.45,translucido:0,adBloomForca:0.9,adBloomRaio:0.12,adBloomLimiar:0.35,brilhosQtd:0,brilhosTam:14,brilhosForca:0,furtaForca:0.8,furtaEsp:450,furtaBase:0.3,furtaExp:2.2,furtaGain:1.7,furtaCorA:'#18d6a0',furtaCorB:'#7d3cff',prataRug:0.18,prataGrao:0,ouroRug:0.5,ouroGrao:0.6,graoTam:1,adBranco:0.83,relevo:3.8,quina:1.0,relevoSombra:0.2,relevoSombraLarg:0.3,curvaSuave:2.0,bordaBrilho:0,bordaLarg:1.0,bordaSkirt:0.3,bordaSol:0.7,solExp:11,solBase:0.3,solAz:-164,solEl:14,metalLinha:0,prata2Rug:0.1,ouro2Rug:0.1,furtaRug:0.12};   // aprovada em 17/11 (preto perfeito)
+const BRANCO_PADRAO={};      // Rafael, 17/11/2026: "só muda a cor pro branco" = o branco usa a MESMA configuração do preto (a base)   // branco com adesivo branco: relevo e sombra bem discretos (Rafael, 17/11)   // rugVerniz 0,28: reflexo mais macio, sem linhas finas   // o branco precisa de sombra e de mais verniz (o Rafael afina)                 // ponto de partida do EVA branco (o Rafael afina)
+try{ if(!localStorage.getItem('protetor3d_branco_cinza')){ for(const k of ['protetor3d_v3','protetor3d_aj6']){ const v=localStorage.getItem(k); if(v) localStorage.setItem(k,v.split('#f2f2f2').join('#d4d4d4')); } localStorage.setItem('protetor3d_branco_cinza','1'); } }catch(e){}       // uma vez: o branco ficou menos branco (#d4d4d4 -> #d4d4d4), só a cor
+S.aj=Object.assign({},AJ_PADRAO,BASE_RAFAEL); S.ajCor={'#d4d4d4':Object.assign({},BRANCO_PADRAO),'#c8202b':{tingir:0.6},'#e86a9a':{satEva:1,lumEva:1,matiz:0,emissivo:0.16},'#6a3fb0':{translucido:0.04}};
+if(ADMIN){ try{ const j=JSON.parse(localStorage.getItem('protetor3d_aj6')||'null'); if(j){ S.aj=Object.assign({},AJ_PADRAO,BASE_RAFAEL,j.aj); S.ajCor=j.ajCor||S.ajCor; } }catch(e){} }
+try{ if(!localStorage.getItem('protetor3d_branco_igual_preto')){ S.ajCor['#d4d4d4']={}; localStorage.setItem('protetor3d_branco_igual_preto','1'); } }catch(e){}
+try{ if(!localStorage.getItem('protetor3d_branco_claridade')){ S.ajCor['#d4d4d4']=Object.assign(S.ajCor['#d4d4d4']||{},{claridadeEva:0.78}); localStorage.setItem('protetor3d_branco_claridade','1'); } }catch(e){}       // uma vez: EVA branco menos claro, só a cor (Rafael, 17/11: iluminado demais)       // uma vez: apaga os ajustes antigos do branco (backup em ajustes-branco-antes-de-igualar-ao-preto-17-11.json)
+try{ if(!localStorage.getItem('protetor3d_branco_menos_luz')){ S.ajCor['#d4d4d4']=Object.assign(S.ajCor['#d4d4d4']||{},{exposicao:0.85,env:0.8,claridadeEva:0.66,emissivo:0.15,luzDir:1.5}); localStorage.setItem('protetor3d_branco_menos_luz','1'); if(ADMIN) localStorage.setItem('protetor3d_aj6',JSON.stringify({aj:S.aj,ajCor:S.ajCor})); } }catch(e){}       // 20/11/2026 (Rafael: branco iluminado demais, só nos brancos): uma vez, abaixa luz, reflexo e claridade SÓ do EVA branco
+try{ if(!localStorage.getItem('protetor3d_adbranco_083')){ S.aj.adBranco=0.83; for(const c in S.ajCor){ if(S.ajCor[c]) delete S.ajCor[c].adBranco; } localStorage.setItem('protetor3d_adbranco_083','1'); if(ADMIN) localStorage.setItem('protetor3d_aj6',JSON.stringify({aj:S.aj,ajCor:S.ajCor})); } }catch(e){}       // 20/11/2026: configs do adesivo FIXADAS na base; branco do adesivo um pouco mais branco (só ele; iluminação intacta)
+const BRANCO_NOVO={claridadeEva:0.93,emissivo:0.3,exposicao:0.92,env:0.8,luzDir:1.5};   // 29/11/2026 (Rafael: "o EVA branco está cinza, tem que ser branco, só que sem muito brilho"): cor mais clara (claridadeEva 0,66 -> 0,93) e um pouco de luz própria; reflexo (env) e luz direta continuam baixos
+try{ if(!ADMIN||!localStorage.getItem('protetor3d_branco_20261129')){ S.ajCor['#d4d4d4']=Object.assign(S.ajCor['#d4d4d4']||{},BRANCO_NOVO); if(ADMIN){ localStorage.setItem('protetor3d_branco_20261129','1'); localStorage.setItem('protetor3d_aj6',JSON.stringify({aj:S.aj,ajCor:S.ajCor})); } } }catch(e){}
+{ const r=S.ajCor['#6a3fb0']=S.ajCor['#6a3fb0']||{}; if(r.translucido===undefined||r.translucido===0.5) r.translucido=0.04; }       // quem salvou o roxo antes da translucidez existir também ganha o padrão
+const PADRAO_COR={'#d4d4d4':BRANCO_NOVO,'#c8202b':{tingir:0.6},'#e86a9a':{satEva:1,lumEva:1,matiz:0,emissivo:0.16},'#6a3fb0':{translucido:0.5}};   // rosa; roxo é translúcido: a cor da bolinha como ela é (sem empurrar para magenta)
+const chaveCor=()=>S.evaCor.toLowerCase();
+function volta(k){                    // volta UMA barra ao valor aprovado (da cor atual, ou da base se "todas as cores" estiver marcado)
+  if($('#aj-todas')&&$('#aj-todas').checked){ S.aj[k]=BASE_RAFAEL[k]; return; }
+  const ov=S.ajCor[chaveEd()]=S.ajCor[chaveEd()]||{}; const pc=PADRAO_COR[chaveEd()]||{};
+  if(k in pc) ov[k]=pc[k]; else delete ov[k]; }
+const ajAtual=()=>Object.assign({},S.aj,S.ajCor[chaveCor()]||{});
+S.editaInt=false;
+const hexEd=()=>((S.editaInt&&S.cor1)?S.cor1:S.evaCor);          // a cor cujos ajustes o painel está mostrando
+const chaveEd=()=>hexEd().toLowerCase();
+const ajPainel=()=>Object.assign({},S.aj,S.ajCor[chaveEd()]||{});
+function gravaAj(k,v){ if($('#aj-todas')&&$('#aj-todas').checked){ S.aj[k]=v; } else { (S.ajCor[chaveEd()]=S.ajCor[chaveEd()]||{})[k]=v; } }
+function aplicarAjustes(){
+  const P=ajAtual(); if(!matCorpo||!matFaixa) return; regeneraEstudio();
+  { const a=alfaEva(), tr=a<0.999; matFaixa.transparent=tr; matCorpo.transparent=tr; matCorpo.opacity=a; matFaixa.opacity=1; if(matCamada1){ const lado=tr?THREE.DoubleSide:THREE.FrontSide; if(matCamada1.side!==lado){ matCamada1.side=lado; matCamada1.needsUpdate=true; } } }
+  for(const m of [matFaixa,matCorpo]){ m.roughness=P.rug; m.metalness=P.metal; m.clearcoat=P.verniz; m.clearcoatRoughness=P.rugVerniz; m.ior=P.ior; m.specularIntensity=P.especular; m.envMapIntensity=P.env; m.emissiveIntensity=(m===matCorpo&&P.emissivoEva!==undefined)?P.emissivoEva:P.emissivo; m.needsUpdate=true; }      // emissivoEva: luz própria SÓ do EVA (corpo), sem mexer no brilho do adesivo
+  { const P1=ajDe(S.cor1||S.evaCor), m=matCamada1;      // camada interna (1): usa os ajustes da cor dela
+    m.roughness=P1.rug; m.metalness=P1.metal; m.clearcoat=P1.verniz; m.clearcoatRoughness=P1.rugVerniz; m.ior=P1.ior; m.specularIntensity=P1.especular; m.envMapIntensity=P1.env; m.emissiveIntensity=P1.emissivo; m.needsUpdate=true;
+    if(m.userData.uAO) m.userData.uAO.value=P1.sombraInterna; }
+  if(matCorpo.userData.uAO) matCorpo.userData.uAO.value=P.sombraInterna;
+  uRefl.value=P.reflexoClaro||0; uRefAd.value=P.reflexoAdesivo||0; uFA.value.set(P.furtaCorA||'#18d6a0'); uFB.value.set(P.furtaCorB||'#7d3cff'); uFExp.value=P.furtaExp??2.2; uFGain.value=(P.furtaGain??1.7)*((P.furtaForca??0.8)/0.8);
+  matFaixa.metalness=1; matFaixa.iridescence=0; matFaixa.iridescenceThicknessRange=[120,P.furtaEsp]; matFaixa.bumpScale=P.relevo; uSol.value=P.bordaSol; uBril.value=P.brilhosForca; uSolExp.value=P.solExp; uSolBase.value=P.solBase; { const az=P.solAz*Math.PI/180, el=P.solEl*Math.PI/180; solMundo.set(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)); } luz.intensity=P.luzDir;
+  if(passGlow){ passGlow.strength=P.adBloomForca; passGlow.radius=P.adBloomRaio; passGlow.threshold=P.adBloomLimiar; }
+  if(passBloom){ passBloom.strength=P.bloomForca; passBloom.radius=P.bloomRaio; passBloom.threshold=P.bloomLimiar; }
+  if(passCor){ passCor.uniforms.exposicao.value=P.exposicao; passCor.uniforms.contraste.value=P.contraste; passCor.uniforms.saturacao.value=P.satFinal; }
+  if(ADMIN){ try{ localStorage.setItem('protetor3d_aj6',JSON.stringify({aj:S.aj,ajCor:S.ajCor})); }catch(e){} }
+  redesenhar();
+}
+function montaPaleta(){
+  const box=$('#paleta'); if(!box) return; box.innerHTML='';
+  CORES.forEach(([nome,hx])=>{ const key=hx.toLowerCase(); const ov=()=>(S.ajCor[key]=S.ajCor[key]||{});
+    const exata=()=>{ const o=S.ajCor[key]||{}; return o.satEva===1&&o.lumEva===1&&o.matiz===0&&o.emissivo!==undefined; };
+    const sel1=()=>{ if(S.evaCor.toLowerCase()!==key){ S.evaCor=hx; ui(); } };       // mexeu na linha = essa cor passa a ser a do protetor
+    const l=document.createElement('div'); l.className='aj'; l.style.gridTemplateColumns='80px 40px 62px 1fr'; l.style.cursor='pointer'; if(S.evaCor.toLowerCase()===key) l.style.outline='2px solid #1769e0'; l.style.borderRadius='6px';
+    l.innerHTML=`<label>${nome}</label><input type="color" value="${((S.ajCor[key]||{}).corBase||hx).slice(0,7)}"><label style="min-width:0"><input type="checkbox" ${exata()?'checked':''}> exata</label><span style="text-align:left"><button class="mini" data-g>conta-gotas</button> <button class="mini" data-r>original</button></span>`;
+    const cor=l.querySelector('input[type=color]'), ck=l.querySelector('input[type=checkbox]');
+    const aplicaExata=()=>{ const o=ov(); if(ck.checked){ Object.assign(o,{satEva:1,lumEva:1,matiz:0,emissivo:Math.min(o.emissivo??0.34,0.34)}); } else { delete o.satEva; delete o.lumEva; delete o.matiz; } };
+    l.addEventListener('click',()=>{ if(S.evaCor.toLowerCase()!==key){ sel1(); aplicarAjustes(); montaAjustes(); } });
+    cor.oninput=e=>{ sel1(); ov().corBase=e.target.value; if(ck.checked) aplicaExata(); ui(); aplicarAjustes(); };
+    cor.onchange=()=>montaAjustes();
+    ck.onchange=()=>{ sel1(); aplicaExata(); ui(); aplicarAjustes(); montaAjustes(); };
+    l.querySelector('[data-g]').onclick=async()=>{ if(!window.EyeDropper){ $('#aj-aviso').textContent='Este navegador não tem conta-gotas. Use o seletor de cor.'; return; } try{ const r=await new EyeDropper().open(); sel1(); cor.value=r.sRGBHex; ov().corBase=r.sRGBHex; if(ck.checked) aplicaExata(); ui(); aplicarAjustes(); montaAjustes(); }catch(e){} };
+    l.querySelector('[data-r]').onclick=()=>{ sel1(); const o=ov(); delete o.corBase; delete o.satEva; delete o.lumEva; delete o.matiz; ui(); aplicarAjustes(); montaAjustes(); };
+    box.append(l); }); }
+function montaAjustes(){ montaPaleta();
+  const box=$('#ajfino'); const abertos=[...box.querySelectorAll('details')].map(d=>d.open); box.innerHTML='';
+  AJ_DEF.forEach((g,i)=>{ const d=document.createElement('details'); d.className='grupo'; d.open=abertos.length?!!abertos[i]:(i<2); d.innerHTML=`<summary>${g[0]} <button class="mini" title="Voltar este grupo ao que estava aprovado">↺ voltar</button></summary>`;
+    d.querySelector('.mini').onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); g[1].forEach(r=>volta(r[0])); montaAjustes(); aplicarAjustes(); };
+    g[1].forEach(([k,nome,mn,mx,st])=>{ const l=document.createElement('div'); l.className='aj';
+      l.innerHTML=`<label>${nome}</label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${ajPainel()[k]}" data-k="${k}"><span>${(+ajPainel()[k]).toFixed(st<0.01?3:2)}</span>`;
+      l.querySelector('input').addEventListener('input',e=>{ gravaAj(k,+e.target.value); l.querySelector('span').textContent=(+e.target.value).toFixed(st<0.01?3:2); aplicarAjustes(); });
+      l.querySelector('input').addEventListener('dblclick',()=>{ volta(k); montaAjustes(); aplicarAjustes(); });
+      d.append(l); });
+    box.append(d); });
+  const nomeCor=(CORES.find(c=>c[1].toLowerCase()===chaveEd())||['esta cor'])[0]; $('#aj-cor').textContent='Ajustando a cor: '+nomeCor+((S.editaInt&&S.cor1)?'  (camada interna 1)':'  (camada externa 2)');
+  $('#aj-ed-ext').classList.toggle('principal',!(S.editaInt&&S.cor1)); $('#aj-ed-int').classList.toggle('principal',!!(S.editaInt&&S.cor1));
+  $('#aj-ed-ext').onclick=()=>{ S.editaInt=false; montaAjustes(); }; $('#aj-ed-int').onclick=()=>{ if(!S.cor1){ $('#aj-aviso').textContent='Escolha primeiro a cor da camada interna (1), no quadro Cor do EVA.'; return; } S.editaInt=true; montaAjustes(); };
+  { const key=chaveEd(); const inp=$('#aj-corbase'); inp.value=(ajPainel().corBase||hexEd()).slice(0,7).toLowerCase();
+    const aplica=v=>{ (S.ajCor[key]=S.ajCor[key]||{}).corBase=v; ui(); aplicarAjustes(); };
+    inp.oninput=e=>aplica(e.target.value);
+    $('#aj-corbase-reset').onclick=()=>{ if(S.ajCor[key]) delete S.ajCor[key].corBase; ui(); montaAjustes(); aplicarAjustes(); };
+    $('#aj-conta-gotas').onclick=async()=>{ if(!window.EyeDropper){ $('#aj-aviso').textContent='Este navegador não tem conta-gotas. Use o seletor de cor.'; return; }
+      try{ const r=await new EyeDropper().open(); inp.value=r.sRGBHex; aplica(r.sRGBHex); }catch(e){} }; }
+  $('#b-aj-enviar').onclick=async()=>{
+    const pacote={enviadoEm:new Date().toISOString(),obs:'ajustes enviados pelo Rafael pelo botão Enviar ao Jonatas',corAtual:S.evaCor,camadaInterna:S.cor1||null,estilo:S.estiloId||null,base:S.aj,porCor:S.ajCor,camadas:S.camadas.map(({id,...r})=>r)};
+    try{ const r=await fetch('/api/ajustes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pacote)}); const j=await r.json(); $('#aj-aviso').textContent=j.ok?('Enviado ao Jonatas ✔ ('+j.arquivo+'). Pode avisar no chat.'):'Não consegui enviar.'; }
+    catch(e){ try{ await navigator.clipboard.writeText(JSON.stringify(pacote)); $('#aj-aviso').textContent='Sem o servidor de envio: copiei os ajustes, cole no chat.'; }catch(_){ $('#aj-aviso').textContent='Não consegui enviar.'; } } };
+  { const fa=$('#furta-a'), fb=$('#furta-b'); fa.value=(ajPainel().furtaCorA||'#18d6a0').slice(0,7); fb.value=(ajPainel().furtaCorB||'#7d3cff').slice(0,7);
+    fa.oninput=e=>{ gravaAj('furtaCorA',e.target.value); aplicarAjustes(); }; fb.oninput=e=>{ gravaAj('furtaCorB',e.target.value); aplicarAjustes(); }; }
+  $('#b-aj-antes').onclick=()=>{ const j=JSON.parse(S.ajInicio); S.aj=j.aj; S.ajCor=j.ajCor; montaAjustes(); aplicarAjustes(); };
+  $('#b-aj-reset').onclick=()=>{ if($('#aj-todas').checked) S.aj=Object.assign({},AJ_PADRAO,BASE_RAFAEL); else delete S.ajCor[chaveEd()]; montaAjustes(); aplicarAjustes(); };
+  $('#b-aj-copiar').onclick=async()=>{ const txt='AJUSTES DO PROTETOR (EVA '+S.evaCor+')\n'+AJ_DEF.map(g=>g[0]+'\n'+g[1].map(r=>'  '+r[1]+': '+(+S.aj[r[0]]).toFixed(3)).join('\n')).join('\n')+'\nJSON: '+JSON.stringify(S.aj);
+    try{ await navigator.clipboard.writeText(txt); $('#aj-aviso').textContent='Ajustes copiados. Cole aqui no chat.'; }catch(e){ $('#aj-aviso').textContent='Não consegui copiar; veja o console.'; console.log(txt); } };
+}
+const COR_TXT=['#ffffff','#111111','#F5C400','#ee7a1a','#c8202b','#e86a9a','#6a3fb0','#1d5fc4','#4fb3e8','#1f9d55','prata','ouro','prata2','ouro2','furta'];
+const slotL=n=>S.camadas.find(l=>l.slot===n);
+function setCorSlot(n,hx){ S.corSlot[n]=hx; const L=slotL(n); if(L){ L.cor=hx; } montaCoresSlot(1); montaCoresSlot(2); ui(); redesenhar(); }
+function montaCoresSlot(n){ const b=$('#cores-t'+n); if(!b) return; b.innerHTML=''; const L=slotL(n); const atual=((L&&L.cor)||S.corSlot[n]).toLowerCase();
+  COR_TXT.forEach(hx=>{ const x=document.createElement('button'); x.className='cor'+(atual===hx.toLowerCase()?' ativa':''); x.style.background=METAL[hx]?METAL[hx].css:hx; x.title=METAL[hx]?METAL[hx].nome+(METAL[hx].contorno===false?' (adesivo metálico, sem contorno)':' (adesivo metálico com contorno preto)'):hx; x.onclick=()=>setCorSlot(n,hx); b.append(x); }); }
+const sel=()=>S.camadas.find(l=>l.id===S.sel);
+const ajDe=hx=>Object.assign({},S.aj,S.ajCor[hx.toLowerCase()]||{});
+function evaVivoDe(hx){ const P=ajDe(hx); const c=new THREE.Color(P.corBase||hx); const hsl={}; c.getHSL(hsl); if(hsl.s>0.12){ c.setHSL(((hsl.h+P.matiz/360)%1+1)%1,Math.min(1,hsl.s*P.satEva+(P.satEva===1?0:0.08)),Math.min(0.9,hsl.l*P.lumEva)); } c.multiplyScalar(P.claridadeEva??1); return c; }
+function evaVivo(){ const P=ajAtual(); const c=new THREE.Color(P.corBase||S.evaCor); const hsl={}; c.getHSL(hsl); if(hsl.s>0.12){ c.setHSL(((hsl.h+P.matiz/360)%1+1)%1,Math.min(1,hsl.s*P.satEva+(P.satEva===1?0:0.08)),Math.min(0.9,hsl.l*P.lumEva)); } c.multiplyScalar(P.claridadeEva??1);        // EVA translúcido: a camada de trás aparece um pouco
+  return c; }
+
+/* ---------- camadas ---------- */
+function nova(L){ L.id=S.nextId++; L.x=S.info.folha_mm[0]/2; L.y=S.info.folha_mm[1]/2; L.rot=0; S.camadas.push(L); S.sel=L.id; ui(); redesenhar(); }
+async function carregaFonte(f){
+  if(f._ok) return; const ff=new FontFace(f.id,`url(${f.arquivo})`); await ff.load(); document.fonts.add(ff); f._ok=true; delete capRef[f.id]; }
+const ALT_FONTE_MM={};       // altura REAL do alfabeto impresso de cada fonte (mm). Padrão 13 mm = alfabeto do Rafa Adesivos. Mudou o tamanho de uma fonte? Ponha aqui: {'Anton-Regular':12}
+const altFonte=id=>ALT_FONTE_MM[id]||13;
+async function criaSlot(n,texto,padrao){
+  const f=S.fonteSel||S.catalogo.fontes[0]; await carregaFonte(f);
+  nova({tipo:'texto',slot:n,texto,fonte:f.id,h:altFonte(f.id),cor:S.corSlot[n],borda:false,corBorda:'#ffffff',padrao:!!padrao}); }
+function arrumaSlots(){            // o tamanho da letra é FIXO (alfabeto impresso): só a posição muda. Dois textos ficam lado a lado.
+  const a=slotL(1), b=slotL(2), H=S.info.folha_mm[1], W=S.info.folha_mm[0];
+  for(const L of [a,b]) if(L) L.h=altFonte(L.fonte);
+  if(a&&!a.moved&&!(b&&!b.moved)){ a.x=W/2; a.y=H/2; }
+  if(a&&b&&!a.moved&&!b.moved){ const wa=medir(a).w, wb=medir(b).w, gap=6, tot=wa+gap+wb; a.x=W/2-tot/2+wa/2; b.x=W/2+tot/2-wb/2; a.y=H/2; b.y=H/2; }
+  else if(b&&!b.moved){ b.x=W/2; b.y=H/2; }
+  const largos=[a,b].filter(L=>L&&medir(L).w>W*0.9); const av=$('#aviso'); if(av){ if(largos.length) av.textContent='Esse texto não cabe na faixa com o tamanho fixo das letras. Use menos letras.'; else if(/não cabe na faixa/.test(av.textContent)) av.textContent=''; } }
+async function atualizaSlot(n,v){
+  v=(v||'').trim(); let L=slotL(n);
+  if(n===1){ if(!L){ await criaSlot(1,v||'SEU NOME',!v); L=slotL(1); } L.texto=v||'SEU NOME'; L.padrao=!v; }
+  else if(!v){ if(L){ S.camadas=S.camadas.filter(l=>l!==L); if(S.sel===L.id) S.sel=null; } }
+  else if(!L){ await criaSlot(2,v,false); } else { L.texto=v; }
+  arrumaSlots(); ui(); redesenhar(); }
+const addTexto=()=>atualizaSlot(1,$('#t1').value);
+function limpaUm(img){          // tira o fundo (a cor das bordas), apaga molduras/ruídos soltos e recorta rente ao desenho
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height; const esc=Math.min(1,1000/Math.max(iw,ih)); const W=Math.max(2,Math.round(iw*esc)), H=Math.max(2,Math.round(ih*esc));
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d',{willReadFrequently:true}); cx.fillStyle='#fff'; cx.fillRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
+  const im=cx.getImageData(0,0,W,H), d=im.data; const q=(i)=>[d[i],d[i+1],d[i+2]];
+  const cont={}; const marca=(x,y)=>{ const i=(y*W+x)*4; const k=(d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4); cont[k]=(cont[k]||0)+1; };
+  const d1=Math.max(2,Math.round(Math.min(W,H)*0.03)), sz=Math.max(4,Math.round(Math.min(W,H)*0.06));      // a cor de fundo vem dos 4 CANTOS (um pouco para dentro: o print pode ter moldura na borda)
+  for(const [cx0,cy0] of [[d1,d1],[W-d1-sz,d1],[d1,H-d1-sz],[W-d1-sz,H-d1-sz]]) for(let y=cy0;y<cy0+sz;y++) for(let x=cx0;x<cx0+sz;x++) marca(Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,y)));
+  const kb=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0][0].split(',').map(n=>(+n)*16+8); const tol=52;
+  const dist=(i)=>Math.hypot(d[i]-kb[0],d[i+1]-kb[1],d[i+2]-kb[2]);
+  const bg=new Uint8Array(W*H); const pilha=[]; const semeia=(x,y)=>{ const p=y*W+x; if(!bg[p]&&dist(p*4)<tol){ bg[p]=1; pilha.push(p); } };
+  const F=Math.max(4,Math.round(Math.min(W,H)*0.09)); for(let x=0;x<W;x++) for(let k=0;k<F;k++){ semeia(x,k); semeia(x,H-1-k); } for(let y=0;y<H;y++) for(let k=0;k<F;k++){ semeia(k,y); semeia(W-1-k,y); }
+  while(pilha.length){ const p=pilha.pop(), x=p%W, y=(p/W)|0; if(x>0) semeia(x-1,y); if(x<W-1) semeia(x+1,y); if(y>0) semeia(x,y-1); if(y<H-1) semeia(x,y+1); }
+  { // 29/11/2026: o fundo NAO pode vazar por frestas finas para dentro do desenho (letra branca colada na borda branca virava buraco). Abre a mascara do fundo (erode+dilata 2 px) e so conta o que continua ligado a borda.
+    const R=2, pas=(src,mx)=>{ const t=new Uint8Array(W*H), o=new Uint8Array(W*H);
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let v=mx?0:1; for(let k=-R;k<=R;k++){ const xx=x+k; const sv=(xx<0||xx>=W)?(mx?0:1):src[y*W+xx]; if(mx?sv:!sv){ v=mx?1:0; break; } } t[y*W+x]=v; }
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let v=mx?0:1; for(let k=-R;k<=R;k++){ const yy=y+k; const sv=(yy<0||yy>=H)?(mx?0:1):t[yy*W+x]; if(mx?sv:!sv){ v=mx?1:0; break; } } o[y*W+x]=v; }
+      return o; };
+    const op=pas(pas(bg,false),true), nb=new Uint8Array(W*H), pl=[];
+    const sem2=(x,y)=>{ const q2=y*W+x; if(!nb[q2]&&op[q2]&&bg[q2]){ nb[q2]=1; pl.push(q2); } };
+    for(let x=0;x<W;x++) for(let k=0;k<F;k++){ sem2(x,k); sem2(x,H-1-k); } for(let y=0;y<H;y++) for(let k=0;k<F;k++){ sem2(k,y); sem2(W-1-k,y); }
+    while(pl.length){ const q2=pl.pop(), x=q2%W, y=(q2/W)|0; if(x>0) sem2(x-1,y); if(x<W-1) sem2(x+1,y); if(y>0) sem2(x,y-1); if(y<H-1) sem2(x,y+1); }
+    bg.set(nb); }
+  for(let p=0;p<W*H;p++){ if(bg[p]){ d[p*4+3]=0; } }
+  // franja clara colada no fundo apagado: uma passada
+  const ant=Uint8Array.from(bg); for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const p=y*W+x; if(ant[p]) continue; if((ant[p-1]||ant[p+1]||ant[p-W]||ant[p+W])&&dist(p*4)<tol*1.7){ d[p*4+3]=0; bg[p]=1; } }
+  // mantém só as peças grandes (tira moldura fina, linhas e sujeira)
+  const rot=new Int32Array(W*H); const areas=[]; let n=0;
+  for(let p0=0;p0<W*H;p0++){ if(bg[p0]||rot[p0]) continue; n++; let a=0; const s=[p0]; rot[p0]=n; while(s.length){ const p=s.pop(); a++; const x=p%W; if(x>0&&!bg[p-1]&&!rot[p-1]){ rot[p-1]=n; s.push(p-1); } if(x<W-1&&!bg[p+1]&&!rot[p+1]){ rot[p+1]=n; s.push(p+1); } if(p>=W&&!bg[p-W]&&!rot[p-W]){ rot[p-W]=n; s.push(p-W); } if(p<W*(H-1)&&!bg[p+W]&&!rot[p+W]){ rot[p+W]=n; s.push(p+W); } } areas[n]=a; }
+  const maior=Math.max(1,...areas.filter(Boolean)); for(let p=0;p<W*H;p++){ if(!bg[p]&&areas[rot[p]]<maior*0.04){ d[p*4+3]=0; bg[p]=1; } }
+  let x0=W,y0=H,x1=-1,y1=-1; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ if(!bg[y*W+x]){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  if(x1<0) return null; cx.putImageData(im,0,0); const w=x1-x0+1, h=y1-y0+1; const out=document.createElement('canvas'); out.width=w; out.height=h; out.getContext('2d').drawImage(cv,x0,y0,w,h,0,0,w,h); return out; }
+function limpaLogo(img){          // 1ª passada; se sobrou uma moldura de print em volta (quase nada ficou transparente), corta a moldura e repete
+  let o=limpaUm(img); if(!o) return null;
+  const x=o.getContext('2d').getImageData(0,0,o.width,o.height).data; let tr=0; for(let i=3;i<x.length;i+=4) if(x[i]<10) tr++;
+  if(tr/(o.width*o.height)<0.03){ const m=Math.max(3,Math.round(Math.min(o.width,o.height)*0.008)); const c=document.createElement('canvas'); c.width=o.width-2*m; c.height=o.height-2*m; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(o,-m,-m); const o2=limpaUm(c); if(o2) return o2; }
+  return o; }
+function addLogo(img){
+  const out=limpaLogo(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
+  const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
+  nova({tipo:'adesivo',logo:true,arquivo:chave,nome:'Logotipo do cliente',largura_mm:18*out.width/out.height,altura_mm:18,h:18,pintar:false,acompanha:false,cor:'#ffffff'});
+  $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
+function lerArquivoLogo(f){ if(!f) return; const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ addLogo(im); URL.revokeObjectURL(u); }; im.onerror=()=>{ $('#logo-aviso').textContent='Não consegui abrir essa imagem.'; }; im.src=u; }
+function addAdesivo(a){ imagem(a.arquivo); nova({tipo:'adesivo',arquivo:a.arquivo,nome:a.nome,largura_mm:a.largura_mm,altura_mm:a.altura_mm,h:Math.min(a.altura_mm,S.info.folha_mm[1]*0.8),pintar:false,cor:'#ffffff'}); }
+
+/* ---------- interface ---------- */
+function montaBarraTransl(){ const r=$('#barra-transl'); if(!r) return; const k=S.evaCor.toLowerCase(); const v=((S.ajCor[k]||{}).translucido)??0; r.value=v; $('#val-transl').textContent=Number(v).toFixed(2).replace('.',',');
+  r.oninput=e=>{ const x=+e.target.value; (S.ajCor[k]=S.ajCor[k]||{}).translucido=x; $('#val-transl').textContent=x.toFixed(2).replace('.',','); aplicarAjustes(); if(typeof montaAjustes==='function'&&false) montaAjustes(); }; }
+function montaCores1(){ montaBarraTransl(); const b=$('#cores-c1'); if(!b) return; b.innerHTML='';
+  const ig=document.createElement('button'); ig.className='cor'+(!S.cor1?' ativa':''); ig.title='Igual à camada externa'; ig.style.background='repeating-linear-gradient(45deg,#fff,#fff 4px,#cfd3cb 4px,#cfd3cb 8px)';
+  ig.onclick=()=>{ S.cor1=null; S.editaInt=false; ui(); montaAjustes(); aplicarAjustes(); }; b.append(ig);
+  CORES.forEach(([n,hx])=>{ const x=document.createElement('button'); x.className='cor'+(S.cor1&&S.cor1.toLowerCase()===hx.toLowerCase()?' ativa':''); x.style.background=hx.toLowerCase()==='#d4d4d4'?'#ffffff':(((S.ajCor[hx.toLowerCase()]||{}).corBase)||hx); x.title=n; x.onclick=()=>{ S.cor1=hx; ui(); montaAjustes(); aplicarAjustes(); }; b.append(x); }); }
+function ui(){ montaCores1();
+  $('#cores').innerHTML=''; CORES.forEach(([n,h])=>{ const b=document.createElement('button'); b.className='cor'+(S.evaCor.toLowerCase()===h.toLowerCase()?' ativa':''); b.style.background=h.toLowerCase()==='#d4d4d4'?'#ffffff':(((S.ajCor[h.toLowerCase()]||{}).corBase)||h); b.title=n;
+    b.onclick=()=>{ S.evaCor=h; ui(); montaAjustes(); aplicarAjustes(); }; $('#cores').append(b); });
+  const cm=$('#camadas'); cm.innerHTML=S.camadas.length?'':'<div class="vazio">Nada aplicado ainda. Adicione um texto ou um adesivo.</div>';
+  S.camadas.slice().reverse().forEach(L=>{ const d=document.createElement('div'); d.className='camada'+(L.id===S.sel?' ativa':'');
+    d.innerHTML=`<span>${L.tipo==='texto'?'Texto: '+escapa(L.texto):'Adesivo: '+escapa(L.nome)}</span>`; d.onclick=()=>{S.sel=L.id; ui(); redesenhar();}; cm.append(d); });
+  montaCoresSlot(1); montaCoresSlot(2);
+  const L=sel(); $('#ajustes').hidden=!L; if(!L) return;
+  $('#l-texto').hidden=L.tipo!=='texto'; $('#l-acompanha').hidden=false; $('#a-acompanha').checked=L.acompanha!==false; $('#l-borda').hidden=L.tipo!=='texto'; $('#l-pintar').hidden=L.tipo!=='adesivo'; $('#l-semplaca').hidden=L.tipo!=='adesivo'; $('#a-semplaca').checked=!!L.semPlaca;
+  $('#l-cor').hidden=L.tipo==='adesivo'&&!L.pintar;
+  $('#a-h').min=L.logo?15:3; $('#a-h').max=19; { const lh=$('#a-h').closest('.linha'); if(lh) lh.hidden=(L.tipo==='texto'); } $('#a-texto').value=L.texto||''; $('#a-h').value=L.h; $('#v-h').textContent=(+L.h).toFixed(1); $('#a-rot').value=L.rot; $('#v-rot').textContent=L.rot+'°';
+  $('#a-cor').value=L.cor; $('#a-borda').checked=!!L.borda; $('#a-cor-borda').value=L.corBorda||'#ffffff'; $('#a-pintar').checked=!!L.pintar;
+}
+const escapa=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ligaAjustes(){
+  const mud=(id,fn)=>$(id).addEventListener('input',e=>{const L=sel(); if(!L) return; fn(L,e.target); ui(); redesenhar();});
+  mud('#a-texto',(L,t)=>L.texto=t.value); mud('#a-h',(L,t)=>L.h=+t.value); mud('#a-rot',(L,t)=>L.rot=+t.value);
+  mud('#a-cor',(L,t)=>L.cor=t.value); mud('#a-cor-borda',(L,t)=>L.corBorda=t.value);
+  $('#a-semplaca').onchange=e=>{ const L=sel(); if(L){ L.semPlaca=e.target.checked; imagemL(L); redesenhar(); } };
+  $('#a-acompanha').onchange=e=>{ const L=sel(); if(L){ L.acompanha=e.target.checked; redesenhar(); } };
+  $('#a-borda').onchange=e=>{const L=sel(); if(L){L.borda=e.target.checked; redesenhar();}};
+  $('#a-pintar').onchange=e=>{const L=sel(); if(L){L.pintar=e.target.checked; ui(); redesenhar();}};
+  $('#b-centro').onclick=()=>{const L=sel(); if(L){L.x=S.info.folha_mm[0]/2; L.y=S.info.folha_mm[1]/2; redesenhar();}};
+  $('#b-dup').onclick=()=>{const L=sel(); if(L){ const c=JSON.parse(JSON.stringify(L)); c.id=S.nextId++; c.x+=8; S.camadas.push(c); S.sel=c.id; ui(); redesenhar(); }};
+  $('#b-del').onclick=apaga;
+  $('#b-frente-c').onclick=()=>mover(1); $('#b-tras-c').onclick=()=>mover(-1);
+  addEventListener('keydown',e=>{ if(e.key==='Delete'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) apaga(); });
+  $('#t1').addEventListener('input',e=>atualizaSlot(1,e.target.value)); $('#t2').addEventListener('input',e=>atualizaSlot(2,e.target.value));
+}
+function apaga(){ S.camadas=S.camadas.filter(l=>l.id!==S.sel); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); }
+function mover(d){ const i=S.camadas.findIndex(l=>l.id===S.sel), j=i+d; if(i<0||j<0||j>=S.camadas.length) return; [S.camadas[i],S.camadas[j]]=[S.camadas[j],S.camadas[i]]; ui(); redesenhar(); }
+
+function montaCatalogo(){
+  const g=$('#fontes'); g.innerHTML='';
+  S.catalogo.fontes.forEach(f=>{ const t=document.createElement('div'); t.className='tile'; t.dataset.id=f.id;
+    t.innerHTML=`<div class="amostra" style="font-family:'${f.id}'">${escapa($('#t1').value||'SEU NOME')}</div><div>${escapa(f.nome)}</div>`;
+    t.onclick=async()=>{ S.fonteSel=f; await carregaFonte(f); [...g.children].forEach(x=>x.classList.toggle('ativa',x===t));
+      const L=sel(); const alvo=(L&&L.tipo==='texto')?L:slotL(1); if(alvo){ alvo.fonte=f.id; alvo.h=altFonte(f.id); } arrumaSlots(); redesenhar(); };
+    g.append(t); const ff=new FontFace(f.id,`url(${f.arquivo})`); ff.load().then(x=>{document.fonts.add(x); f._ok=true;}).catch(()=>{}); });
+  $('#t1').addEventListener('input',()=>{ const v=$('#t1').value; g.querySelectorAll('.amostra').forEach(a=>a.textContent=v||'SEU NOME'); });
+  const cats=['todos',...new Set(S.catalogo.adesivos.map(a=>a.categoria))]; S.cat='todos';
+  const ch=$('#chips'); ch.innerHTML=''; cats.forEach(c=>{ const b=document.createElement('span'); b.className='chip'+(c===S.cat?' ativa':''); b.textContent=c; b.onclick=()=>{S.cat=c; montaCatalogo2(); [...ch.children].forEach(x=>x.classList.toggle('ativa',x===b));}; ch.append(b); });
+  montaCatalogo2();
+}
+function montaCatalogo2(){
+  const g=$('#adesivos'); g.innerHTML='';
+  S.catalogo.adesivos.filter(a=>S.cat==='todos'||a.categoria===S.cat).forEach(a=>{ const t=document.createElement('div'); t.className='tile';
+    t.innerHTML=`<img loading="lazy" src="${a.arquivo}" alt=""><div>${escapa(a.nome)}</div>`; t.onclick=()=>addAdesivo(a); g.append(t); });
+}
+
+/* ---------- arrastar na folha ---------- */
+function pontoMM(e){ const r=prev.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*S.info.folha_mm[0],(e.clientY-r.top)/r.height*S.info.folha_mm[1]]; }
+function acerta(L,p){ const m=medir(L),a=-L.rot*Math.PI/180,dx=p[0]-L.x,dy=p[1]-L.y; const lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a); return Math.abs(lx)<=m.w/2+1&&Math.abs(ly)<=m.h/2+1; }
+let arrasto=null;
+prev.addEventListener('pointerdown',e=>{ const p=pontoMM(e); const L=[...S.camadas].reverse().find(l=>acerta(l,p)); if(!L){ S.sel=null; ui(); redesenhar(); return; }
+  S.sel=L.id; L.moved=true; arrasto={dx:L.x-p[0],dy:L.y-p[1]}; prev.setPointerCapture(e.pointerId); prev.style.cursor='grabbing'; ui(); redesenhar(); });
+prev.addEventListener('pointermove',e=>{ if(!arrasto) return; const L=sel(); const p=pontoMM(e); L.x=p[0]+arrasto.dx; L.y=p[1]+arrasto.dy; redesenhar(); });
+prev.addEventListener('pointerup',()=>{ arrasto=null; prev.style.cursor='grab'; });
+prev.addEventListener('wheel',e=>{ const p=pontoMM(e); const L=[...S.camadas].reverse().find(l=>acerta(l,p))||sel(); if(!L) return; e.preventDefault();
+  S.sel=L.id; if(L.tipo==='texto'){ ui(); return; } const mn=L.logo?15:3, mx=19; L.h=Math.min(mx,Math.max(mn,+(L.h*(e.deltaY<0?1.06:0.94)).toFixed(2))); ui(); redesenhar(); },{passive:false});
+
+/* ---------- 3D ---------- */
+const palco=$('#palco');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); palco.prepend(renderer.domElement);
+const cena=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,1,1000);
+const livre=new TrackballControls(cam,renderer.domElement); livre.rotateSpeed=1.7; livre.zoomSpeed=1.3; livre.panSpeed=0.9; livre.staticMoving=false; livre.dynamicDampingFactor=0.14; livre.minDistance=40; livre.maxDistance=420;
+const reto=new OrbitControls(cam,renderer.domElement); reto.enableDamping=true; reto.dampingFactor=0.08; reto.rotateSpeed=1.0; reto.zoomSpeed=1.2; reto.minDistance=40; reto.maxDistance=420; reto.minPolarAngle=0; reto.maxPolarAngle=Math.PI;
+let ctl=reto, girando=false; livre.enabled=false;       // padrão: modo RETO (a peça nunca rola de lado)
+function modo(m){ const novo=(m==='livre')?livre:reto, velho=ctl; novo.target.copy(velho.target);
+  if(m!=='livre'){ cam.up.set(0,1,0); } ctl=novo; livre.enabled=(m==='livre'); reto.enabled=(m!=='livre'); cam.lookAt(ctl.target); ctl.update();
+  $('#b-modo').textContent=(m==='livre')?'Modo: livre':'Modo: reto'; $('#b-modo').title=(m==='livre')?'Gira para qualquer lado (pode ficar inclinado). Clique para voltar ao modo reto.':'A peça nunca inclina de lado: arraste para cima/baixo e para os lados. Clique para o modo livre.'; }
+function endireitar(){ cam.up.set(0,1,0); cam.lookAt(ctl.target); ctl.update(); }
+function caixaDeLuz(w,h,raio){      // textura de caixa de luz: centro branco e borda que some suavemente
+  const c=document.createElement('canvas'); c.width=256; c.height=Math.max(32,Math.round(256*h/w)); const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,c.height); gr.addColorStop(0,'rgba(255,255,255,0.0)'); gr.addColorStop(0.18,'rgba(255,255,255,1)'); gr.addColorStop(0.82,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0.0)');
+  g.fillStyle=gr; g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation='destination-in'; const gx=g.createLinearGradient(0,0,c.width,0); gx.addColorStop(0,'rgba(0,0,0,0)'); gx.addColorStop(0.15,'rgba(0,0,0,1)'); gx.addColorStop(0.85,'rgba(0,0,0,1)'); gx.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gx; g.fillRect(0,0,c.width,c.height);
+  return new THREE.CanvasTexture(c);
+}
+const estudioUniforms={hor:{value:new THREE.Vector3(0.75,0.77,0.8)}};
+function estudio(){            // estúdio de fotografia: cúpula em degradê (horizonte claro) + caixas de luz suaves
+  const e=new THREE.Scene();
+  const cupula=new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({uniforms:estudioUniforms,side:THREE.BackSide,
+    vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+    fragmentShader:'uniform vec3 hor; varying vec3 p; void main(){ float y=p.y; vec3 topo=vec3(0.10,0.11,0.13); vec3 chao=vec3(0.03,0.035,0.04); vec3 c = y>0.0 ? mix(hor,topo,pow(y,0.55)) : mix(hor*0.7,chao,pow(-y,0.4)); gl_FragColor=vec4(c,1.0);} '}));
+  e.add(cupula);
+  const luz=(w,h,pos,f)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color().setScalar(f),side:THREE.DoubleSide})); m.position.set(...pos); m.lookAt(0,0,0); e.add(m); };
+  luz(360,70,[0,220,90],7);        // tira de luz no teto (linha longa e reta)
+  luz(380,34,[0,125,235],9);       // tira fina na frente, acima da câmera: vira a linha nítida na borda do protetor
+  luz(300,40,[0,-10,250],4);       // tira de frente, baixa
+  luz(48,300,[-235,30,40],6);      // laterais altas e finas
+  luz(48,300,[235,30,40],6);
+  luz(200,120,[0,90,-250],4);      // contraluz
+  return e;
+}
+const estudioCena=estudio();
+const cubeRT=new THREE.WebGLCubeRenderTarget(1024,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+const cubeCam=new THREE.CubeCamera(1,1000,cubeRT); cena.environment=cubeRT.texture; let chaveEstudio='';
+function regeneraEstudio(){                    // horizonte do estúdio: brilho e tingimento com a cor da peça
+  const P=ajAtual(), cor=evaVivo(), b=P.horizonte;
+  const v=new THREE.Vector3(b,b*1.03,b*1.07).lerp(new THREE.Vector3(cor.r,cor.g,cor.b).multiplyScalar(b*1.3),P.tingir);
+  const k=v.toArray().map(x=>x.toFixed(3)).join(','); if(k===chaveEstudio) return; chaveEstudio=k;
+  estudioUniforms.hor.value.copy(v); cubeCam.update(renderer,estudioCena); }
+{ const c=document.createElement('canvas'); c.width=4; c.height=256; const g=c.getContext('2d'); const gr=g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#f6f7f3'); gr.addColorStop(1,'#c5cbc0'); g.fillStyle=gr; g.fillRect(0,0,4,256);
+  const bg=new THREE.CanvasTexture(c); bg.colorSpace=THREE.SRGBColorSpace; cena.background=bg; window.__fundoClaro=bg; }
+const luz=new THREE.DirectionalLight(0xffffff,2.2); luz.position.set(40,80,90); cena.add(luz);
+let compositor, passBloom, passCor, glowComposer, passGlow, passMistura, matGlow; const matNegro=new THREE.MeshBasicMaterial({color:0x000000});
+function montaCompositor(){
+  const w=palco.clientWidth||600,h=palco.clientHeight||400;
+  const alvo=new THREE.WebGLRenderTarget(w*renderer.getPixelRatio(),h*renderer.getPixelRatio(),{samples:4,type:THREE.HalfFloatType});
+  compositor=new EffectComposer(renderer,alvo);
+  compositor.addPass(new RenderPass(cena,cam));
+  passBloom=new UnrealBloomPass(new THREE.Vector2(w,h),0.12,0.4,2.5); compositor.addPass(passBloom);
+  // bloom SÓ do adesivo: uma segunda imagem em que só o fio de luz do adesivo aparece, com bloom próprio, somada à imagem final
+  const prG=renderer.getPixelRatio(); glowComposer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(Math.max(2,Math.round(w*prG*0.5)),Math.max(2,Math.round(h*prG*0.5)),{type:THREE.HalfFloatType}));
+  glowComposer.renderToScreen=false; glowComposer.addPass(new RenderPass(cena,cam)); passGlow=new UnrealBloomPass(new THREE.Vector2(w*0.5,h*0.5),0.9,0.12,0.35); glowComposer.addPass(passGlow);
+  passMistura=new ShaderPass({uniforms:{tDiffuse:{value:null},tGlow:{value:null}},
+    vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'uniform sampler2D tDiffuse; uniform sampler2D tGlow; varying vec2 vUv; void main(){ gl_FragColor=texture2D(tDiffuse,vUv)+vec4(texture2D(tGlow,vUv).rgb,0.0); }'});
+  compositor.addPass(passMistura);
+  passCor=new ShaderPass({uniforms:{tDiffuse:{value:null},exposicao:{value:1},contraste:{value:1},saturacao:{value:1}},
+    vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'uniform sampler2D tDiffuse; uniform float exposicao,contraste,saturacao; varying vec2 vUv; void main(){ vec4 c=texture2D(tDiffuse,vUv); vec3 x=c.rgb*exposicao; float l=dot(x,vec3(0.2126,0.7152,0.0722)); x=mix(vec3(l),x,saturacao); x=(x-0.18)*contraste+0.18; gl_FragColor=vec4(max(x,0.0),c.a); }'});
+  compositor.addPass(passCor);
+  compositor.addPass(new SMAAPass(w*renderer.getPixelRatio(),h*renderer.getPixelRatio()));
+  compositor.addPass(new OutputPass());
+}
+function tamanho(){ const w=palco.clientWidth,h=palco.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); livre.handleResize(); { const pr=renderer.getPixelRatio(); if(compositor) compositor.setSize(Math.round(w*pr),Math.round(h*pr)); if(glowComposer) glowComposer.setSize(Math.max(2,Math.round(w*pr*0.5)),Math.max(2,Math.round(h*pr*0.5))); } }
+new ResizeObserver(()=>tamanho()).observe(palco);
+function vista(tipo){ const d=150; if(tipo==='baixo') cam.position.set(0,d,28); else if(tipo==='cima') cam.position.set(0,-d,26); else cam.position.set(0,10,d); cam.up.set(0,1,0); livre.target.set(0,0,0); reto.target.set(0,0,0); cam.lookAt(0,0,0); ctl.update(); }
+$('#b-frente').onclick=()=>vista('frente'); $('#b-cima').onclick=()=>vista('cima'); $('#b-baixo').onclick=()=>vista('baixo');
+$('#b-gira').onclick=()=>{ girando=!girando; $('#b-gira').classList.toggle('principal',girando); };
+$('#b-modo').onclick=()=>modo(ctl===livre?'reto':'livre'); $('#b-reto').onclick=endireitar;
+const eixo=new THREE.Vector3();
+function renderGlow(){
+  if(!glowComposer||!grupoAtual||!matGlow) return;
+  const bg=cena.background; cena.background=null; const malhas=[];
+  grupoAtual.traverse(o=>{ if(o.isMesh){ malhas.push([o,o.material]); o.material=(o.name==='faixa')?matGlow:matNegro; } });
+  glowComposer.render(); malhas.forEach(([o,m])=>{ o.material=m; }); cena.background=bg; passMistura.uniforms.tGlow.value=glowComposer.readBuffer.texture; }
+(function laco(){ if(girando){ const q=new THREE.Quaternion().setFromAxisAngle(eixo.copy(cam.up).normalize(),0.007); cam.position.sub(ctl.target).applyQuaternion(q).add(ctl.target); }
+  renderGlow(); ctl.update(); cam.updateMatrixWorld(); uSolV.value.copy(solMundo).transformDirection(cam.matrixWorldInverse); (compositor||renderer).render(cena,cam); requestAnimationFrame(laco); })();
+
+let grupoAtual=null;
+async function carregaModelo(est){
+  const gltf=await new GLTFLoader().loadAsync(est.arquivo);
+  const grupo=new THREE.Group(); grupo.add(gltf.scene); grupo.rotation.order='YXZ'; grupo.rotation.set(-Math.PI/2,Math.PI,0);
+  gltf.scene.traverse(o=>{ if(o.isMesh) o.material=(o.name==='faixa')?matFaixa:(o.name==='camada1')?matCamada1:matCorpo; });
+  grupo.updateMatrixWorld(true); const c2=new THREE.Box3().setFromObject(grupo).getCenter(new THREE.Vector3()); grupo.position.sub(c2);
+  if(grupoAtual){ cena.remove(grupoAtual); grupoAtual.traverse(o=>{ if(o.isMesh&&o.geometry) o.geometry.dispose(); }); }
+  cena.add(grupo); grupoAtual=grupo; S.estiloId=est.id; try{ localStorage.setItem('protetor3d_estilo',est.id); }catch(e){}
+}
+function montaEstilos(){ const b=$('#estilos'); if(!b) return; b.innerHTML='';
+  (S.estilos||[]).forEach(e=>{ const c=document.createElement('span'); c.className='chip'+(e.id===S.estiloId?' ativa':''); c.textContent=e.nome; c.onclick=()=>{ if(e.id===S.estiloId) return; const de=(S.estilos||[]).find(x=>x.id===S.estiloId); const k=de&&de.info&&e.info?e.info.folha_mm[0]/de.info.folha_mm[0]:1, ky=de&&de.info&&e.info?e.info.folha_mm[1]/de.info.folha_mm[1]:1; S.camadas.forEach(L=>{ L.x*=k; L.y*=ky; }); guardar(); try{ localStorage.setItem('protetor3d_estilo',e.id); }catch(er){} location.reload(); }; b.append(c); }); }
+async function iniciar(){
+  if(!ADMIN){ try{ const r=await fetch('ajustes-final.json'); if(r.ok){ const j=await r.json(); S.aj=Object.assign({},AJ_PADRAO,j.aj); S.ajCor=j.ajCor||{}; } }catch(e){} }
+  const lista=await fetch('estilos.json').then(r=>r.json()).catch(()=>[]); S.estilos=lista;
+  const idSalvo=(()=>{ try{ return localStorage.getItem('protetor3d_estilo'); }catch(e){ return null; } })();
+  const inicial=lista.find(e=>e.id===idSalvo)||lista.find(e=>e.id==='medio')||lista[0]||{id:'medio',nome:'Médio',arquivo:'protetor.glb'};
+  const [info0,cat]=await Promise.all([fetch('modelo-info.json').then(r=>r.json()),fetch('catalogo.json').then(r=>r.json())]); const info=inicial.info||info0;
+  S.info=info; S.catalogo=cat; [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
+  [folha,mascarada,prev,alturaRaw,alturaFin,metalCv,rugCv,bordaCv,emiCv,tmpGraoCv,bandaCv].forEach(c=>{c.width=FW;c.height=FH;});
+  $('#medidas').textContent=`Faixa de ${info.folha_mm[0]} × ${info.folha_mm[1]} mm · protetor ${info.largura_modelo_mm} × ${info.profundidade_mm} mm`;
+  mascara=await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src='folha-contorno.png';});
+  calculaBorda(2.0);
+  tex=new THREE.CanvasTexture(folha); tex.flipY=false; tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  alfaCv.width=FW; alfaCv.height=FH; { const g=alfaCv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,FW,FH); } texAlfa=new THREE.CanvasTexture(alfaCv); texAlfa.flipY=false; texMetal=new THREE.CanvasTexture(metalCv); texMetal.flipY=false; texRug=new THREE.CanvasTexture(rugCv); texRug.flipY=false; mascCv.furta=mascCv.furta||Object.assign(document.createElement('canvas'),{width:FW,height:FH}); texIrid=new THREE.CanvasTexture(mascCv.furta); texIrid.flipY=false;
+  texEmi=new THREE.CanvasTexture(emiCv); texEmi.flipY=false; texBorda=new THREE.CanvasTexture(bordaCv); texBorda.flipY=false; texGlint=new THREE.CanvasTexture(glintCv); texGlint.flipY=false; texEmi.colorSpace=THREE.SRGBColorSpace;
+  texAltura=new THREE.CanvasTexture(alturaFin); texAltura.flipY=false; texAltura.anisotropy=tex.anisotropy;
+  matFaixa=new THREE.MeshPhysicalMaterial({alphaMap:texAlfa,map:tex,metalnessMap:texMetal,roughnessMap:texRug,iridescence:1,iridescenceMap:texIrid,iridescenceIOR:1.35,iridescenceThicknessRange:[120,450],bumpMap:texAltura,bumpScale:4,emissiveMap:texEmi,emissive:new THREE.Color(0xffffff),emissiveIntensity:0.34,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0,ior:1.9,specularIntensity:1,envMapIntensity:1.5,side:THREE.FrontSide});
+  matCorpo=new THREE.MeshPhysicalMaterial({color:S.evaCor,emissive:new THREE.Color(S.evaCor),emissiveIntensity:0.34,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0,ior:1.9,specularIntensity:1,envMapIntensity:1.5,side:THREE.FrontSide});
+  matFaixa.onBeforeCompile=sh=>{ sh.uniforms.uBorda={value:texBorda}; sh.uniforms.uGlint={value:texGlint}; sh.uniforms.uSol=uSol; sh.uniforms.uBril=uBril; sh.uniforms.uSolV=uSolV; sh.uniforms.uSolExp=uSolExp; sh.uniforms.uSolBase=uSolBase; sh.uniforms.uIridMask={value:texIrid}; sh.uniforms.uFurtaA=uFA; sh.uniforms.uFurtaB=uFB; sh.uniforms.uFurtaExp=uFExp; sh.uniforms.uFurtaGain=uFGain; sh.uniforms.uRefl=uRefl; sh.uniforms.uRefAd=uRefAd;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>','#ifdef USE_CLEARCOAT'+String.fromCharCode(10)+' vec3 clearcoatNormal = normal;'+String.fromCharCode(10)+'#endif')
+      .replace('uniform float opacity;','uniform float opacity; uniform sampler2D uBorda; uniform sampler2D uGlint; uniform float uSol; uniform float uBril; uniform vec3 uSolV; uniform float uSolExp; uniform float uSolBase; uniform sampler2D uIridMask; uniform vec3 uFurtaA; uniform vec3 uFurtaB; uniform float uFurtaExp; uniform float uFurtaGain; uniform float uRefl; uniform float uRefAd;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>'+String.fromCharCode(10)+' { vec3 Rr = reflect(-normalize(vViewPosition), normal); float pa = smoothstep(0.66,0.84, dot(Rr, normalize(vec3(-0.45,0.55,0.70)))); float pb = smoothstep(0.74,0.88, dot(Rr, normalize(vec3(0.55,0.25,0.80)))); float pc = smoothstep(0.78,0.9, dot(Rr, normalize(vec3(0.0,0.9,0.43)))); float pat = max(max(pa,pb*0.8),pc*0.7); float lm = dot(diffuseColor.rgb, vec3(0.299,0.587,0.114)); diffuseColor.rgb *= 1.0 - uRefl*pat*smoothstep(0.35,0.7,lm); float sm = texture2D(bumpMap, vBumpMapUv).r; totalEmissiveRadiance += vec3(1.0)*uRefAd*pat*smoothstep(0.08,0.5,sm); } { vec3 Rv = reflect(-normalize(vViewPosition), normal); float ca = max(dot(Rv, normalize(uSolV)), 0.0); float sFino = pow(ca, uSolExp); float sLargo = pow(ca, uSolExp*0.3); totalEmissiveRadiance += texture2D(uBorda, vEmissiveMapUv).rgb*uSol*(uSolBase + (1.0-uSolBase)*sFino); { float mk=texture2D(uIridMask, vEmissiveMapUv).r; float fr=1.0-clamp(dot(normalize(vViewPosition), normal),0.0,1.0); float sc=pow(clamp(fr*1.7,0.0,1.0), uFurtaExp*0.5)*3.0; vec3 c2=vec3(0.15,0.45,1.0); vec3 c4=vec3(1.0,0.4,0.85); vec3 cf = sc<1.0 ? mix(uFurtaA,c2,sc) : (sc<2.0 ? mix(c2,uFurtaB,sc-1.0) : mix(uFurtaB,c4,sc-2.0)); totalEmissiveRadiance += cf*mk*uFurtaGain; } }'); };
+  matGlow=new THREE.ShaderMaterial({uniforms:{uBorda:{value:texBorda},uSolV:uSolV,uSolExp:uSolExp,uSolBase:uSolBase,uSol:uSol},
+    vertexShader:'varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vP=-mv.xyz; gl_Position=projectionMatrix*mv; }',
+    fragmentShader:'uniform sampler2D uBorda; uniform vec3 uSolV; uniform float uSolExp; uniform float uSolBase; uniform float uSol; varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main(){ vec3 Rv=reflect(-normalize(vP), normalize(vN)); float ca=max(dot(Rv,normalize(uSolV)),0.0); float s=pow(ca,uSolExp); vec3 g=texture2D(uBorda,vUv).rgb*uSol*(uSolBase+(1.0-uSolBase)*s); gl_FragColor=vec4(g,1.0); }',side:THREE.FrontSide});
+  matCamada1=matCorpo.clone(); matCamada1.userData={};
+  for(const m of [matCorpo,matCamada1]){ const uAO={value:0}; m.userData.uAO=uAO; m.vertexColors=true;
+    m.onBeforeCompile=sh=>{ sh.uniforms.uAO=uAO; sh.uniforms.uRefl=uRefl;
+      sh.fragmentShader=sh.fragmentShader.replace('uniform float opacity;','uniform float opacity; uniform float uAO; uniform float uRefl;')
+        .replace('#include <color_fragment>','diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, uAO);')
+        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance *= mix(vec3(1.0), vColor.rgb, uAO); { vec3 Rr = reflect(-normalize(vViewPosition), normal); float pa = smoothstep(0.66,0.84, dot(Rr, normalize(vec3(-0.45,0.55,0.70)))); float pb = smoothstep(0.74,0.88, dot(Rr, normalize(vec3(0.55,0.25,0.80)))); float pc = smoothstep(0.78,0.9, dot(Rr, normalize(vec3(0.0,0.9,0.43)))); float pat = max(max(pa,pb*0.8),pc*0.7); float lm = dot(diffuseColor.rgb, vec3(0.299,0.587,0.114)); diffuseColor.rgb *= 1.0 - uRefl*pat*smoothstep(0.35,0.7,lm); }'); }; }
+  window.__carregaModelo=carregaModelo;
+  await carregaModelo(inicial);
+  montaEstilos();
+
+  montaCompositor(); tamanho(); vista('frente'); montaAjustes(); aplicarAjustes();
+  const salvo=carregar();
+  if(salvo){ S.evaCor=salvo.evaCor||S.evaCor; S.cor1=salvo.cor1||null; S.camadas=(salvo.camadas||[]); S.nextId=1+Math.max(0,...S.camadas.map(l=>l.id)); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null;
+    for(const L of S.camadas){ if(L.tipo==='texto'){ const f=cat.fontes.find(x=>x.id===L.fonte); if(f) await carregaFonte(f); } else imagem(L.arquivo); } }
+  ligaAjustes(); montaCatalogo(); ui(); S.ajInicio=JSON.stringify({aj:S.aj,ajCor:S.ajCor}); montaAjustes(); aplicarAjustes();
+  { const tx=S.camadas.filter(l=>l.tipo==='texto'&&!l.slot); if(!slotL(1)&&tx[0]) tx.shift().slot=1; if(!slotL(2)&&tx[0]) tx.shift().slot=2; }      // projetos antigos
+  S.camadas.forEach(L=>{ if(L.tipo==='texto') L.h=altFonte(L.fonte); });      // projeto salvo antes da trava: volta ao tamanho fixo da fonte
+  if(!slotL(1)){ await carregaFonte(cat.fontes[0]); S.fonteSel=S.fonteSel||cat.fontes[0]; await criaSlot(1,'SEU NOME',true); arrumaSlots(); }
+  { const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; $('#t2').value=b?b.texto:''; if(a) S.corSlot[1]=a.cor; if(b) S.corSlot[2]=b.cor; montaCoresSlot(1); montaCoresSlot(2); }
+  redesenhar();
+}
+
+/* ---------- saída do pedido ---------- */
+function baixar(url,nome){ const a=document.createElement('a'); a.href=url; a.download=nome; a.click(); }
+$('#b-png-folha').onclick=()=>baixar(mascarada.toDataURL('image/png'),'protetor-folha.png');
+$('#b-png-3d').onclick=()=>{ (compositor||renderer).render(cena,cam); baixar(renderer.domElement.toDataURL('image/png'),'protetor-3d.png'); };
+function pedido(){ return {versao:1,eva:S.evaCor,folha_mm:S.info.folha_mm,camadas:S.camadas.map(({id,...r})=>r)}; }
+$('#b-json').onclick=async()=>{ const t=JSON.stringify(pedido(),null,1); try{ await navigator.clipboard.writeText(t); $('#aviso').textContent='Pedido copiado.'; }catch(e){ $('#aviso').textContent='Não consegui copiar; veja o console.'; console.log(t); } };
+if(ADMIN){ $('#b-cliente').hidden=false; $('#b-cliente').onclick=()=>{ document.body.classList.toggle('cliente'); $('#b-cliente').textContent=document.body.classList.contains('cliente')?'Voltar ao admin':'Ver como cliente'; }; } else { document.body.classList.add('cliente'); }
+$('#logo-arq').onchange=e=>{ lerArquivoLogo(e.target.files[0]); e.target.value=''; };
+$('#logo-colar').onclick=async()=>{ try{ const its=await navigator.clipboard.read(); for(const it of its){ const tp=it.types.find(x=>x.startsWith('image/')); if(tp){ lerArquivoLogo(await it.getType(tp)); return; } } $('#logo-aviso').textContent='Não há imagem copiada.'; }catch(e){ $('#logo-aviso').textContent='Copie a imagem e aperte Ctrl+V na página.'; } };
+document.addEventListener('paste',e=>{ const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/')); if(it&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){ lerArquivoLogo(it.getAsFile()); } });
+{ const mk=(stops)=>{ const c=document.createElement('canvas'); c.width=1024; c.height=640; const g=c.getContext('2d'); const gr=g.createRadialGradient(512,250,20,512,320,640); stops.forEach(([p,col])=>gr.addColorStop(p,col)); g.fillStyle=gr; g.fillRect(0,0,1024,640); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
+  const BR=[[0,'#ffffff'],[0.55,'#f3f4f6'],[1,'#d5d8de']], PR=[[0,'#3a3f4a'],[0.45,'#1d2027'],[1,'#07080b']];
+  const css=st=>'radial-gradient(ellipse at 50% 40%,'+st.map(([p,c])=>c+' '+Math.round(p*100)+'%').join(',')+')';
+  const FUNDOS=[['claro','radial-gradient(circle at 50% 35%,#f4f6f1 0%,#c9cfc4 100%)',null],['branco',css(BR),BR],['preto',css(PR),PR]]; const texFundo={}; let fi=0; try{ fi=Math.max(0,FUNDOS.findIndex(f=>f[0]===localStorage.getItem('protetor3d_fundo'))); }catch(e){}
+  const aplicaFundo=()=>{ $('#palco').style.background=FUNDOS[fi][1]; { const nome=FUNDOS[fi][0]; const novo=nome==='claro'?(window.__fundoClaro||null):(texFundo[nome]=texFundo[nome]||mk(FUNDOS[fi][2])); if(novo) cena.background=novo; } $('#b-fundo').textContent='Fundo: '+FUNDOS[fi][0]; try{ localStorage.setItem('protetor3d_fundo',FUNDOS[fi][0]); }catch(e){} };
+  $('#b-fundo').onclick=()=>{ fi=(fi+1)%FUNDOS.length; aplicaFundo(); }; aplicaFundo(); }
+$('#b-rosto').onclick=()=>window.open('boca.html','janela-boca','width=1000,height=760');
+window.ProtetorModelo={snapshot:()=>({folha,eva:'#'+evaVivo().getHexString(),interna:'#'+(S.cor1?evaVivoDe(S.cor1):evaVivo()).getHexString()}),logo:lerArquivoLogo,estado:S,pedido,adicionarTexto:addTexto,adicionarAdesivo:addAdesivo,redesenhar};
+{ let ultimo=''; const publica=()=>{ try{ const s=window.ProtetorModelo.snapshot(); const j=JSON.stringify({img:s.folha.toDataURL('image/jpeg',0.93),w:s.folha.width,h:s.folha.height,eva:s.eva,interna:s.interna}); if(j===ultimo) return; ultimo=j; localStorage.setItem('protetor3d_snap',j); }catch(e){} }; setInterval(publica,1500); }   // 20/11/2026: a janela 'Protetor na boca' (boca.html) abre sozinha e pega o protetor daqui, sem precisar do botão da tela
+iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; console.error(e); });
+</script>
+</body>
+</html>
