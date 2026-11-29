@@ -98,6 +98,10 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #g-times button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:8px 4px;cursor:pointer;font:500 11px "Instrument Sans",sans-serif;color:var(--tinta);min-height:44px}
 #g-times button img{width:52px;height:52px;object-fit:contain}
 #g-times button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
+#g-sorriso{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#g-sorriso button{background:#17191c;border:1px solid var(--linha);border-radius:12px;padding:14px 10px;cursor:pointer;color:#fff;font:500 12px "Instrument Sans",sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px}
+#g-sorriso button img{width:100%;height:auto;max-height:70px;object-fit:contain}
+#g-sorriso button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -156,7 +160,7 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
   #sh-palco{flex:1}
   #shell .marca{left:16px;top:14px;font-size:20px}
   #sh-dock{bottom:14px}
-  #sh-dock button{padding:12px 18px;font-size:14.5px}
+  #sh-dock button{padding:12px 13px;font-size:14px}
   #sh-folha{width:100%;height:0;border-left:0;border-top:1px solid var(--linha);transition:height .35s cubic-bezier(.2,.8,.2,1)}
   #sh-folha.on{width:100%;height:50vh}
   #sh-folha .miolo{width:100%;padding:16px 16px 24px}
@@ -286,7 +290,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-apagar">Apagar</button><button id="sh-feito">Pronto</button></div>
     <div id="sh-ped" role="dialog" aria-modal="true" aria-label="Enviar pedido"><div class="cx"><h3>Enviar pedido</h3><p>Vai o seu protetor montado, com as cores e o nome. Quer algo diferente, como uma fonte especial ou um design de time? Conte aqui e anexe uma imagem de referência.</p><textarea id="ped-obs" placeholder="Ex.: nome com letra de time, listras nas cores do clube, igual à imagem que anexei"></textarea><label class="ref" for="ped-ref">Anexar imagem de referência</label><input type="file" id="ped-ref" accept="image/*" multiple hidden><div class="fil" id="ped-fil"></div><button id="ped-pdf" type="button" style="width:100%;margin-top:10px;border:1.5px solid #17191c;background:none;border-radius:99px;padding:12px;font:600 14.5px inherit;cursor:pointer">Baixar PDF para imprimir (tamanho real)</button><div class="bt"><button id="ped-x" type="button">Voltar</button><button id="ped-env" type="button">Enviar no WhatsApp</button></div></div></div>
   <button id="sh-enviar" type="button">Enviar pedido</button>
-    <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button></nav>
+    <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button><button role="tab" aria-selected="false" data-p="sorriso">Sorriso</button></nav>
   </div>
   <aside id="sh-folha" aria-label="Opções"><div class="miolo">
     <div class="topo"><b id="sh-tit"></b><button id="sh-ok">Pronto</button></div>
@@ -311,6 +315,11 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
       <div class="posicao" id="pos-logo"></div>
       <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:10px">Para posicionar: toque 2 vezes no logotipo, em cima do protetor, e arraste.</p>
     </section>
+    <section class="p" role="tabpanel" data-p="sorriso">
+      <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um sorriso para colar no protetor. Depois posicione e ajuste o tamanho.</p>
+      <div id="g-sorriso" role="list"></div>
+      <div class="posicao" id="pos-sorriso"></div>
+    </section>
   </div></aside>`;
   document.body.append(sh);
   const mv=(a,b)=>{ const x=document.getElementById(a),y=document.getElementById(b); if(x&&y) y.append(x); };
@@ -319,6 +328,10 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const t1=document.getElementById('t1'); t1.placeholder='Digite o nome'; t1.autocomplete='off';
   const arq=document.getElementById('logo-arq'); const soltar=sh.querySelector('#g-soltar'); soltar.append(arq);
   mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
+  { const SORRISOS=[{nome:'Sorriso com presas',arq:'assets/sorriso/arcada-superior.png'}]; const g=document.getElementById('g-sorriso');
+    SORRISOS.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt=""><span>'+t.nome+'</span>';
+      b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o sorriso'); } }; g.append(b); }); }
+
   fetch('assets/times/times.json').then(r=>r.json()).then(L=>{ const g=document.getElementById('g-times'); L.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar o escudo do '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt="" loading="lazy"><span>'+t.nome+'</span>'; b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); window.__toast&&window.__toast('Escudo do '+t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o escudo'); } }; g.append(b); }); }).catch(()=>{});
 
   const colar=document.getElementById('logo-colar'); colar.textContent='Colar imagem (Ctrl+V)';
@@ -327,14 +340,14 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   soltar.addEventListener('drop',ev=>{ const f=ev.dataTransfer.files&&ev.dataTransfer.files[0]; if(f){ const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; arq.dispatchEvent(new Event('change')); } });
   // a faixa da frente (folha plana) mora dentro de Nome e de Logotipo: o mesmo desenho, mudando de lugar
   const folha=document.getElementById('folha'); const dica=document.createElement('small'); dica.textContent='Arraste para posicionar. Role sobre o desenho para mudar o tamanho.';
-  const TIT={cores:'Cores',nome:'Nome',logo:'Logotipo'}; let aberta=null;
+  const TIT={cores:'Cores',nome:'Nome',logo:'Logotipo',sorriso:'Sorriso'}; let aberta=null;
   const folhaEl=sh.querySelector('#sh-folha'), botoes=sh.querySelectorAll('#sh-dock button');
   function abrir(p){
     if(aberta===p){ aberta=null; folhaEl.classList.remove('on'); botoes.forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-selected','false'); }); return; }
     aberta=p; botoes.forEach(b=>{ b.classList.toggle('on',b.dataset.p===p); b.setAttribute('aria-selected',b.dataset.p===p); });
     sh.querySelectorAll('#sh-folha .p').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
     document.getElementById('sh-tit').textContent=TIT[p];
-    if(p!=='cores'){ const alvo=document.getElementById(p==='nome'?'pos-nome':'pos-logo'); alvo.append(folha,dica); }
+    if(p!=='cores'){ const alvo=document.getElementById(p==='nome'?'pos-nome':p==='sorriso'?'pos-sorriso':'pos-logo'); alvo.append(folha,dica); }
     folhaEl.classList.add('on');
   }
 
