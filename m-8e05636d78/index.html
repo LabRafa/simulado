@@ -301,7 +301,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   botoes.forEach(b=>b.onclick=()=>abrir(b.dataset.p));
   window.__abrirPainel=p=>{ if(aberta!==p) abrir(p); };
   window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
-  window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; };
+  window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; document.getElementById('sh-menos').hidden=document.getElementById('sh-mais').hidden=(que==='o nome'); };
   document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim();   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
@@ -889,7 +889,8 @@ let grupoAtual=null;
   function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':'o logotipo'); }
   function sairPos(){ if(!pos) return; pos=null; arr=false; reto.enabled=(ctl===reto); livre.enabled=(ctl===livre); window.__modoPos&&window.__modoPos(false); }
   window.__posFim=sairPos;
-  window.__posTam=f=>{ if(!pos) return; const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
+  window.__posTam=f=>{ if(!pos||pos.tipo==='texto') return;   // texto: tamanho fixo (so existe o que ja foi impresso)
+    const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
   dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
     if(pos){ const p=pontoDe(hitDe(e)); if(p){ off=[pos.x-p[0],pos.y-p[1]]; arr=true; try{ dom.setPointerCapture(e.pointerId); }catch(x){} } } });
   dom.addEventListener('pointermove',e=>{ if(!(pos&&arr)) return; const p=pontoDe(hitDe(e)); if(!p) return; const W=S.info.folha_mm[0],H=S.info.folha_mm[1]; { const m=medir(pos), hx=Math.max(0,(W-m.w)/2), hy=Math.max(0,(H-m.h)/2); pos.x=Math.max(W/2-hx,Math.min(W/2+hx,p[0]+off[0])); pos.y=Math.max(H/2-hy,Math.min(H/2+hy,p[1]+off[1])); } pos.moved=true; redesenhar(); });   // a peca nunca sai da faixa
