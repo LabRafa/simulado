@@ -364,9 +364,10 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     </section>
     <section class="p" role="tabpanel" data-p="sorriso">
       <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um ornamental para colar no protetor. Depois posicione e ajuste o tamanho.</p>
-      <div id="g-sorriso" role="list"></div>
-      <div class="grupo-cor" id="bloco-cor-sorriso" style="margin-top:20px" hidden><div class="cab"><b>Cor do ornamental</b><em id="n-sor"></em></div><div class="cores" id="g-sor"></div></div>
+      <div class="grupo-cor" id="bloco-cor-sorriso" style="margin-bottom:6px" hidden><div class="cab"><b>Cor do ornamental</b><em id="n-sor"></em></div><div class="cores" id="g-sor"></div></div>
       <button class="apagar" id="b-apagar-sorriso" hidden>Remover o ornamental</button>
+      <div class="pack-sep" style="margin:14px 0 4px;font:600 13px 'Instrument Sans',sans-serif;color:var(--mudo)">Escolher outro ornamental</div>
+      <div id="g-sorriso" role="list"></div>
       <div class="posicao" id="pos-sorriso"></div>
     </section>
   </div></aside>`;
@@ -407,7 +408,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const LAB='5524981212558';
   { const g=document.getElementById('g-sor'), blk=document.getElementById('bloco-cor-sorriso'), nm=document.getElementById('n-sor'); let chave='';
     const monta=()=>{ const atual=(window.__corSorrisoAtual&&window.__corSorrisoAtual()); if(!atual){ blk.hidden=true; chave=''; return; } blk.hidden=false; const c=atual.toLowerCase(); const k='x'+c; if(k===chave) return; chave=k; g.innerHTML='';
-      window.__COR_TXT.forEach(hx=>{ const b=document.createElement('button'); b.type='button'; b.className='cor'+(c===hx.toLowerCase()?' ativa':''); const M=window.__METAL[hx]; b.style.background=M?M.css:hx; const nomeC=M?M.nome:(hx==='#ffffff'?'Branco (original)':hx); b.title=nomeC; b.setAttribute('aria-label',nomeC); if(c===hx.toLowerCase()&&nm) nm.textContent=nomeC; b.onclick=()=>{ window.__corSorriso(hx); chave=''; monta(); }; g.append(b); }); };
+      ['original'].concat(window.__COR_TXT).forEach(hx=>{ const b=document.createElement('button'); b.type='button'; b.className='cor'+(c===hx.toLowerCase()?' ativa':''); const M=window.__METAL[hx]; b.style.background=hx==='original'?'conic-gradient(#e24b4a,#f5c400,#1f9d55,#1d5fc4,#6a3fb0,#e24b4a)':(M?M.css:hx); const nomeC=hx==='original'?'Cores originais':(M?M.nome:(hx==='#ffffff'?'Branco':hx)); b.title=nomeC; b.setAttribute('aria-label',nomeC); if(c===hx.toLowerCase()&&nm) nm.textContent=nomeC; b.onclick=()=>{ window.__corSorriso(hx); chave=''; monta(); }; g.append(b); }); };
     setInterval(monta,300); }
 
   { const bs=document.getElementById('sh-salvar'), bl=document.getElementById('sh-salvos'), lib=document.getElementById('sh-lib'), lista=document.getElementById('lib-lista');
@@ -417,7 +418,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     bl.onclick=()=>{ monta(); lib.classList.add('on'); }; document.getElementById('lib-x').onclick=()=>lib.classList.remove('on'); lib.addEventListener('click',e=>{ if(e.target===lib) lib.classList.remove('on'); }); }
 
   { const lx=document.getElementById('h-lixo'), lt=document.getElementById('h-lixo-t'); lx.onclick=()=>window.__excluirSel&&window.__excluirSel();
-    setInterval(()=>{ const S=window.__S; if(!S) return; const L=S.camadas.find(l=>l.id===S.sel); const ver=!!L&&!(L.slot===1&&L.padrao); if(lx.disabled===ver) lx.disabled=!ver; const nm=ver?(L.tipo==='texto'?'nome':(L.nome||'peça')):''; const t=ver?('Excluir '+nm):'Excluir o selecionado'; if(lt.textContent!==t){ lt.textContent=t; lx.setAttribute('aria-label',t); lx.title=t; } },250); }
+    setInterval(()=>{ const S=window.__S; if(!S) return; const L=S.camadas.find(l=>l.id===S.sel); const ver=!!L; if(lx.disabled===ver) lx.disabled=!ver; const nm=ver?(L.tipo==='texto'?'nome':(L.nome||'peça')):''; const t=ver?('Excluir '+nm):'Excluir o selecionado'; if(lt.textContent!==t){ lt.textContent=t; lx.setAttribute('aria-label',t); lx.title=t; } },250); }
 
   document.getElementById('h-desfazer').onclick=()=>window.__desfazer&&window.__desfazer(); document.getElementById('h-refazer').onclick=()=>window.__refazer&&window.__refazer();
   const env=document.getElementById('sh-enviar');
@@ -802,8 +803,8 @@ window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot
     S.camadas=o.c; S.evaCor=o.e; S.cor1=o.i; S.semNome=o.s; S.nextId=Math.max(S.nextId,1+Math.max(0,...S.camadas.map(l=>l.id))); S.sel=null;
     const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; if($('#t2')) $('#t2').value=b?b.texto:''; ui(); try{ aplicarAjustes(); }catch(er){} redesenhar(); guardar(); window.__sujar&&window.__sujar(900); return true; }; }
 const _sor=()=>S.camadas.find(l=>l.id===S.sel&&l.origem==='sorriso')||[...S.camadas].reverse().find(l=>l.origem==='sorriso');
-window.__corSorrisoAtual=()=>{ const L=_sor(); if(!L) return null; return L.pintar?String(L.cor):'#ffffff'; };
-window.__corSorriso=hx=>{ const L=_sor(); if(!L) return false; if(hx.toLowerCase()==='#ffffff'){ L.pintar=false; L.cor='#ffffff'; } else { L.pintar=true; L.cor=hx; } redesenhar(); guardar(); return true; };
+window.__corSorrisoAtual=()=>{ const L=_sor(); if(!L) return null; return L.pintar?String(L.cor):'original'; };
+window.__corSorriso=hx=>{ const L=_sor(); if(!L) return false; if(hx==='original'){ L.pintar=false; L.cor='#ffffff'; } else { L.pintar=true; L.cor=hx; } redesenhar(); guardar(); return true; };
 window.__COR_TXT=COR_TXT; window.__METAL=METAL;
 window.__excluirSel=()=>{ const L=S.camadas.find(l=>l.id===S.sel); if(!L) return; if(L.slot===1) return window.__apagarNome(); if(L.logo) return window.__apagarLogo(L); const nm=L.tipo==='texto'?('"'+(L.texto||'texto')+'"'):(L.nome||'peça'); S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); window.__toast&&window.__toast('Excluído: '+nm); };
 window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
