@@ -107,8 +107,12 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #shell .tile .amostra{font-size:23px;color:var(--tinta)}
 #shell .tile div:last-child{color:var(--mudo);font-size:12px}
 #shell .tile.ativa{outline:2px solid var(--tinta)}
-#shell .posicao{margin-top:22px}
+#shell .posicao{display:none}   /* 29/11/2026: a faixa plana saiu da tela do cliente; o nome e o logo se posicionam direto no protetor (2 toques) */
 #shell .posicao canvas{width:100%;display:block;border-radius:12px;background:#e4e1da;max-height:150px;object-fit:contain;touch-action:none}
+#shell #sh-pos{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;background:var(--tinta);color:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.25);font-weight:600;font-size:14px;white-space:nowrap}
+#shell #sh-pos[hidden]{display:none}
+#shell #sh-pos button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;min-width:44px;min-height:44px;font:700 18px 'Instrument Sans',sans-serif;cursor:pointer;padding:0 14px}
+#shell #sh-pos #sh-feito{background:#fff;color:var(--tinta);font-size:14px}
 #shell .posicao small{display:block;color:var(--mudo);font-size:12.5px;margin-top:8px}
 #shell .soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1.5px dashed rgba(23,25,28,.28);border-radius:18px;padding:30px 18px;cursor:pointer;background:#fff;transition:border-color .2s}
 #shell .soltar:hover,#shell .soltar.sobre{border-color:var(--tinta)}
@@ -248,6 +252,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   sh.innerHTML=`
   <div id="sh-palco">
     <div class="marca">Protetor bucal<span>Monte o seu e veja na hora</span></div>
+    <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-feito">Pronto</button></div>
     <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button></nav>
   </div>
   <aside id="sh-folha" aria-label="Opções"><div class="miolo">
@@ -260,12 +265,14 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
       <label class="campo" for="t1">Nome ou número</label><div id="g-nome"></div>
       <div class="grupo-cor" style="margin-top:20px"><div class="cab"><b>Cor do nome</b><em id="n-ad"></em></div><div id="g-ad"></div></div>
       <div class="posicao" id="pos-nome"></div>
+      <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:6px">Para posicionar: toque 2 vezes no nome, em cima do protetor, e arraste.</p>
       <label class="campo" style="margin-top:22px">Fonte</label><div id="g-fontes"></div>
     </section>
     <section class="p" role="tabpanel" data-p="logo">
       <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
       <div class="posicao" id="pos-logo"></div>
+      <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:10px">Para posicionar: toque 2 vezes no logotipo, em cima do protetor, e arraste.</p>
     </section>
   </div></aside>`;
   document.body.append(sh);
@@ -292,7 +299,10 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     folhaEl.classList.add('on');
   }
   botoes.forEach(b=>b.onclick=()=>abrir(b.dataset.p));
-  window.__abrirPainel=p=>{ if(aberta!==p) abrir(p); };   // toque no protetor/nome/logo abre o painel certo
+  window.__abrirPainel=p=>{ if(aberta!==p) abrir(p); };
+  window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
+  window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; };
+  document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim();   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
   // nome da cor escolhida em cada grupo
@@ -783,7 +793,7 @@ prev.addEventListener('wheel',e=>{ const p=pontoMM(e); const L=[...S.camadas].re
 const palco=$('#palco');
 const renderer=new THREE.WebGLRenderer({antialias:!MOBILE,alpha:true,preserveDrawingBuffer:!MOBILE,powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.25:1.5)); renderer.domElement.style.touchAction='none'; const GLOW_ESC=MOBILE?0.35:0.5; palco.prepend(renderer.domElement);
 const cena=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(32,1,1,1000);
+const cam=new THREE.PerspectiveCamera(32,1,1,1000); window.__cam=cam;
 const livre=new TrackballControls(cam,renderer.domElement); livre.rotateSpeed=1.7; livre.zoomSpeed=1.3; livre.panSpeed=0.9; livre.staticMoving=false; livre.dynamicDampingFactor=0.14; livre.minDistance=40; livre.maxDistance=700;
 const reto=new OrbitControls(cam,renderer.domElement); reto.enableDamping=true; reto.dampingFactor=0.08; reto.rotateSpeed=1.0; reto.zoomSpeed=1.2; reto.minDistance=40; reto.maxDistance=700; reto.minPolarAngle=0; reto.maxPolarAngle=Math.PI;
 let ctl=reto, girando=false; livre.enabled=false;       // padrão: modo RETO (a peça nunca rola de lado)
@@ -870,14 +880,24 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sujar(12
   renderGlow(); ctl.update(); cam.updateMatrixWorld(); uSolV.value.copy(solMundo).transformDirection(cam.matrixWorldInverse); (compositor||renderer).render(cena,cam); })();
 
 let grupoAtual=null;
-{ const dom=renderer.domElement, ray=new THREE.Raycaster(); let dn=null;
-  dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()}; });
-  dom.addEventListener('pointerup',e=>{ if(!dn) return; const d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y), dt=performance.now()-dn.t; dn=null; if(d<8&&dt<400) toqueNoProtetor(e); });
-  function toqueNoProtetor(e){ if(!document.body.classList.contains('cliente')||!grupoAtual||!window.__abrirPainel) return;
-    const r=dom.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
-    const hit=ray.intersectObject(grupoAtual,true)[0]; if(!hit) return; let alvo='cores';
-    if(hit.object.name==='faixa'&&hit.uv){ const p=[hit.uv.x*S.info.folha_mm[0],hit.uv.y*S.info.folha_mm[1]]; const L=[...S.camadas].reverse().find(l=>acerta(l,p)); if(L){ S.sel=L.id; alvo=(L.tipo==='adesivo'&&L.logo)?'logo':'nome'; } }
-    window.__abrirPainel(alvo); } }
+{ const dom=renderer.domElement, ray=new THREE.Raycaster(); let dn=null, ult=null, esp=null, pos=null, arr=false, off=[0,0];
+  const hitDe=e=>{ if(!grupoAtual) return null; const r=dom.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),cam); return ray.intersectObject(grupoAtual,true)[0]; };
+  const pontoDe=h=>(h&&h.object.name==='faixa'&&h.uv)?[h.uv.x*S.info.folha_mm[0],h.uv.y*S.info.folha_mm[1]]:null;
+  const camadaEm=p=>p?[...S.camadas].reverse().find(l=>acerta(l,p)):null;
+  const cli=()=>document.body.classList.contains('cliente');
+  function simples(e){ if(!cli()||!window.__abrirPainel) return; const h=hitDe(e); if(!h) return; let alvo='cores'; const L=camadaEm(pontoDe(h)); if(L){ S.sel=L.id; alvo=(L.tipo==='adesivo'&&L.logo)?'logo':'nome'; } window.__abrirPainel(alvo); }
+  function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':'o logotipo'); }
+  function sairPos(){ if(!pos) return; pos=null; arr=false; reto.enabled=(ctl===reto); livre.enabled=(ctl===livre); window.__modoPos&&window.__modoPos(false); }
+  window.__posFim=sairPos;
+  window.__posTam=f=>{ if(!pos) return; const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
+  dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
+    if(pos){ const p=pontoDe(hitDe(e)); if(p){ off=[pos.x-p[0],pos.y-p[1]]; arr=true; try{ dom.setPointerCapture(e.pointerId); }catch(x){} } } });
+  dom.addEventListener('pointermove',e=>{ if(!(pos&&arr)) return; const p=pontoDe(hitDe(e)); if(!p) return; const W=S.info.folha_mm[0],H=S.info.folha_mm[1]; { const m=medir(pos), hx=Math.max(0,(W-m.w)/2), hy=Math.max(0,(H-m.h)/2); pos.x=Math.max(W/2-hx,Math.min(W/2+hx,p[0]+off[0])); pos.y=Math.max(H/2-hy,Math.min(H/2+hy,p[1]+off[1])); } pos.moved=true; redesenhar(); });   // a peca nunca sai da faixa
+  dom.addEventListener('pointerup',e=>{ if(pos){ arr=false; dn=null; return; } if(!dn) return; const d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y), dt=performance.now()-dn.t; dn=null; if(d>=8||dt>=400) return;
+    const agora=performance.now(), pt={clientX:e.clientX,clientY:e.clientY};
+    if(ult&&agora-ult.t<350&&Math.hypot(e.clientX-ult.x,e.clientY-ult.y)<30){ clearTimeout(esp); ult=null; const L=cli()?camadaEm(pontoDe(hitDe(pt))):null; if(L) entrarPos(L); else simples(pt); return; }
+    ult={x:e.clientX,y:e.clientY,t:agora}; clearTimeout(esp); esp=setTimeout(()=>{ ult=null; simples(pt); },300); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&pos) sairPos(); }); }
 async function carregaModelo(est){
   const gltf=await new GLTFLoader().loadAsync(est.arquivo);
   const grupo=new THREE.Group(); grupo.add(gltf.scene); grupo.rotation.order='YXZ'; grupo.rotation.set(-Math.PI/2,Math.PI,0);
