@@ -875,18 +875,22 @@ const montaCeuEnv=()=>{      /* o reflexo do protetor com fundo ceu = o MESMO ce
   return e; };
 
 
-let acadTex=null, acadCena=null;
-const carregaAcad=()=>{ if(acadTex) return acadTex; acadTex=new THREE.TextureLoader().load(MOBILE?'assets/fundos/academia-960.jpg':'assets/fundos/academia-1376.jpg',t=>{ window.__coverFundo&&window.__coverFundo(); try{ if(escenaEnv===acadCena){ chaveEstudio=''; regeneraEstudio(); } }catch(e){} window.__sujar&&window.__sujar(1200); }); acadTex.colorSpace=THREE.SRGBColorSpace; acadTex.anisotropy=4; return acadTex; };
-const montaAcadEnv=()=>{      /* reflexo na academia: a FOTO do fundo vira a parede atras do protetor; o resto do ambiente e uma sala cinza com luz fria */
-  const e=new THREE.Scene();
+let acadTex=null, acadCena=null, acadSt=null;
+const statsAcad=(img)=>{ const c=document.createElement('canvas'); c.width=48; c.height=27; const g=c.getContext('2d'); g.drawImage(img,0,0,48,27); const d=g.getImageData(0,0,48,27).data, lin=v=>Math.pow(v/255,2.2);
+  const faixa=(y0,y1)=>{ let r=0,gg=0,b=0,n=0; for(let y=y0;y<y1;y++) for(let x=0;x<48;x++){ const i=(y*48+x)*4; r+=lin(d[i]); gg+=lin(d[i+1]); b+=lin(d[i+2]); n++; } return [r/n,gg/n,b/n]; };
+  let sx=0,sy=0,sw=0; for(let y=0;y<27;y++) for(let x=0;x<48;x++){ const i=(y*48+x)*4, l=0.2126*lin(d[i])+0.7152*lin(d[i+1])+0.0722*lin(d[i+2]); if(l>0.4){ sx+=x*l; sy+=y*l; sw+=l; } }
+  return {top:faixa(0,9), mid:faixa(9,18), bot:faixa(18,27), c:sw?[sx/sw/48,sy/sw/27]:[0.8,0.2]}; };
+const carregaAcad=()=>{ if(acadTex) return acadTex; acadTex=new THREE.TextureLoader().load(MOBILE?'assets/fundos/academia-960.jpg':'assets/fundos/academia-1376.jpg',t=>{ try{ acadSt=statsAcad(t.image); }catch(e){} window.__coverFundo&&window.__coverFundo(); try{ if(escenaEnv===acadCena){ acadCena=montaAcadEnv(); escenaEnv=acadCena; chaveEstudio=''; regeneraEstudio(); aplicaLuzAcad(); } }catch(e){} window.__sujar&&window.__sujar(1200); }); acadTex.colorSpace=THREE.SRGBColorSpace; acadTex.anisotropy=4; return acadTex; };
+const dirLuzAcad=()=>{ const c=(acadSt&&acadSt.c)||[0.8,0.2], az=(c[0]-0.5)*Math.PI*0.78, el=(0.5-c[1])*Math.PI*0.5; return new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).normalize(); };
+const aplicaLuzAcad=()=>{ const d=dirLuzAcad(); luz.position.set(d.x*70+15,Math.max(40,d.y*70+55),85); };     /* luz principal: vem do lado onde a foto e mais clara (janelas), com um pouco de luz frontal pra nao ficar contraluz */
+const montaAcadEnv=()=>{      /* reflexo na academia = a FOTO atras do protetor; cores do teto/parede/chao e a luz forte vem da propria foto (onde ela e mais clara, la fica a janela de luz) */
+  const e=new THREE.Scene(), st=acadSt||{top:[0.15,0.15,0.16],mid:[0.2,0.2,0.2],bot:[0.05,0.05,0.05],c:[0.8,0.2]}, K=2.0, f=v=>v.map(x=>(x*K).toFixed(4)).join(',');
   e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
-    fragmentShader:'varying vec3 p; void main(){ float y=p.y; vec3 teto=vec3(0.22,0.23,0.25); vec3 par=vec3(0.30,0.31,0.32); vec3 chao=vec3(0.07,0.07,0.08); vec3 c = y>0.0 ? mix(par,teto,pow(y,0.7)) : mix(par*0.6,chao,pow(-y,0.5)); gl_FragColor=vec4(c,1.0);} '})));
-  const foto=new THREE.Mesh(new THREE.PlaneGeometry(640,357),new THREE.MeshBasicMaterial({map:carregaAcad(),color:new THREE.Color().setScalar(2.2),side:THREE.DoubleSide})); foto.position.set(0,0,-250); e.add(foto);
-  const luz2=(w,h,pos,f)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(0.9,0.95,1).multiplyScalar(f),side:THREE.DoubleSide})); m.position.set(...pos); m.lookAt(0,0,0); e.add(m); };
-  luz2(260,60,[-60,230,120],5);      /* calha de luz no teto, na frente */
-  luz2(40,260,[260,20,40],4);        /* janelas a direita */
+    fragmentShader:'varying vec3 p; void main(){ float y=p.y; vec3 t=vec3('+f(st.top)+'); vec3 m=vec3('+f(st.mid)+'); vec3 b=vec3('+f(st.bot)+'); vec3 c = y>0.0 ? mix(m,t,pow(y,0.7)) : mix(m*0.7,b,pow(-y,0.5)); gl_FragColor=vec4(c,1.0);} '})));
+  const foto=new THREE.Mesh(new THREE.PlaneGeometry(1400,782),new THREE.MeshBasicMaterial({map:carregaAcad(),color:new THREE.Color().setScalar(2.2),side:THREE.DoubleSide})); foto.position.set(0,0,-250); e.add(foto);
+  const d=dirLuzAcad(), jan=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.98,1).multiplyScalar(5),side:THREE.DoubleSide})); jan.position.copy(d).multiplyScalar(235); jan.lookAt(0,0,0); e.add(jan);
   return e; };
-window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; luz.position.set(30,85,95); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.4; window.__VK=1.5; window.__ENVK=1.3; }
+window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; aplicaLuzAcad(); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.4; window.__VK=1.5; window.__ENVK=1.3; }
   else if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
   else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; window.__VK=1; window.__ENVK=1; }
   try{ aplicarAjustes(); }catch(e){}
