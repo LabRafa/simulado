@@ -270,7 +270,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="cores">
       <div class="grupo-cor"><div class="cab"><b>Externa</b><em id="n-ext"></em></div><div id="g-ext"></div></div>
       <div class="grupo-cor"><div class="cab"><b>Interna</b><em id="n-int"></em></div><div id="g-int"></div></div>
-      <div class="grupo-cor"><div class="cab"><b>Fundo</b><em id="n-fundo"></em></div><div class="fundos" id="g-fundo"><button class="fundo-op" data-f="claro" aria-label="Fundo claro" style="background:radial-gradient(circle at 50% 35%,#f4f6f1,#c9cfc4)"></button><button class="fundo-op" data-f="ceu" aria-label="Fundo céu azul" style="background:linear-gradient(#1a63d0,#6db4ee 62%,#dff0fc)"></button><button class="fundo-op" data-f="preto" aria-label="Fundo escuro" style="background:radial-gradient(circle at 50% 40%,#3a3f4a,#07080b)"></button></div><p class="nota" style="color:var(--mudo);font-size:13px;margin-top:8px">Dica: toque 2 vezes no fundo para trocar.</p></div>
+      <div class="grupo-cor"><div class="cab"><b>Fundo</b><em id="n-fundo"></em></div><div class="fundos" id="g-fundo"><button class="fundo-op" data-f="claro" aria-label="Fundo claro" style="background:radial-gradient(circle at 50% 35%,#f4f6f1,#c9cfc4)"></button><button class="fundo-op" data-f="ceu" aria-label="Fundo céu azul" style="background:linear-gradient(#1a63d0,#6db4ee 62%,#dff0fc)"></button><button class="fundo-op" data-f="academia" aria-label="Fundo academia" style="background:url(assets/fundos/academia-thumb.jpg) center/cover"></button><button class="fundo-op" data-f="preto" aria-label="Fundo escuro" style="background:radial-gradient(circle at 50% 40%,#3a3f4a,#07080b)"></button></div><p class="nota" style="color:var(--mudo);font-size:13px;margin-top:8px">Dica: toque 2 vezes no fundo para trocar.</p></div>
     </section>
     <section class="p" role="tabpanel" data-p="nome">
       <label class="campo" for="t1">Nome ou número</label><div id="g-nome"></div>
@@ -326,7 +326,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     const nome=(id)=>{ const a=document.querySelector('#'+id+' .cor.ativa'); return a?(a.title||'').split(' (')[0]:''; };
     const set=(id,t)=>{ const e=document.getElementById(id); if(e&&e.textContent!==t) e.textContent=t; };
     set('n-ext',nome('g-ext')); set('n-int',nome('g-int')||'igual à externa'); set('n-ad',nome('g-ad'));
-    if(window.__fundoAtual){ const fa=window.__fundoAtual(); const rot={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul'}[fa]||fa; set('n-fundo',rot); sh.querySelectorAll('.fundo-op').forEach(b=>b.classList.toggle('ativa',b.dataset.f===fa)); }
+    if(window.__fundoAtual){ const fa=window.__fundoAtual(); const rot={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul',academia:'Academia'}[fa]||fa; set('n-fundo',rot); sh.querySelectorAll('.fundo-op').forEach(b=>b.classList.toggle('ativa',b.dataset.f===fa)); }
     if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!e.logo; }
     if(aberta) sh.querySelectorAll('.cor').forEach(b=>{ const t=(b.title||'cor').split(' (')[0]; if(b.getAttribute('aria-label')!==t) b.setAttribute('aria-label',t); b.setAttribute('aria-pressed',b.classList.contains('ativa')); });
   }
@@ -854,7 +854,7 @@ const cubeCam=new THREE.CubeCamera(1,1000,cubeRT); cena.environment=cubeRT.textu
 /* multiplicadores de brilho (window.__VK e __ENVK): sobem no fundo ceu (sol mais forte) */
 let escenaEnv=null;      /* cena que vira o REFLEXO do protetor: estudio (fundo claro/escuro) ou ceu (fundo ceu azul) */
 function regeneraEstudio(){                    // horizonte do estúdio: brilho e tingimento com a cor da peça
-  if(escenaEnv&&escenaEnv!==estudioCena){ if(chaveEstudio!=='ceu'){ chaveEstudio='ceu'; cubeCam.update(renderer,escenaEnv); } return; }
+  if(escenaEnv&&escenaEnv!==estudioCena){ if(chaveEstudio!=='amb'){ chaveEstudio='amb'; cubeCam.update(renderer,escenaEnv); } return; }
   const P=ajAtual(), cor=evaVivo(), b=P.horizonte;
   const v=new THREE.Vector3(b,b*1.03,b*1.07).lerp(new THREE.Vector3(cor.r,cor.g,cor.b).multiplyScalar(b*1.3),P.tingir);
   const k=v.toArray().map(x=>x.toFixed(3)).join(','); if(k===chaveEstudio) return; chaveEstudio=k;
@@ -873,7 +873,21 @@ const montaCeuEnv=()=>{      /* o reflexo do protetor com fundo ceu = o MESMO ce
   const sol=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.97,0.9).multiplyScalar(600)})); sol.position.copy(dirSol).multiplyScalar(250); sol.lookAt(0,0,0); e.add(sol);
   /* sem halo grande: o reflexo do sol e um ponto pequeno, nitido e muito forte (o bloom da o brilho em volta) */
   return e; };
-window.__envFundo=(nome)=>{ if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
+
+
+let acadTex=null, acadCena=null;
+const carregaAcad=()=>{ if(acadTex) return acadTex; acadTex=new THREE.TextureLoader().load(MOBILE?'assets/fundos/academia-960.jpg':'assets/fundos/academia-1376.jpg',t=>{ window.__coverFundo&&window.__coverFundo(); try{ if(escenaEnv===acadCena){ chaveEstudio=''; regeneraEstudio(); } }catch(e){} window.__sujar&&window.__sujar(1200); }); acadTex.colorSpace=THREE.SRGBColorSpace; acadTex.anisotropy=4; return acadTex; };
+const montaAcadEnv=()=>{      /* reflexo na academia: a FOTO do fundo vira a parede atras do protetor; o resto do ambiente e uma sala cinza com luz fria */
+  const e=new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+    fragmentShader:'varying vec3 p; void main(){ float y=p.y; vec3 teto=vec3(0.22,0.23,0.25); vec3 par=vec3(0.30,0.31,0.32); vec3 chao=vec3(0.07,0.07,0.08); vec3 c = y>0.0 ? mix(par,teto,pow(y,0.7)) : mix(par*0.6,chao,pow(-y,0.5)); gl_FragColor=vec4(c,1.0);} '})));
+  const foto=new THREE.Mesh(new THREE.PlaneGeometry(640,357),new THREE.MeshBasicMaterial({map:carregaAcad(),color:new THREE.Color().setScalar(2.2),side:THREE.DoubleSide})); foto.position.set(0,0,-250); e.add(foto);
+  const luz2=(w,h,pos,f)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(0.9,0.95,1).multiplyScalar(f),side:THREE.DoubleSide})); m.position.set(...pos); m.lookAt(0,0,0); e.add(m); };
+  luz2(260,60,[-60,230,120],5);      /* calha de luz no teto, na frente */
+  luz2(40,260,[260,20,40],4);        /* janelas a direita */
+  return e; };
+window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; luz.position.set(30,85,95); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.4; window.__VK=1.5; window.__ENVK=1.3; }
+  else if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
   else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; window.__VK=1; window.__ENVK=1; }
   try{ aplicarAjustes(); }catch(e){}
   chaveEstudio=''; try{ regeneraEstudio(); }catch(e){} window.__sujar&&window.__sujar(900); };
@@ -899,7 +913,7 @@ function montaCompositor(){
   if(!MOBILE) compositor.addPass(new SMAAPass(w*renderer.getPixelRatio(),h*renderer.getPixelRatio()));
   compositor.addPass(new OutputPass());
 }
-function tamanho(){ window.__sujar&&window.__sujar(1200); const w=palco.clientWidth,h=palco.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); try{ if(grupoAtual){ const f=distFit(); if(!window.__interagiu){ vista('frente'); } else if(window.__fitAnt){ const r=f/window.__fitAnt; if(isFinite(r)&&Math.abs(r-1)>0.02){ cam.position.sub(ctl.target).multiplyScalar(r).add(ctl.target); } } window.__fitAnt=f; reto.maxDistance=livre.maxDistance=Math.max(260,f*1.7); } }catch(e){} /* depois que a pessoa mexeu, a camera acompanha o novo formato da tela (abrir/fechar painel) sem perder o giro */ livre.handleResize(); { const pr=renderer.getPixelRatio(); if(compositor) compositor.setSize(Math.round(w*pr),Math.round(h*pr)); if(glowComposer) glowComposer.setSize(Math.max(2,Math.round(w*pr*GLOW_ESC)),Math.max(2,Math.round(h*pr*GLOW_ESC))); } }
+function tamanho(){ window.__sujar&&window.__sujar(1200); window.__coverFundo&&window.__coverFundo(); const w=palco.clientWidth,h=palco.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); try{ if(grupoAtual){ const f=distFit(); if(!window.__interagiu){ vista('frente'); } else if(window.__fitAnt){ const r=f/window.__fitAnt; if(isFinite(r)&&Math.abs(r-1)>0.02){ cam.position.sub(ctl.target).multiplyScalar(r).add(ctl.target); } } window.__fitAnt=f; reto.maxDistance=livre.maxDistance=Math.max(260,f*1.7); } }catch(e){} /* depois que a pessoa mexeu, a camera acompanha o novo formato da tela (abrir/fechar painel) sem perder o giro */ livre.handleResize(); { const pr=renderer.getPixelRatio(); if(compositor) compositor.setSize(Math.round(w*pr),Math.round(h*pr)); if(glowComposer) glowComposer.setSize(Math.max(2,Math.round(w*pr*GLOW_ESC)),Math.max(2,Math.round(h*pr*GLOW_ESC))); } }
 new ResizeObserver(()=>{ tamanho(); try{ renderGlow(); (compositor||renderer).render(cena,cam); }catch(e){} }).observe(palco);   // desenha na hora ao mudar de tamanho (sem piscar o palco vazio)
 const distFit=()=>{ const a=cam.aspect||1.6; return Math.max(150,Math.min(700,62/(0.5735*a))); };   // celular em pe: afasta a camera pra o protetor caber inteiro na largura
 function vista(tipo){ const d=distFit(); if(tipo==='baixo') cam.position.set(0,d,28); else if(tipo==='cima') cam.position.set(0,-d,26); else cam.position.set(0,10,d); cam.up.set(0,1,0); livre.target.set(0,0,0); reto.target.set(0,0,0); cam.lookAt(0,0,0); ctl.update(); }
@@ -1028,13 +1042,15 @@ document.addEventListener('paste',e=>{ const it=[...(e.clipboardData?.items||[])
     const f=document.createElement('canvas'); f.width=1024; f.height=640; const q=f.getContext('2d'); q.imageSmoothingEnabled=true; q.imageSmoothingQuality='high'; q.drawImage(c,0,0,1024,640);
     const vg=q.createRadialGradient(512,320,200,512,320,720); vg.addColorStop(0,'rgba(0,20,60,0)'); vg.addColorStop(1,'rgba(0,20,60,0.2)'); q.fillStyle=vg; q.fillRect(0,0,1024,640);
     const t=new THREE.CanvasTexture(f); t.colorSpace=THREE.SRGBColorSpace; return t; };
-  const FUNDOS=[['claro','radial-gradient(circle at 50% 35%,#f4f6f1 0%,#c9cfc4 100%)',null],['branco',css(BR),BR],['preto',css(PR),PR],['ceu','linear-gradient(#1a63d0,#6db4ee 60%,#dff0fc)',null]]; const texFundo={}; let fi=0; try{ fi=Math.max(0,FUNDOS.findIndex(f=>f[0]===localStorage.getItem('protetor3d_fundo'))); }catch(e){}
-  const aplicaFundo=()=>{ $('#palco').style.background=FUNDOS[fi][1]; { const nome=FUNDOS[fi][0]; const novo=nome==='claro'?(window.__fundoClaro||null):nome==='ceu'?(texFundo.ceu=texFundo.ceu||mkCeu()):(texFundo[nome]=texFundo[nome]||mk(FUNDOS[fi][2])); if(novo) cena.background=novo; } $('#b-fundo').textContent='Fundo: '+FUNDOS[fi][0]; try{ localStorage.setItem('protetor3d_fundo',FUNDOS[fi][0]); }catch(e){} try{ const sh=document.getElementById('shell'); if(sh) sh.classList.toggle('fundo-ceu',FUNDOS[fi][0]==='ceu'||FUNDOS[fi][0]==='preto'); }catch(e){} try{ window.__envFundo&&window.__envFundo(FUNDOS[fi][0]); }catch(e){} };
+  const FUNDOS=[['claro','radial-gradient(circle at 50% 35%,#f4f6f1 0%,#c9cfc4 100%)',null],['branco',css(BR),BR],['preto',css(PR),PR],['ceu','linear-gradient(#1a63d0,#6db4ee 60%,#dff0fc)',null],['academia','linear-gradient(#3a3d40,#16181a)',null]]; const texFundo={}; let fi=0; try{ fi=Math.max(0,FUNDOS.findIndex(f=>f[0]===localStorage.getItem('protetor3d_fundo'))); }catch(e){}
+  const aplicaFundo=()=>{ $('#palco').style.background=FUNDOS[fi][1]; { const nome=FUNDOS[fi][0]; const novo=nome==='claro'?(window.__fundoClaro||null):nome==='ceu'?(texFundo.ceu=texFundo.ceu||mkCeu()):nome==='academia'?carregaAcad():(texFundo[nome]=texFundo[nome]||mk(FUNDOS[fi][2])); if(novo) cena.background=novo; } $('#b-fundo').textContent='Fundo: '+FUNDOS[fi][0]; try{ localStorage.setItem('protetor3d_fundo',FUNDOS[fi][0]); }catch(e){} try{ const sh=document.getElementById('shell'); if(sh) sh.classList.toggle('fundo-ceu',FUNDOS[fi][0]==='ceu'||FUNDOS[fi][0]==='preto'||FUNDOS[fi][0]==='academia'); }catch(e){} try{ window.__envFundo&&window.__envFundo(FUNDOS[fi][0]); }catch(e){} };
   $('#b-fundo').onclick=()=>{ fi=(fi+1)%FUNDOS.length; aplicaFundo(); window.__sujar&&window.__sujar(900); }; aplicaFundo();
-  const ROT={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul'};
+  const ROT={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul',academia:'Academia'};
   window.__fundoSet=(nome)=>{ const k=FUNDOS.findIndex(f=>f[0]===nome); if(k<0) return; fi=k; aplicaFundo(); window.__sujar&&window.__sujar(900); window.__toast&&window.__toast('Fundo: '+ROT[nome]); };
   window.__fundoAtual=()=>FUNDOS[fi][0];
-  window.__fundoCiclo=()=>{ const ordem=['claro','ceu','preto']; const i=ordem.indexOf(FUNDOS[fi][0]); window.__fundoSet(ordem[(i+1)%ordem.length]); }; }
+  window.__coverFundo=()=>{ const t=acadTex; if(!t||!t.image||!t.image.width) return; const at=t.image.width/t.image.height, av=cam.aspect||1.6;
+    if(av<at){ t.repeat.set(av/at,1); t.offset.set((1-av/at)*0.3,0); } else { t.repeat.set(1,at/av); t.offset.set(0,(1-at/av)/2); } t.needsUpdate=true; window.__sujar&&window.__sujar(900); };
+  window.__fundoCiclo=()=>{ const ordem=['claro','ceu','academia','preto']; const i=ordem.indexOf(FUNDOS[fi][0]); window.__fundoSet(ordem[(i+1)%ordem.length]); }; }
 $('#b-rosto').onclick=()=>window.open('boca.html','janela-boca','width=1000,height=760');
 window.ProtetorModelo={snapshot:()=>({folha,eva:'#'+evaVivo().getHexString(),interna:'#'+(S.cor1?evaVivoDe(S.cor1):evaVivo()).getHexString()}),logo:lerArquivoLogo,estado:S,pedido,adicionarTexto:addTexto,adicionarAdesivo:addAdesivo,redesenhar};
 { let ultimo=''; const publica=()=>{ try{ const s=window.ProtetorModelo.snapshot(); const j=JSON.stringify({img:s.folha.toDataURL('image/jpeg',0.93),w:s.folha.width,h:s.folha.height,eva:s.eva,interna:s.interna}); if(j===ultimo) return; ultimo=j; localStorage.setItem('protetor3d_snap',j); }catch(e){} }; setInterval(publica,1500); }   // 20/11/2026: a janela 'Protetor na boca' (boca.html) abre sozinha e pega o protetor daqui, sem precisar do botão da tela
