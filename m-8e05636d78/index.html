@@ -181,7 +181,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <div class="cartao">
       <h2>Logotipo do cliente</h2>
       <div class="dica" style="margin-bottom:8px">Envie qualquer imagem (foto, print, mesmo mal recortado). O sistema tira o fundo, recorta rente ao desenho e coloca no protetor com altura entre 1,5 e 1,9 cm.</div>
-      <input type="file" id="logo-arq" accept="image/*"> <button id="logo-colar" type="button">Colar imagem (Ctrl+V)</button>
+      <input type="file" id="logo-arq" accept="image/*,.svg,.pdf,application/pdf"> <button id="logo-colar" type="button">Colar imagem (Ctrl+V)</button>
       <div class="dica" id="logo-aviso" style="margin-top:6px"></div>
     </div>
 
@@ -261,7 +261,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
       <label class="campo" style="margin-top:22px">Fonte</label><div id="g-fontes"></div>
     </section>
     <section class="p" data-p="logo">
-      <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Escolha uma imagem ou arraste até aqui.</span></label>
+      <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
       <div class="posicao" id="pos-logo"></div>
     </section>
@@ -684,12 +684,20 @@ function limpaLogo(img){          // 1ª passada; se sobrou uma moldura de print
   const x=o.getContext('2d').getImageData(0,0,o.width,o.height).data; let tr=0; for(let i=3;i<x.length;i+=4) if(x[i]<10) tr++;
   if(tr/(o.width*o.height)<0.03){ const m=Math.max(3,Math.round(Math.min(o.width,o.height)*0.008)); const c=document.createElement('canvas'); c.width=o.width-2*m; c.height=o.height-2*m; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(o,-m,-m); const o2=limpaUm(c); if(o2) return o2; }
   return o; }
+function logoOriginal(img){      // 29/11/2026 (Rafael): o logotipo entra EXATAMENTE como o cliente enviou (sem tirar fundo, sem recortar); enviar arquivo certo (PNG transparente ou SVG) e obrigacao do cliente
+  let w=img.naturalWidth||img.width||1000, h=img.naturalHeight||img.height||1000; const esc=Math.min(1,2000/Math.max(w,h)); w=Math.max(2,Math.round(w*esc)); h=Math.max(2,Math.round(h*esc));
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); return cv; }
 function addLogo(img){
-  const out=limpaLogo(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
+  const out=logoOriginal(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
   const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
   nova({tipo:'adesivo',logo:true,arquivo:chave,nome:'Logotipo do cliente',largura_mm:18*out.width/out.height,altura_mm:18,h:18,pintar:false,acompanha:false,cor:'#ffffff'});
-  $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
-function lerArquivoLogo(f){ if(!f) return; const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ addLogo(im); URL.revokeObjectURL(u); }; im.onerror=()=>{ $('#logo-aviso').textContent='Não consegui abrir essa imagem.'; }; im.src=u; }
+  $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado como foi enviado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
+async function pdfParaImagem(f){      // PDF: renderiza a 1a pagina em alta (2000 px) com fundo transparente, sem mexer no desenho
+  if(!window.pdfjsLib){ await new Promise((ok,err)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload=ok; sc.onerror=err; document.head.append(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; const pg=await pdf.getPage(1); const v0=pg.getViewport({scale:1}); const vp=pg.getViewport({scale:2000/Math.max(v0.width,v0.height)});
+  const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height); await pg.render({canvasContext:cv.getContext('2d'),viewport:vp,background:'rgba(0,0,0,0)'}).promise; return cv; }
+function lerArquivoLogo(f){ if(!f) return;
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')){ $('#logo-aviso').textContent='Lendo o PDF...'; pdfParaImagem(f).then(cv=>addLogo(cv)).catch(()=>{ $('#logo-aviso').textContent='Não consegui abrir esse PDF. Envie PNG ou SVG.'; }); return; } const u=URL.createObjectURL(f); const im=new Image(); im.onload=()=>{ addLogo(im); URL.revokeObjectURL(u); }; im.onerror=()=>{ $('#logo-aviso').textContent='Não consegui abrir essa imagem.'; }; im.src=u; }
 function addAdesivo(a){ imagem(a.arquivo); nova({tipo:'adesivo',arquivo:a.arquivo,nome:a.nome,largura_mm:a.largura_mm,altura_mm:a.altura_mm,h:Math.min(a.altura_mm,S.info.folha_mm[1]*0.8),pintar:false,cor:'#ffffff'}); }
 
 /* ---------- interface ---------- */
