@@ -106,6 +106,31 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #sh-hist button{background:rgba(251,250,247,.92);border:1px solid var(--linha);border-radius:99px;padding:10px 14px;font:600 13.5px "Instrument Sans",sans-serif;color:var(--tinta);cursor:pointer;min-height:40px}
 #sh-hist button[disabled]{opacity:.4;cursor:default}
 #sh-hist button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
+#sh-hist #h-lixo{display:inline-flex;align-items:center;gap:6px;color:#a32d2d;border-color:#e6b5b5}
+#sh-hist #h-lixo[hidden]{display:none}
+#sh-salva{position:absolute;top:76px;right:18px;z-index:4;display:flex;flex-direction:column;gap:8px}
+#sh-salva button{width:46px;height:46px;border-radius:50%;border:1px solid var(--linha);background:rgba(251,250,247,.94);color:var(--tinta);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(23,25,28,.16)}
+#sh-salva button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
+#sh-salva .ic-ok{display:none;color:#1f9d55}
+#sh-salvar.gira .ic-disco{animation:gira .9s linear infinite}
+#sh-salvar.pronto .ic-disco{display:none}
+#sh-salvar.pronto .ic-ok{display:block}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#sh-salvar.gira .ic-disco{animation:none;opacity:.5}}
+#sh-lib{position:fixed;inset:0;z-index:30;background:rgba(23,25,28,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#sh-lib.on{display:flex}
+#sh-lib .cx{background:#fbfaf7;border-radius:22px;max-width:460px;width:100%;max-height:80vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:"Instrument Sans",sans-serif;color:#17191c}
+#sh-lib h3{margin:0 0 12px;font-size:19px}
+#lib-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#lib-lista .it{border:1px solid #d9d9d2;border-radius:14px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:6px}
+#lib-lista img{width:100%;border-radius:8px;background:#e9ebe6}
+#lib-lista small{color:#585d65;font-size:12px}
+#lib-lista .it button{border:0;border-radius:99px;padding:9px;font:600 13px "Instrument Sans",sans-serif;cursor:pointer;min-height:36px}
+#lib-lista .ab{background:#17191c;color:#fff}
+#lib-lista .ex{background:none;color:#a32d2d;border:1px solid #e6b5b5!important}
+#lib-lista .vazio{color:#585d65;font-size:14px;grid-column:1/-1}
+#sh-lib .bt{margin-top:14px}
+#sh-lib .bt button{width:100%;border:0;border-radius:99px;padding:12px;background:rgba(23,25,28,.08);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -293,7 +318,9 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <div class="marca">Protetor bucal<span>Monte o seu e veja na hora</span></div>
     <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-apagar">Apagar</button><button id="sh-feito">Pronto</button></div>
     <div id="sh-ped" role="dialog" aria-modal="true" aria-label="Enviar pedido"><div class="cx"><h3>Enviar pedido</h3><p>Vai o seu protetor montado, com as cores e o nome. Quer algo diferente, como uma fonte especial ou um design de time? Conte aqui e anexe uma imagem de referência.</p><textarea id="ped-obs" placeholder="Ex.: nome com letra de time, listras nas cores do clube, igual à imagem que anexei"></textarea><label class="ref" for="ped-ref">Anexar imagem de referência</label><input type="file" id="ped-ref" accept="image/*" multiple hidden><div class="fil" id="ped-fil"></div><button id="ped-pdf" type="button" style="width:100%;margin-top:10px;border:1.5px solid #17191c;background:none;border-radius:99px;padding:12px;font:600 14.5px inherit;cursor:pointer">Baixar PDF para imprimir (tamanho real)</button><div class="bt"><button id="ped-x" type="button">Voltar</button><button id="ped-env" type="button">Enviar no WhatsApp</button></div></div></div>
-  <div id="sh-hist"><button id="h-desfazer" type="button" disabled>↶ Desfazer</button><button id="h-refazer" type="button" disabled>Refazer ↷</button></div>
+  <div id="sh-hist"><button id="h-desfazer" type="button" disabled>↶ Desfazer</button><button id="h-refazer" type="button" disabled>Refazer ↷</button><button id="h-lixo" type="button" hidden aria-label="Excluir o selecionado"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg><span id="h-lixo-t">Excluir</span></button></div>
+  <div id="sh-salva"><button id="sh-salvar" type="button" aria-label="Salvar este protetor como novo" title="Salvar como novo"><svg class="ic-disco" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v6h8V3"/><rect x="7" y="14" width="10" height="7"/></svg><svg class="ic-ok" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><button id="sh-salvos" type="button" aria-label="Meus protetores salvos" title="Meus protetores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button></div>
+  <div id="sh-lib" role="dialog" aria-modal="true" aria-label="Meus protetores"><div class="cx"><h3>Meus protetores</h3><div id="lib-lista"></div><div class="bt"><button id="lib-x" type="button">Fechar</button></div></div></div>
   <button id="sh-enviar" type="button">Enviar pedido</button>
     <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button><button role="tab" aria-selected="false" data-p="sorriso">Sorriso</button></nav>
   </div>
@@ -358,6 +385,15 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   }
 
   const LAB='5524981212558';
+  { const bs=document.getElementById('sh-salvar'), bl=document.getElementById('sh-salvos'), lib=document.getElementById('sh-lib'), lista=document.getElementById('lib-lista');
+    bs.onclick=async()=>{ if(bs.classList.contains('gira')) return; bs.classList.remove('pronto'); bs.classList.add('gira'); const t0=performance.now(); let r={ok:false}; try{ r=await window.__salvarNovo(); }catch(e){} const resto=Math.max(0,1100-(performance.now()-t0)); setTimeout(()=>{ bs.classList.remove('gira'); if(r.ok){ bs.classList.add('pronto'); window.__toast&&window.__toast('Salvo: '+r.nome); setTimeout(()=>bs.classList.remove('pronto'),1600); } else window.__toast&&window.__toast('Sem espaço para salvar. Exclua um protetor salvo'); },resto); };
+    const monta=()=>{ const L=window.__salvos(); lista.innerHTML=''; if(!L.length){ lista.innerHTML='<p class="vazio">Nenhum protetor salvo ainda. Toque no botão de disquete para salvar o atual.</p>'; return; }
+      L.forEach(x=>{ const d=document.createElement('div'); d.className='it'; d.innerHTML='<img alt="" src="'+x.thumb+'"><b>'+x.nome+'</b><small>'+x.quando+'</small>'; const a=document.createElement('button'); a.className='ab'; a.type='button'; a.textContent='Abrir'; a.onclick=()=>{ window.__abrirSalvo(x.id); lib.classList.remove('on'); window.__toast&&window.__toast('Aberto: '+x.nome); }; const e=document.createElement('button'); e.className='ex'; e.type='button'; e.textContent='Excluir'; e.onclick=()=>{ window.__excluirSalvo(x.id); monta(); }; d.append(a,e); lista.append(d); }); };
+    bl.onclick=()=>{ monta(); lib.classList.add('on'); }; document.getElementById('lib-x').onclick=()=>lib.classList.remove('on'); lib.addEventListener('click',e=>{ if(e.target===lib) lib.classList.remove('on'); }); }
+
+  { const lx=document.getElementById('h-lixo'), lt=document.getElementById('h-lixo-t'); lx.onclick=()=>window.__excluirSel&&window.__excluirSel();
+    setInterval(()=>{ const S=window.__S; if(!S) return; const L=S.camadas.find(l=>l.id===S.sel); const ver=!!L&&!(L.slot===1&&L.padrao); if(lx.hidden===ver) lx.hidden=!ver; if(ver){ const nm=L.tipo==='texto'?'nome':(L.nome||'peça'); const t='Excluir '+nm; if(lt.textContent!==t){ lt.textContent=t; lx.setAttribute('aria-label',t); } } },250); }
+
   document.getElementById('h-desfazer').onclick=()=>window.__desfazer&&window.__desfazer(); document.getElementById('h-refazer').onclick=()=>window.__refazer&&window.__refazer();
   const env=document.getElementById('sh-enviar');
   const ped=document.getElementById('sh-ped'), pobs=document.getElementById('ped-obs'), pref=document.getElementById('ped-ref'), pfil=document.getElementById('ped-fil'), penv=document.getElementById('ped-env');
@@ -723,6 +759,23 @@ function montaCoresSlot(n){ const b=$('#cores-t'+n); if(!b) return; b.innerHTML=
   COR_TXT.forEach(hx=>{ const x=document.createElement('button'); x.className='cor'+(atual===hx.toLowerCase()?' ativa':''); x.style.background=METAL[hx]?METAL[hx].css:hx; x.title=METAL[hx]?METAL[hx].nome+(METAL[hx].contorno===false?' (adesivo metálico, sem contorno)':' (adesivo metálico com contorno preto)'):hx; x.onclick=()=>setCorSlot(n,hx); b.append(x); }); }
 const sel=()=>S.camadas.find(l=>l.id===S.sel);
 window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot!==1); S.semNome=true; if(L&&S.sel===L.id) S.sel=null; $('#t1').value=''; arrumaSlots(); ui(); redesenhar(); guardar(); };
+/* ---------- SALVAR PROTETORES (29/11/2026): cada clique guarda um NOVO, sem substituir o atual ---------- */
+{ const KEY='protetor_curso_salvos_v1';
+  const ler=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } };
+  const grava=l=>{ try{ localStorage.setItem(KEY,JSON.stringify(l)); return true; }catch(e){ return false; } };
+  const aURL=im=>{ try{ if(im.src&&im.src.startsWith('data:')) return im.src; const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); return c.toDataURL('image/png'); }catch(e){ return null; } };
+  window.__salvarNovo=async()=>{ const l=ler(); (compositor||renderer).render(cena,cam); const full=renderer.domElement.toDataURL('image/png');
+    const im=await new Promise(ok=>{ const x=new Image(); x.onload=()=>ok(x); x.src=full; }); const k=240/im.width, c=document.createElement('canvas'); c.width=240; c.height=Math.max(1,Math.round(im.height*k)); const g=c.getContext('2d'); g.drawImage(im,0,0,c.width,c.height); const thumb=c.toDataURL('image/jpeg',0.7);
+    const imgs={}; S.camadas.forEach(L=>{ if(L.tipo!=='texto'&&String(L.arquivo).startsWith('logo:')){ const u=aURL(S.imgs[L.arquivo]); if(u) imgs[L.arquivo]=u; } });
+    const n=1+l.reduce((m,x)=>Math.max(m,x.n||0),0); const e={id:Date.now(),n,nome:'Protetor '+n,quando:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),thumb,estado:JSON.parse(JSON.stringify({c:S.camadas,e:S.evaCor,i:S.cor1||null,s:!!S.semNome})),imgs};
+    l.unshift(e); while(l.length>30) l.pop(); if(!grava(l)){ l.shift(); return {ok:false}; } return {ok:true,nome:e.nome,total:l.length}; };
+  window.__salvos=()=>ler().map(x=>({id:x.id,nome:x.nome,quando:x.quando,thumb:x.thumb}));
+  window.__excluirSalvo=id=>{ grava(ler().filter(x=>x.id!==id)); };
+  window.__abrirSalvo=id=>{ const e=ler().find(x=>x.id===id); if(!e) return false; const o=JSON.parse(JSON.stringify(e.estado)); const mapa={};
+    o.c.forEach(L=>{ if(L.tipo!=='texto'&&String(L.arquivo).startsWith('logo:')){ const nk=mapa[L.arquivo]||(mapa[L.arquivo]='logo:s'+Date.now()+'_'+Object.keys(mapa).length); const im=new Image(); im.onload=redesenhar; im.src=e.imgs[L.arquivo]; S.imgs[nk]=im; L.arquivo=nk; } else if(L.tipo!=='texto') imagem(L.arquivo); });
+    S.camadas=o.c; S.evaCor=o.e; S.cor1=o.i; S.semNome=o.s; S.nextId=Math.max(S.nextId,1+Math.max(0,...S.camadas.map(l=>l.id))); S.sel=null;
+    const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; if($('#t2')) $('#t2').value=b?b.texto:''; ui(); try{ aplicarAjustes(); }catch(er){} redesenhar(); guardar(); window.__sujar&&window.__sujar(900); return true; }; }
+window.__excluirSel=()=>{ const L=S.camadas.find(l=>l.id===S.sel); if(!L) return; if(L.slot===1) return window.__apagarNome(); if(L.logo) return window.__apagarLogo(L); const nm=L.tipo==='texto'?('"'+(L.texto||'texto')+'"'):(L.nome||'peça'); S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); window.__toast&&window.__toast('Excluído: '+nm); };
 window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
 
 /* ---------- DESFAZER / REFAZER (29/11/2026): guarda o estado a cada mudanca (agrupando mudancas seguidas) ---------- */
