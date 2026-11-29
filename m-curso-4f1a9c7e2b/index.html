@@ -360,6 +360,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="sorriso">
       <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um sorriso para colar no protetor. Depois posicione e ajuste o tamanho.</p>
       <div id="g-sorriso" role="list"></div>
+      <div class="grupo-cor" id="bloco-cor-sorriso" style="margin-top:20px" hidden><div class="cab"><b>Cor do sorriso</b><em id="n-sor"></em></div><div class="cores" id="g-sor"></div></div>
       <button class="apagar" id="b-apagar-sorriso" hidden>Remover o sorriso</button>
       <div class="posicao" id="pos-sorriso"></div>
     </section>
@@ -395,6 +396,11 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   }
 
   const LAB='5524981212558';
+  { const g=document.getElementById('g-sor'), blk=document.getElementById('bloco-cor-sorriso'), nm=document.getElementById('n-sor'); let chave='';
+    const monta=()=>{ const atual=(window.__corSorrisoAtual&&window.__corSorrisoAtual()); if(!atual){ blk.hidden=true; chave=''; return; } blk.hidden=false; const c=atual.toLowerCase(); const k='x'+c; if(k===chave) return; chave=k; g.innerHTML='';
+      window.__COR_TXT.forEach(hx=>{ const b=document.createElement('button'); b.type='button'; b.className='cor'+(c===hx.toLowerCase()?' ativa':''); const M=window.__METAL[hx]; b.style.background=M?M.css:hx; const nomeC=M?M.nome:(hx==='#ffffff'?'Branco (original)':hx); b.title=nomeC; b.setAttribute('aria-label',nomeC); if(c===hx.toLowerCase()&&nm) nm.textContent=nomeC; b.onclick=()=>{ window.__corSorriso(hx); chave=''; monta(); }; g.append(b); }); };
+    setInterval(monta,300); }
+
   { const bs=document.getElementById('sh-salvar'), bl=document.getElementById('sh-salvos'), lib=document.getElementById('sh-lib'), lista=document.getElementById('lib-lista');
     bs.onclick=async()=>{ if(bs.classList.contains('gira')) return; bs.classList.remove('pronto'); bs.classList.add('gira'); const t0=performance.now(); let r={ok:false}; try{ r=await window.__salvarNovo(); }catch(e){} const resto=Math.max(0,1100-(performance.now()-t0)); setTimeout(()=>{ bs.classList.remove('gira'); if(r.ok){ bs.classList.add('pronto'); window.__toast&&window.__toast('Salvo: '+r.nome); setTimeout(()=>bs.classList.remove('pronto'),1600); } else window.__toast&&window.__toast('Sem espaço para salvar. Exclua um protetor salvo'); },resto); };
     const monta=()=>{ const L=window.__salvos(); lista.innerHTML=''; if(!L.length){ lista.innerHTML='<p class="vazio">Nenhum protetor salvo ainda. Toque no botão de disquete para salvar o atual.</p>'; return; }
@@ -468,7 +474,7 @@ const METAL={prata:{nome:'Prata (resina arenosa)',css:'linear-gradient(135deg,#f
  prata2:{nome:'Prateado liso',contorno:false,css:'linear-gradient(135deg,#fbfcfd,#c9d0d6 60%,#aab2b9)',par:[[0,'#fbfcfd'],[0.4,'#e1e6ea'],[0.75,'#c6cdd3'],[1,'#a9b1b8']]},
  ouro2:{nome:'Dourado liso',contorno:false,css:'linear-gradient(135deg,#fff3b0,#e0b447 60%,#c4902a)',par:[[0,'#fff1a8'],[0.35,'#f1cc55'],[0.7,'#dba935'],[1,'#c4902a']]},
  furta:{nome:'Furta-cor',contorno:false,css:'linear-gradient(135deg,#18d6a0,#7d3cff)',par:[[0,'#c9ced6'],[1,'#a9b0b9']]}};
-const ehMetal=L=>L.tipo==='texto'&&!!METAL[L.cor];
+const ehMetal=L=>(L.tipo==='texto'||(L.tipo==='adesivo'&&L.pintar))&&!!METAL[L.cor];
 const temContorno=L=>ehMetal(L)&&METAL[L.cor].contorno!==false;     // só prata e dourado ARENOSOS têm contorno preto; os lisos não
 function misturaHex(a,b,k){ const x=new THREE.Color(a), y=new THREE.Color(b); return '#'+x.lerp(y,k).getHexString(); }
 function cinzaFurta(i){ const g=Math.max(0,Math.min(1,(ajAtual().furtaBase??0.5)+(i===0?0.06:-0.06))); const v=Math.round(g*255).toString(16).padStart(2,'0'); return '#'+v+v+v; }       // base neutra do furta-cor (a cor vem do ângulo)
@@ -541,7 +547,7 @@ const imagemL=L=>imagem(L.semPlaca?L.arquivo+'#sp':L.arquivo);
 function imgCv(L,m,modo){            // adesivo em um canvas próprio (cor ou branco) para colar curvado
   const im=imagemL(L); if(!(im.complete&&im.naturalWidth)) return null;
   const w=Math.ceil(m.w*PXMM), h=Math.ceil(m.h*PXMM); const t=document.createElement('canvas'); t.width=w; t.height=h; const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h);
-  if(modo==='altura'||L.pintar){ tc.globalCompositeOperation='source-in'; tc.fillStyle=modo==='altura'?'#fff':corAd(L.cor); tc.fillRect(0,0,w,h); }
+  if(modo==='altura'||L.pintar){ tc.globalCompositeOperation='source-in'; tc.fillStyle=modo==='altura'?'#fff':(METAL[L.cor]?estiloTexto(tc,L,h,h):corAd(L.cor)); tc.fillRect(0,0,w,h); }
   return {t,w,h,cap:h,pad:0}; }
 function dobrarAdesivo(c,o,L){      // dobra o adesivo rigidamente pela curva: cada fatia fina gira conforme a inclinação da borda (não estica nem achata)
   const X0=L.x*PXMM-o.w/2, Yb=L.y*PXMM-o.h/2+o.h; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol[xc]; const sw=6, K=48;
@@ -566,7 +572,7 @@ function desenharCamada(c,L){
       const w=m.w*PXMM,h=m.h*PXMM;
       if(L.pintar){
         const t=document.createElement('canvas'); t.width=Math.ceil(w); t.height=Math.ceil(h);
-        const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h); tc.globalCompositeOperation='source-in'; tc.fillStyle=corAd(L.cor); tc.fillRect(0,0,w,h);
+        const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h); tc.globalCompositeOperation='source-in'; tc.fillStyle=METAL[L.cor]?estiloTexto(tc,L,h,h):corAd(L.cor); tc.fillRect(0,0,w,h);
         c.drawImage(t,-w/2,-h/2);
       } else c.drawImage(im,-w/2,-h/2,w,h);
     }
@@ -611,6 +617,7 @@ function desenharBrilhos(PQ){        // estrelas de sol em pontos da borda dos a
   for(let y=0;y<sh;y++) for(let x=0;x<sw;x++){ if(d[(y*sw+x)*4]<60) continue; const hs=((x*73856093)^(y*19349663))>>>0; if((hs%1000)/1000<PQ.brilhosQtd*0.03) estrela(gc,x*2+1,y*2+1,PQ.brilhosTam); } }
 function desenharMetal(c,L,tipo){          // só o miolo prateado/dourado (sem o contorno preto) em branco: vira o mapa de metal
   if(!ehMetal(L)||(tipo&&L.cor!==tipo)) return;
+  if(L.tipo!=='texto'){ desenharAltura(c,L); return; }      /* sorriso/adesivo pintado de metal: a mascara e o proprio desenho em branco */
   if(L.acompanha!==false&&!L.rot&&baixoCol){ colarCurvado(c,textoCanvas(L,'metal'),L); return; }
   const m=medir(L); c.save(); c.translate(L.x*PXMM,L.y*PXMM); c.rotate(L.rot*Math.PI/180); c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic'; c.fillStyle='#fff'; c.fillText(L.texto,0,(L.h*PXMM)/2); c.restore();
 }
@@ -785,6 +792,10 @@ window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot
     o.c.forEach(L=>{ if(L.tipo!=='texto'&&String(L.arquivo).startsWith('logo:')){ const nk=mapa[L.arquivo]||(mapa[L.arquivo]='logo:s'+Date.now()+'_'+Object.keys(mapa).length); const im=new Image(); im.onload=redesenhar; im.src=e.imgs[L.arquivo]; S.imgs[nk]=im; L.arquivo=nk; } else if(L.tipo!=='texto') imagem(L.arquivo); });
     S.camadas=o.c; S.evaCor=o.e; S.cor1=o.i; S.semNome=o.s; S.nextId=Math.max(S.nextId,1+Math.max(0,...S.camadas.map(l=>l.id))); S.sel=null;
     const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; if($('#t2')) $('#t2').value=b?b.texto:''; ui(); try{ aplicarAjustes(); }catch(er){} redesenhar(); guardar(); window.__sujar&&window.__sujar(900); return true; }; }
+const _sor=()=>S.camadas.find(l=>l.id===S.sel&&l.origem==='sorriso')||[...S.camadas].reverse().find(l=>l.origem==='sorriso');
+window.__corSorrisoAtual=()=>{ const L=_sor(); if(!L) return null; return L.pintar?String(L.cor):'#ffffff'; };
+window.__corSorriso=hx=>{ const L=_sor(); if(!L) return false; if(hx.toLowerCase()==='#ffffff'){ L.pintar=false; L.cor='#ffffff'; } else { L.pintar=true; L.cor=hx; } redesenhar(); guardar(); return true; };
+window.__COR_TXT=COR_TXT; window.__METAL=METAL;
 window.__excluirSel=()=>{ const L=S.camadas.find(l=>l.id===S.sel); if(!L) return; if(L.slot===1) return window.__apagarNome(); if(L.logo) return window.__apagarLogo(L); const nm=L.tipo==='texto'?('"'+(L.texto||'texto')+'"'):(L.nome||'peça'); S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); window.__toast&&window.__toast('Excluído: '+nm); };
 window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
 
