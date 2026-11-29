@@ -894,7 +894,7 @@ function logoOriginal(img){      // 29/11/2026 (Rafael): o logotipo entra EXATAM
 function addLogo(img){
   const out=logoOriginal(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
   const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
-  const asp=out.width/out.height, hh=Math.min(18,LOGO_LARG_MAX/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff'});   // tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
+  const asp=out.width/out.height, hh=Math.min(18,((window.__origemLogo==='sorriso')?118:LOGO_LARG_MAX)/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff'});   // tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
   $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado como foi enviado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
 async function pdfParaImagem(f){      // PDF: renderiza a 1a pagina em alta (2000 px) com fundo transparente, sem mexer no desenho
   if(!window.pdfjsLib){ await new Promise((ok,err)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload=ok; sc.onerror=err; document.head.append(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
@@ -976,7 +976,7 @@ prev.addEventListener('pointerdown',e=>{ const p=pontoMM(e); const L=[...S.camad
 prev.addEventListener('pointermove',e=>{ if(!arrasto) return; const L=sel(); const p=pontoMM(e); L.x=p[0]+arrasto.dx; L.y=p[1]+arrasto.dy; redesenhar(); });
 prev.addEventListener('pointerup',()=>{ arrasto=null; prev.style.cursor='grab'; });
 prev.addEventListener('wheel',e=>{ const p=pontoMM(e); const L=[...S.camadas].reverse().find(l=>acerta(l,p))||sel(); if(!L) return; e.preventDefault();
-  S.sel=L.id; if(L.tipo==='texto'){ ui(); return; } const asp2=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp2):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*(e.deltaY<0?1.06:0.94)).toFixed(2))); ui(); redesenhar(); },{passive:false});
+  S.sel=L.id; if(L.tipo==='texto'){ ui(); return; } const asp2=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,(L.origem==='sorriso'?118:LOGO_LARG_MAX)/asp2):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*(e.deltaY<0?1.06:0.94)).toFixed(2))); ui(); redesenhar(); },{passive:false});
 
 /* ---------- 3D ---------- */
 const palco=$('#palco');
@@ -1139,7 +1139,7 @@ let grupoAtual=null;
   window.__posFim=sairPos;
   window.__posApagar=()=>{ if(!pos) return; const L=pos; sairPos(); if(L.slot===1) window.__apagarNome(); else if(L.logo) window.__apagarLogo(L); else { S.camadas=S.camadas.filter(l=>l!==L); S.sel=null; ui(); redesenhar(); guardar(); } };
   window.__posTam=f=>{ if(!pos||pos.tipo==='texto') return;   // texto: tamanho fixo (so existe o que ja foi impresso)
-    const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
+    const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,(L.origem==='sorriso'?118:LOGO_LARG_MAX)/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
   dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
     if(pos){ const p=pontoDe(hitDe(e)); if(p){ if(!acertaPix(pos,p)){ const L0=camadaEm(p); if(L0&&L0!==pos){ pos=L0; S.sel=L0.id; window.__modoPos&&window.__modoPos(true,L0.tipo==='texto'?'o nome':('“'+(L0.nome||'o logotipo')+'”')); redesenhar(); } }      /* em modo posicionar, tocar em OUTRA peca passa a mover essa peca */
         off=[pos.x-p[0],pos.y-p[1]]; arr=true; try{ dom.setPointerCapture(e.pointerId); }catch(x){} } } });

@@ -1,0 +1,1 @@
+- 29/11/2026: BIBLIOTECA organizada em biblioteca/ (fontes por pasta com ficha e previa; ornamentos por pack com pack.json; escudos; modelo de pack; gerar_biblioteca.py). App le assets/biblioteca/ornamentos.json (agrupa por pack, mostra tipo canto/completo).

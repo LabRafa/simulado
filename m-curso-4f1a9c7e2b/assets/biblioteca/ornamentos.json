@@ -1,5 +1,65 @@
 [
  {
+  "pack": "muay-thai",
+  "packNome": "Muay Thai",
+  "grupo": "Ornamentos",
+  "time": null,
+  "id": "muay-thai-tailandes",
+  "nome": "Muay Thai (escrita tailandesa)",
+  "tipo": "canto",
+  "lado": "centro",
+  "arq": "assets/biblioteca/ornamentos/muay-thai/muay-thai-tailandes.png",
+  "mini": "assets/biblioteca/ornamentos/muay-thai/muay-thai-tailandes-mini.png"
+ },
+ {
+  "pack": "muay-thai",
+  "packNome": "Muay Thai",
+  "grupo": "Ornamentos",
+  "time": null,
+  "id": "muay-thai-completo",
+  "nome": "Muay Thai completo",
+  "tipo": "completo",
+  "lado": null,
+  "arq": "assets/biblioteca/ornamentos/muay-thai/muay-thai-completo.png",
+  "mini": "assets/biblioteca/ornamentos/muay-thai/muay-thai-completo-mini.png"
+ },
+ {
+  "pack": "muay-thai",
+  "packNome": "Muay Thai",
+  "grupo": "Ornamentos",
+  "time": null,
+  "id": "faixa-brasil",
+  "nome": "Faixa Brasil",
+  "tipo": "canto",
+  "lado": "esquerdo",
+  "arq": "assets/biblioteca/ornamentos/muay-thai/faixa-brasil.png",
+  "mini": "assets/biblioteca/ornamentos/muay-thai/faixa-brasil-mini.png"
+ },
+ {
+  "pack": "muay-thai",
+  "packNome": "Muay Thai",
+  "grupo": "Ornamentos",
+  "time": null,
+  "id": "faixa-tailandia",
+  "nome": "Faixa Tailandia",
+  "tipo": "canto",
+  "lado": "direito",
+  "arq": "assets/biblioteca/ornamentos/muay-thai/faixa-tailandia.png",
+  "mini": "assets/biblioteca/ornamentos/muay-thai/faixa-tailandia-mini.png"
+ },
+ {
+  "pack": "muay-thai",
+  "packNome": "Muay Thai",
+  "grupo": "Ornamentos",
+  "time": null,
+  "id": "muay-thai-texto",
+  "nome": "Muay Thai (texto)",
+  "tipo": "canto",
+  "lado": "centro",
+  "arq": "assets/biblioteca/ornamentos/muay-thai/muay-thai-texto.png",
+  "mini": "assets/biblioteca/ornamentos/muay-thai/muay-thai-texto-mini.png"
+ },
+ {
   "pack": "presas",
   "packNome": "Presas",
   "grupo": "Ornamentais",
