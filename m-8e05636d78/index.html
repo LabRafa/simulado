@@ -850,7 +850,9 @@ function estudio(){            // estúdio de fotografia: cúpula em degradê (h
 const estudioCena=estudio();
 const cubeRT=new THREE.WebGLCubeRenderTarget(1024,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
 const cubeCam=new THREE.CubeCamera(1,1000,cubeRT); cena.environment=cubeRT.texture; let chaveEstudio='';
+let escenaEnv=null;      /* cena que vira o REFLEXO do protetor: estudio (fundo claro/escuro) ou ceu (fundo ceu azul) */
 function regeneraEstudio(){                    // horizonte do estúdio: brilho e tingimento com a cor da peça
+  if(escenaEnv&&escenaEnv!==estudioCena){ if(chaveEstudio!=='ceu'){ chaveEstudio='ceu'; cubeCam.update(renderer,escenaEnv); } return; }
   const P=ajAtual(), cor=evaVivo(), b=P.horizonte;
   const v=new THREE.Vector3(b,b*1.03,b*1.07).lerp(new THREE.Vector3(cor.r,cor.g,cor.b).multiplyScalar(b*1.3),P.tingir);
   const k=v.toArray().map(x=>x.toFixed(3)).join(','); if(k===chaveEstudio) return; chaveEstudio=k;
@@ -859,6 +861,23 @@ function regeneraEstudio(){                    // horizonte do estúdio: brilho 
   gr.addColorStop(0,'#f6f7f3'); gr.addColorStop(1,'#c5cbc0'); g.fillStyle=gr; g.fillRect(0,0,4,256);
   const bg=new THREE.CanvasTexture(c); bg.colorSpace=THREE.SRGBColorSpace; cena.background=bg; window.__fundoClaro=bg; }
 const luz=new THREE.DirectionalLight(0xffffff,2.2); luz.position.set(40,80,90); cena.add(luz);
+let ceuCena=null;
+const montaCeuEnv=()=>{      /* o reflexo do protetor com fundo ceu: ceu azul, sol, nuvens e chao claro (nada de lampada) */
+  const e=new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,
+    vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+    fragmentShader:'varying vec3 p; void main(){ float y=p.y; vec3 zen=vec3(0.12,0.38,1.10); vec3 hor=vec3(1.10,1.38,1.80); vec3 gro=vec3(0.62,0.66,0.62); vec3 c = y>0.0 ? mix(hor,zen,pow(y,0.45)) : mix(hor*0.75,gro,pow(-y,0.35)); gl_FragColor=vec4(c,1.0);} '})));
+  const dirSol=new THREE.Vector3(-0.45,0.62,0.64).normalize();
+  const sol=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.96,0.86).multiplyScalar(22)})); sol.position.copy(dirSol).multiplyScalar(250); sol.lookAt(0,0,0); e.add(sol);
+  const halo=new THREE.Mesh(new THREE.CircleGeometry(70,32),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.97,0.9).multiplyScalar(2.2),transparent:true,opacity:0.35,depthWrite:false})); halo.position.copy(dirSol).multiplyScalar(255); halo.lookAt(0,0,0); e.add(halo);
+  const cv=document.createElement('canvas'); cv.width=cv.height=128; const g=cv.getContext('2d'); const gr=g.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128);
+  const tx=new THREE.CanvasTexture(cv);
+  [[0.8,0.35,-0.5,120,50],[-0.9,0.28,-0.2,150,60],[0.1,0.45,-0.9,170,55],[0.5,0.18,0.85,130,45],[-0.6,0.4,0.7,110,40]].forEach(([x,y,z,w,h])=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,color:new THREE.Color(1,1,1).multiplyScalar(3.4),depthWrite:false})); m.position.set(x,y,z).normalize().multiplyScalar(260); m.lookAt(0,0,0); e.add(m); });
+  return e; };
+window.__envFundo=(nome)=>{ if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=3.4; }
+  else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; }
+  chaveEstudio=''; try{ regeneraEstudio(); }catch(e){} window.__sujar&&window.__sujar(900); };
+
 let compositor, passBloom, passCor, glowComposer, passGlow, passMistura, matGlow; const matNegro=new THREE.MeshBasicMaterial({color:0x000000});
 function montaCompositor(){
   const w=palco.clientWidth||600,h=palco.clientHeight||400;
@@ -1017,7 +1036,7 @@ document.addEventListener('paste',e=>{ const it=[...(e.clipboardData?.items||[])
     const vg=q.createRadialGradient(512,320,200,512,320,720); vg.addColorStop(0,'rgba(0,20,60,0)'); vg.addColorStop(1,'rgba(0,20,60,0.22)'); q.fillStyle=vg; q.fillRect(0,0,1024,640);
     const t=new THREE.CanvasTexture(f); t.colorSpace=THREE.SRGBColorSpace; return t; };
   const FUNDOS=[['claro','radial-gradient(circle at 50% 35%,#f4f6f1 0%,#c9cfc4 100%)',null],['branco',css(BR),BR],['preto',css(PR),PR],['ceu','linear-gradient(#1a63d0,#6db4ee 60%,#dff0fc)',null]]; const texFundo={}; let fi=0; try{ fi=Math.max(0,FUNDOS.findIndex(f=>f[0]===localStorage.getItem('protetor3d_fundo'))); }catch(e){}
-  const aplicaFundo=()=>{ $('#palco').style.background=FUNDOS[fi][1]; { const nome=FUNDOS[fi][0]; const novo=nome==='claro'?(window.__fundoClaro||null):nome==='ceu'?(texFundo.ceu=texFundo.ceu||mkCeu()):(texFundo[nome]=texFundo[nome]||mk(FUNDOS[fi][2])); if(novo) cena.background=novo; } $('#b-fundo').textContent='Fundo: '+FUNDOS[fi][0]; try{ localStorage.setItem('protetor3d_fundo',FUNDOS[fi][0]); }catch(e){} try{ const sh=document.getElementById('shell'); if(sh) sh.classList.toggle('fundo-ceu',FUNDOS[fi][0]==='ceu'||FUNDOS[fi][0]==='preto'); }catch(e){} };
+  const aplicaFundo=()=>{ $('#palco').style.background=FUNDOS[fi][1]; { const nome=FUNDOS[fi][0]; const novo=nome==='claro'?(window.__fundoClaro||null):nome==='ceu'?(texFundo.ceu=texFundo.ceu||mkCeu()):(texFundo[nome]=texFundo[nome]||mk(FUNDOS[fi][2])); if(novo) cena.background=novo; } $('#b-fundo').textContent='Fundo: '+FUNDOS[fi][0]; try{ localStorage.setItem('protetor3d_fundo',FUNDOS[fi][0]); }catch(e){} try{ const sh=document.getElementById('shell'); if(sh) sh.classList.toggle('fundo-ceu',FUNDOS[fi][0]==='ceu'||FUNDOS[fi][0]==='preto'); }catch(e){} try{ window.__envFundo&&window.__envFundo(FUNDOS[fi][0]); }catch(e){} };
   $('#b-fundo').onclick=()=>{ fi=(fi+1)%FUNDOS.length; aplicaFundo(); window.__sujar&&window.__sujar(900); }; aplicaFundo();
   const ROT={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul'};
   window.__fundoSet=(nome)=>{ const k=FUNDOS.findIndex(f=>f[0]===nome); if(k<0) return; fi=k; aplicaFundo(); window.__sujar&&window.__sujar(900); window.__toast&&window.__toast('Fundo: '+ROT[nome]); };
