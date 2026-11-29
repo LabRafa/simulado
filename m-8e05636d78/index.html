@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta name="robots" content="noindex,nofollow,noarchive">
+<head><meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Protetor modelo 3D</title>
@@ -885,14 +884,22 @@ const statsAcad=(img)=>{ const c=document.createElement('canvas'); c.width=48; c
 const carregaAcad=()=>{ if(acadTex) return acadTex; acadTex=new THREE.TextureLoader().load(MOBILE?'assets/fundos/academia-960.jpg':'assets/fundos/academia-1376.jpg',t=>{ try{ acadSt=statsAcad(t.image); }catch(e){} window.__coverFundo&&window.__coverFundo(); try{ if(escenaEnv===acadCena){ acadCena=montaAcadEnv(); escenaEnv=acadCena; chaveEstudio=''; regeneraEstudio(); aplicaLuzAcad(); } }catch(e){} window.__sujar&&window.__sujar(1200); }); acadTex.colorSpace=THREE.SRGBColorSpace; acadTex.anisotropy=4; return acadTex; };
 const dirLuzAcad=()=>{ const c=(acadSt&&acadSt.c)||[0.8,0.2], az=(c[0]-0.5)*Math.PI*0.78, el=(0.5-c[1])*Math.PI*0.5; return new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).normalize(); };
 const aplicaLuzAcad=()=>{ const d=dirLuzAcad(); luz.position.set(d.x*70+15,Math.max(40,d.y*70+55),85); };     /* luz principal: vem do lado onde a foto e mais clara (janelas), com um pouco de luz frontal pra nao ficar contraluz */
-const montaAcadEnv=()=>{      /* reflexo na academia = a FOTO atras do protetor; cores do teto/parede/chao e a luz forte vem da propria foto (onde ela e mais clara, la fica a janela de luz) */
-  const e=new THREE.Scene(), st=acadSt||{top:[0.15,0.15,0.16],mid:[0.2,0.2,0.2],bot:[0.05,0.05,0.05],c:[0.8,0.2]}, K=2.0, f=v=>v.map(x=>(x*K).toFixed(4)).join(',');
-  e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+const montaAcadEnv=()=>{      /* reflexo na academia = uma SALA inteira ao redor do protetor: a foto atras (o que o cliente ve), a mesma sala espelhada nas outras paredes, teto com calhas de luz e janelas, chao escuro. Cores e janela vem da propria foto. */
+  const e=new THREE.Scene(), st=acadSt||{top:[0.15,0.15,0.16],mid:[0.2,0.2,0.2],bot:[0.05,0.05,0.05],c:[0.8,0.2]}, K=2.2, f=v=>v.map(x=>(x*K).toFixed(4)).join(',');
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
     fragmentShader:'varying vec3 p; void main(){ float y=p.y; vec3 t=vec3('+f(st.top)+'); vec3 m=vec3('+f(st.mid)+'); vec3 b=vec3('+f(st.bot)+'); vec3 c = y>0.0 ? mix(m,t,pow(y,0.7)) : mix(m*0.7,b,pow(-y,0.5)); gl_FragColor=vec4(c,1.0);} '})));
-  const foto=new THREE.Mesh(new THREE.PlaneGeometry(1400,782),new THREE.MeshBasicMaterial({map:carregaAcad(),color:new THREE.Color().setScalar(2.2),side:THREE.DoubleSide})); foto.position.set(0,0,-250); e.add(foto);
-  const d=dirLuzAcad(), jan=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.98,1).multiplyScalar(5),side:THREE.DoubleSide})); jan.position.copy(d).multiplyScalar(235); jan.lookAt(0,0,0); e.add(jan);
+  const tx=carregaAcad(), mat=()=>new THREE.MeshBasicMaterial({map:tx,color:new THREE.Color().setScalar(3.0),side:THREE.DoubleSide});
+  const parede=(pos,rotY,espelha)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(900,503),mat()); m.position.set(...pos); m.rotation.y=rotY; if(espelha) m.scale.x=-1; e.add(m); };
+  parede([0,0,-300],0,false);      /* so a parede do fundo tem a foto (o que a camera enxerga); frente e laterais sao OUTRA parte da sala, sem lutadores */
+  const lisa=(pos,rotY,k)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(900,503),new THREE.MeshBasicMaterial({color:new THREE.Color(st.mid[0]*k,st.mid[1]*k,st.mid[2]*k),side:THREE.DoubleSide})); m.position.set(...pos); m.rotation.y=rotY; e.add(m); };
+  lisa([300,0,0],-Math.PI/2,2.4); lisa([-300,0,0],Math.PI/2,2.0); lisa([0,0,300],Math.PI,2.2);
+  for(const [px,pz,ry] of [[-299,-120,Math.PI/2],[-299,120,Math.PI/2],[299,-100,-Math.PI/2],[299,140,-Math.PI/2],[-110,299,Math.PI],[120,299,Math.PI]]){ const jn=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.98,1).multiplyScalar(5),side:THREE.DoubleSide})); jn.position.set(px,25,pz); jn.rotation.y=ry; e.add(jn); }      /* janelas nas paredes laterais e da frente */
+  const chao=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({color:new THREE.Color(st.bot[0]*2.4,st.bot[1]*2.4,st.bot[2]*2.4),side:THREE.DoubleSide})); chao.rotation.x=-Math.PI/2; chao.position.y=-150; e.add(chao);
+  const teto=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshBasicMaterial({color:new THREE.Color(st.top[0]*2.2,st.top[1]*2.2,st.top[2]*2.2),side:THREE.DoubleSide})); teto.rotation.x=Math.PI/2; teto.position.y=170; e.add(teto);
+  for(const x of [-190,-65,65,190]){ const calha=new THREE.Mesh(new THREE.PlaneGeometry(26,700),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.98,0.94).multiplyScalar(9),side:THREE.DoubleSide})); calha.rotation.x=Math.PI/2; calha.position.set(x,168,0); e.add(calha); }      /* calhas de luz do teto */
+  const d=dirLuzAcad(), jan=new THREE.Mesh(new THREE.PlaneGeometry(220,160),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.98,1).multiplyScalar(7),side:THREE.DoubleSide})); jan.position.copy(d).multiplyScalar(280); jan.lookAt(0,0,0); e.add(jan);      /* janela forte na direcao do ponto mais claro da foto */
   return e; };
-window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; aplicaLuzAcad(); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.4; window.__VK=1.5; window.__ENVK=1.3; }
+window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; aplicaLuzAcad(); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.4; window.__VK=4.2; window.__ENVK=3.0; }
   else if(nome==='ceu'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
   else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; window.__VK=1; window.__ENVK=1; }
   try{ aplicarAjustes(); }catch(e){}
