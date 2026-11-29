@@ -329,7 +329,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const t1=document.getElementById('t1'); t1.placeholder='Digite o nome'; t1.autocomplete='off';
   const arq=document.getElementById('logo-arq'); const soltar=sh.querySelector('#g-soltar'); soltar.append(arq);
   mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
-  { const SORRISOS=[{nome:'Sorriso com presas',arq:'assets/sorriso/arcada-superior.png'}]; const g=document.getElementById('g-sorriso');
+  { const SORRISOS=[{nome:'Sorriso completo',arq:'assets/sorriso/arcada-superior.png'},{nome:'Sorriso simples',arq:'assets/sorriso/arcada-reta.png'}]; const g=document.getElementById('g-sorriso');
     SORRISOS.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt=""><span>'+t.nome+'</span>';
       b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__origemLogo='sorriso'; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__origemLogo=null; },4000); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o sorriso'); } }; g.append(b); }); }
 
