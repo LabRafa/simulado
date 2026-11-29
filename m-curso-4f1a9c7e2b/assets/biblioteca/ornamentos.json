@@ -1,0 +1,26 @@
+[
+ {
+  "pack": "presas",
+  "packNome": "Presas",
+  "grupo": "Ornamentais",
+  "time": null,
+  "id": "fera",
+  "nome": "Fera",
+  "tipo": "completo",
+  "lado": null,
+  "arq": "assets/biblioteca/ornamentos/presas/fera.png",
+  "mini": "assets/biblioteca/ornamentos/presas/fera-mini.png"
+ },
+ {
+  "pack": "presas",
+  "packNome": "Presas",
+  "grupo": "Ornamentais",
+  "time": null,
+  "id": "vampiro",
+  "nome": "Vampiro",
+  "tipo": "completo",
+  "lado": null,
+  "arq": "assets/biblioteca/ornamentos/presas/vampiro.png",
+  "mini": "assets/biblioteca/ornamentos/presas/vampiro-mini.png"
+ }
+]

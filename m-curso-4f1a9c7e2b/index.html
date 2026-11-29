@@ -141,6 +141,11 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #sh-hist .ic-ok{display:none;color:#1f9d55}
 #sh-hist #sh-salvar.pronto .ic-disco{display:none}
 #sh-hist #sh-salvar.pronto .ic-ok{display:block}
+#g-sorriso{display:block}
+#g-sorriso .pack-t{font:700 15px "Instrument Sans",sans-serif;margin:16px 0 8px;color:var(--tinta)}
+#g-sorriso .pack-t:first-child{margin-top:0}
+#g-sorriso .pack-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#g-sorriso small{color:#b8bcc2;font-size:11px;font-weight:500}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -372,9 +377,13 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const t1=document.getElementById('t1'); t1.placeholder='Digite o nome'; t1.autocomplete='off';
   const arq=document.getElementById('logo-arq'); const soltar=sh.querySelector('#g-soltar'); soltar.append(arq);
   mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
-  { const SORRISOS=[{nome:'Fera',arq:'assets/sorriso/arcada-superior.png'},{nome:'Vampiro',arq:'assets/sorriso/arcada-reta.png'}]; const g=document.getElementById('g-sorriso');
-    SORRISOS.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome); b.innerHTML='<img src="'+t.arq+'" alt=""><span>'+t.nome+'</span>';
-      b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__origemLogo='sorriso'; window.__nomeLogo=t.nome; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__origemLogo=null; window.__nomeLogo=null; },4000); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o ornamental'); } }; g.append(b); }); }
+  { const g=document.getElementById('g-sorriso'); const FALLBACK=[{pack:'presas',packNome:'Presas',grupo:'Ornamentais',nome:'Fera',tipo:'completo',arq:'assets/sorriso/arcada-superior.png',mini:'assets/sorriso/arcada-superior.png'},{pack:'presas',packNome:'Presas',grupo:'Ornamentais',nome:'Vampiro',tipo:'completo',arq:'assets/sorriso/arcada-reta.png',mini:'assets/sorriso/arcada-reta.png'}];
+    const usa=async t=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__origemLogo='sorriso'; window.__nomeLogo=t.nome; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__origemLogo=null; window.__nomeLogo=null; },4000); window.__toast&&window.__toast(t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o ornamental'); } };
+    const monta=L=>{ g.innerHTML=''; const packs=[]; L.forEach(t=>{ let P=packs.find(x=>x.pack===t.pack); if(!P){ P={pack:t.pack,nome:t.packNome,grupo:t.grupo,itens:[]}; packs.push(P); } P.itens.push(t); });
+      if(!packs.length){ g.innerHTML='<p class="nota" style="color:var(--mudo);font-size:14px">Nenhum ornamental ainda.</p>'; return; }
+      packs.forEach(P=>{ const h=document.createElement('div'); h.className='pack-t'; h.textContent=P.nome+' ('+P.grupo+')'; g.append(h); const gr=document.createElement('div'); gr.className='pack-g'; gr.setAttribute('role','list');
+        P.itens.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome+(t.tipo==='canto'?' (adesivo de canto)':' (adesivo completo)')); b.innerHTML='<img src="'+(t.mini||t.arq)+'" alt="" decoding="async"><span>'+t.nome+'</span><small>'+(t.tipo==='canto'?'canto':'completo')+'</small>'; b.onclick=()=>usa(t); gr.append(b); }); g.append(gr); }); };
+    fetch('assets/biblioteca/ornamentos.json').then(r=>r.json()).then(L=>monta(L.length?L:FALLBACK)).catch(()=>monta(FALLBACK)); }
 
   fetch('assets/times/times.json').then(r=>r.json()).then(L=>{ const g=document.getElementById('g-times'); L.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar o escudo do '+t.nome); b.innerHTML='<img src="'+(t.mini||t.arq)+'" alt="" loading="lazy" decoding="async" width="52" height="52"><span>'+t.nome+'</span>'; b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__nomeLogo=t.nome; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__nomeLogo=null; },4000); window.__toast&&window.__toast('Escudo do '+t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o escudo'); } }; g.append(b); }); }).catch(()=>{});
 
