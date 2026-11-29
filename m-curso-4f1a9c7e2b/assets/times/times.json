@@ -1,0 +1,122 @@
+[
+ {
+  "nome": "América Mineiro",
+  "arq": "assets/times/america-mineiro.png"
+ },
+ {
+  "nome": "Athletico Paranaense",
+  "arq": "assets/times/athletico-paranaense.png"
+ },
+ {
+  "nome": "Atlético Goianiense",
+  "arq": "assets/times/atletico-goianiense.png"
+ },
+ {
+  "nome": "Atlético Mineiro",
+  "arq": "assets/times/atletico-mineiro.png"
+ },
+ {
+  "nome": "Avaí",
+  "arq": "assets/times/avai.png"
+ },
+ {
+  "nome": "Bahia",
+  "arq": "assets/times/bahia.png"
+ },
+ {
+  "nome": "Botafogo",
+  "arq": "assets/times/botafogo.png"
+ },
+ {
+  "nome": "CRB",
+  "arq": "assets/times/crb.png"
+ },
+ {
+  "nome": "Ceará",
+  "arq": "assets/times/ceara.png"
+ },
+ {
+  "nome": "Chapecoense",
+  "arq": "assets/times/chapecoense.png"
+ },
+ {
+  "nome": "Corinthians",
+  "arq": "assets/times/corinthians.png"
+ },
+ {
+  "nome": "Coritiba",
+  "arq": "assets/times/coritiba.png"
+ },
+ {
+  "nome": "Criciúma",
+  "arq": "assets/times/criciuma.png"
+ },
+ {
+  "nome": "Cruzeiro",
+  "arq": "assets/times/cruzeiro.png"
+ },
+ {
+  "nome": "Cuiabá",
+  "arq": "assets/times/cuiaba.png"
+ },
+ {
+  "nome": "Flamengo",
+  "arq": "assets/times/flamengo.png"
+ },
+ {
+  "nome": "Fluminense",
+  "arq": "assets/times/fluminense.png"
+ },
+ {
+  "nome": "Fortaleza",
+  "arq": "assets/times/fortaleza.png"
+ },
+ {
+  "nome": "Grêmio",
+  "arq": "assets/times/gremio.png"
+ },
+ {
+  "nome": "Guarani",
+  "arq": "assets/times/guarani.png"
+ },
+ {
+  "nome": "Internacional",
+  "arq": "assets/times/internacional.png"
+ },
+ {
+  "nome": "Juventude",
+  "arq": "assets/times/juventude.png"
+ },
+ {
+  "nome": "Palmeiras",
+  "arq": "assets/times/palmeiras.png"
+ },
+ {
+  "nome": "Red Bull Bragantino",
+  "arq": "assets/times/red-bull-bragantino.png"
+ },
+ {
+  "nome": "Santos",
+  "arq": "assets/times/santos.png"
+ },
+ {
+  "nome": "Sport Recife",
+  "arq": "assets/times/sport-recife.png"
+ },
+ {
+  "nome": "São Paulo",
+  "arq": "assets/times/sao-paulo.png"
+ },
+ {
+  "nome": "Vasco da Gama",
+  "arq": "assets/times/vasco-da-gama.png"
+ },
+ {
+  "nome": "Vila Nova",
+  "arq": "assets/times/vila-nova.png"
+ },
+ {
+  "nome": "Vitória",
+  "arq": "assets/times/vitoria.png"
+ }
+]

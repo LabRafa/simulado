@@ -1,0 +1,86 @@
+[
+ {
+  "id": "infantil",
+  "nome": "Infantil",
+  "arquivo": "estilos/infantil.glb",
+  "escala": 0.8,
+  "info": {
+   "folha_px": [
+    1202,
+    183
+   ],
+   "mm_por_px": 0.08306010928961749,
+   "folha_mm": [
+    99.8,
+    15.2
+   ],
+   "largura_modelo_mm": 45.6,
+   "profundidade_mm": 36.0,
+   "altura_mm": 16.3,
+   "triangulos": 95196
+  }
+ },
+ {
+  "id": "pequeno_adulto",
+  "nome": "Pequeno adulto",
+  "arquivo": "estilos/pequeno_adulto.glb",
+  "escala": 0.9,
+  "info": {
+   "folha_px": [
+    1202,
+    183
+   ],
+   "mm_por_px": 0.09344262295081968,
+   "folha_mm": [
+    112.3,
+    17.1
+   ],
+   "largura_modelo_mm": 51.3,
+   "profundidade_mm": 40.6,
+   "altura_mm": 18.3,
+   "triangulos": 95196
+  }
+ },
+ {
+  "id": "medio",
+  "nome": "Médio",
+  "arquivo": "estilos/medio.glb",
+  "escala": 1.0,
+  "info": {
+   "folha_px": [
+    1202,
+    183
+   ],
+   "mm_por_px": 0.10382513661202186,
+   "folha_mm": [
+    124.8,
+    19.0
+   ],
+   "largura_modelo_mm": 57.0,
+   "profundidade_mm": 45.3,
+   "altura_mm": 20.3,
+   "triangulos": 95196
+  }
+ },
+ {
+  "id": "grande",
+  "nome": "Grande",
+  "arquivo": "estilos/grande.glb",
+  "escala": 1.1,
+  "info": {
+   "folha_px": [
+    1202,
+    183
+   ],
+   "mm_por_px": 0.11420765027322406,
+   "folha_mm": [
+    137.3,
+    20.9
+   ],
+   "largura_modelo_mm": 62.7,
+   "profundidade_mm": 49.9,
+   "altura_mm": 22.4,
+   "triangulos": 95196
+  }
+ }
+]
