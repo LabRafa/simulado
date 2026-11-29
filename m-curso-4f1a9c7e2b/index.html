@@ -329,6 +329,10 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 </div>
 
 <script>
+/* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
+(function(){ const APP_V='20261129204811'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+</script>
+<script>
 (function(){
   if(/[?&]admin/.test(location.search)) return;
   document.body.classList.add('cliente');
