@@ -102,6 +102,10 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #g-sorriso button{background:#17191c;border:1px solid var(--linha);border-radius:12px;padding:14px 10px;cursor:pointer;color:#fff;font:500 12px "Instrument Sans",sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px}
 #g-sorriso button img{width:100%;height:auto;max-height:70px;object-fit:contain}
 #g-sorriso button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
+#sh-hist{position:absolute;top:78px;left:24px;z-index:4;display:flex;gap:6px}
+#sh-hist button{background:rgba(251,250,247,.92);border:1px solid var(--linha);border-radius:99px;padding:10px 14px;font:600 13.5px "Instrument Sans",sans-serif;color:var(--tinta);cursor:pointer;min-height:40px}
+#sh-hist button[disabled]{opacity:.4;cursor:default}
+#sh-hist button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -289,6 +293,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <div class="marca">Protetor bucal<span>Monte o seu e veja na hora</span></div>
     <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-apagar">Apagar</button><button id="sh-feito">Pronto</button></div>
     <div id="sh-ped" role="dialog" aria-modal="true" aria-label="Enviar pedido"><div class="cx"><h3>Enviar pedido</h3><p>Vai o seu protetor montado, com as cores e o nome. Quer algo diferente, como uma fonte especial ou um design de time? Conte aqui e anexe uma imagem de referência.</p><textarea id="ped-obs" placeholder="Ex.: nome com letra de time, listras nas cores do clube, igual à imagem que anexei"></textarea><label class="ref" for="ped-ref">Anexar imagem de referência</label><input type="file" id="ped-ref" accept="image/*" multiple hidden><div class="fil" id="ped-fil"></div><button id="ped-pdf" type="button" style="width:100%;margin-top:10px;border:1.5px solid #17191c;background:none;border-radius:99px;padding:12px;font:600 14.5px inherit;cursor:pointer">Baixar PDF para imprimir (tamanho real)</button><div class="bt"><button id="ped-x" type="button">Voltar</button><button id="ped-env" type="button">Enviar no WhatsApp</button></div></div></div>
+  <div id="sh-hist"><button id="h-desfazer" type="button" disabled>↶ Desfazer</button><button id="h-refazer" type="button" disabled>Refazer ↷</button></div>
   <button id="sh-enviar" type="button">Enviar pedido</button>
     <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button><button role="tab" aria-selected="false" data-p="sorriso">Sorriso</button></nav>
   </div>
@@ -353,6 +358,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   }
 
   const LAB='5524981212558';
+  document.getElementById('h-desfazer').onclick=()=>window.__desfazer&&window.__desfazer(); document.getElementById('h-refazer').onclick=()=>window.__refazer&&window.__refazer();
   const env=document.getElementById('sh-enviar');
   const ped=document.getElementById('sh-ped'), pobs=document.getElementById('ped-obs'), pref=document.getElementById('ped-ref'), pfil=document.getElementById('ped-fil'), penv=document.getElementById('ped-env');
   env.onclick=()=>{ ped.classList.add('on'); pobs.focus(); };
@@ -374,7 +380,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
   window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; document.getElementById('sh-menos').hidden=document.getElementById('sh-mais').hidden=(que==='o nome'); };
   document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim(); document.getElementById('sh-apagar').onclick=()=>window.__posApagar();
-  document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo(); document.getElementById('b-apagar-sorriso').onclick=()=>window.__apagarLogo();   // toque no protetor/nome/logo abre o painel certo
+  document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo(null,'logo'); document.getElementById('b-apagar-sorriso').onclick=()=>window.__apagarLogo(null,'sorriso');   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
   // nome da cor escolhida em cada grupo
@@ -383,7 +389,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     const set=(id,t)=>{ const e=document.getElementById(id); if(e&&e.textContent!==t) e.textContent=t; };
     set('n-ext',nome('g-ext')); set('n-int',nome('g-int')||'igual à externa'); set('n-ad',nome('g-ad'));
     if(window.__fundoAtual){ const fa=window.__fundoAtual(); const rot={claro:'Claro',branco:'Branco',preto:'Escuro',ceu:'Céu azul',academia:'Academia'}[fa]||fa; set('n-fundo',rot); sh.querySelectorAll('.fundo-op').forEach(b=>b.classList.toggle('ativa',b.dataset.f===fa)); }
-    if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!e.logo; document.getElementById('b-apagar-sorriso').hidden=!e.logo; }
+    if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!window.__S.camadas.some(l=>l.logo&&(l.origem||'logo')==='logo'); document.getElementById('b-apagar-sorriso').hidden=!window.__S.camadas.some(l=>l.logo&&l.origem==='sorriso'); }
     if(aberta) sh.querySelectorAll('.cor').forEach(b=>{ const t=(b.title||'cor').split(' (')[0]; if(b.getAttribute('aria-label')!==t) b.setAttribute('aria-label',t); b.setAttribute('aria-pressed',b.classList.contains('ativa')); });
   }
   setInterval(sync,500); sync();
@@ -717,7 +723,20 @@ function montaCoresSlot(n){ const b=$('#cores-t'+n); if(!b) return; b.innerHTML=
   COR_TXT.forEach(hx=>{ const x=document.createElement('button'); x.className='cor'+(atual===hx.toLowerCase()?' ativa':''); x.style.background=METAL[hx]?METAL[hx].css:hx; x.title=METAL[hx]?METAL[hx].nome+(METAL[hx].contorno===false?' (adesivo metálico, sem contorno)':' (adesivo metálico com contorno preto)'):hx; x.onclick=()=>setCorSlot(n,hx); b.append(x); }); }
 const sel=()=>S.camadas.find(l=>l.id===S.sel);
 window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot!==1); S.semNome=true; if(L&&S.sel===L.id) S.sel=null; $('#t1').value=''; arrumaSlots(); ui(); redesenhar(); guardar(); };
-window.__apagarLogo=()=>{ S.camadas=S.camadas.filter(l=>!l.logo); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Logotipo removido.'; };
+window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
+
+/* ---------- DESFAZER / REFAZER (29/11/2026): guarda o estado a cada mudanca (agrupando mudancas seguidas) ---------- */
+{ const H={u:[],r:[],snap:'',t:0,busy:false,ini:performance.now()};
+  const foto=()=>JSON.stringify({c:S.camadas,e:S.evaCor,i:S.cor1||null,n:!!S.semNome});
+  const botoes=()=>{ const u=document.getElementById('h-desfazer'), r=document.getElementById('h-refazer'); if(u) u.disabled=!H.u.length; if(r) r.disabled=!H.r.length; };
+  function restaura(str){ const o=JSON.parse(str); H.busy=true; try{ S.camadas=o.c; S.evaCor=o.e; S.cor1=o.i; S.semNome=o.n; S.nextId=Math.max(S.nextId,1+Math.max(0,...S.camadas.map(l=>l.id))); S.sel=null; S.camadas.forEach(L=>{ if(L.tipo!=='texto') imagem(L.arquivo); });
+      const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; if($('#t2')) $('#t2').value=b?b.texto:''; ui(); try{ aplicarAjustes(); }catch(e){} redesenhar(); guardar(); window.__sujar&&window.__sujar(900); }catch(e){} H.snap=foto(); H.busy=false; botoes(); }
+  window.__desfazer=()=>{ if(!H.u.length) return; H.r.push(H.snap); restaura(H.u.pop()); window.__toast&&window.__toast('Desfeito'); };
+  window.__refazer=()=>{ if(!H.r.length) return; H.u.push(H.snap); restaura(H.r.pop()); window.__toast&&window.__toast('Refeito'); };
+  setInterval(()=>{ if(H.busy) return; const s=foto(); const agora=performance.now(); if(agora-H.ini<5000){ H.snap=s; return; } if(s===H.snap) return;
+    if(!(agora-H.t<900&&H.u.length)){ H.u.push(H.snap); if(H.u.length>60) H.u.shift(); } H.t=agora; H.r=[]; H.snap=s; botoes(); },250);
+  document.addEventListener('keydown',e=>{ const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='TEXTAREA') return; if((e.ctrlKey||e.metaKey)&&!e.altKey){ const k=e.key.toLowerCase(); if(k==='z'&&!e.shiftKey){ e.preventDefault(); window.__desfazer(); } else if(k==='y'||(k==='z'&&e.shiftKey)){ e.preventDefault(); window.__refazer(); } } });
+  window.__histBotoes=botoes; }
 window.__estado=()=>({nome:!!slotL(1)&&!slotL(1).padrao, logo:S.camadas.some(l=>l.logo)});
 window.__mover=(dx,dy)=>{ const L=sel(); if(!L) return; L.x=Math.max(0,Math.min(S.info.folha_mm[0],L.x+dx)); L.y=Math.max(0,Math.min(S.info.folha_mm[1],L.y+dy)); L.moved=true; redesenhar(); };
 const ajDe=hx=>Object.assign({},S.aj,S.ajCor[hx.toLowerCase()]||{});
@@ -1035,7 +1054,7 @@ let grupoAtual=null;
   function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':('“'+(L.nome||'o logotipo')+'”')); }
   function sairPos(){ if(!pos) return; pos=null; arr=false; reto.enabled=(ctl===reto); livre.enabled=(ctl===livre); window.__modoPos&&window.__modoPos(false); }
   window.__posFim=sairPos;
-  window.__posApagar=()=>{ if(!pos) return; const L=pos; sairPos(); if(L.slot===1) window.__apagarNome(); else if(L.logo) window.__apagarLogo(); else { S.camadas=S.camadas.filter(l=>l!==L); S.sel=null; ui(); redesenhar(); guardar(); } };
+  window.__posApagar=()=>{ if(!pos) return; const L=pos; sairPos(); if(L.slot===1) window.__apagarNome(); else if(L.logo) window.__apagarLogo(L); else { S.camadas=S.camadas.filter(l=>l!==L); S.sel=null; ui(); redesenhar(); guardar(); } };
   window.__posTam=f=>{ if(!pos||pos.tipo==='texto') return;   // texto: tamanho fixo (so existe o que ja foi impresso)
     const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
   dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
