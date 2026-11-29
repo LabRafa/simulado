@@ -112,7 +112,10 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #shell #sh-pos{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;background:var(--tinta);color:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.25);font-weight:600;font-size:14px;white-space:nowrap}
 #shell #sh-pos[hidden]{display:none}
 #shell #sh-pos button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;min-width:44px;min-height:44px;font:700 18px 'Instrument Sans',sans-serif;cursor:pointer;padding:0 14px}
+#shell #sh-pos #sh-apagar{background:#fbe9e7;color:#b3261e;font-size:14px}
 #shell #sh-pos #sh-feito{background:#fff;color:var(--tinta);font-size:14px}
+#shell .apagar{margin-top:10px;width:100%;min-height:44px;background:none;border:1px solid #d9a9a3;color:#b3261e;border-radius:12px;font:600 14px 'Instrument Sans',sans-serif;cursor:pointer}
+#shell .apagar[hidden]{display:none}
 #shell .posicao small{display:block;color:var(--mudo);font-size:12.5px;margin-top:8px}
 #shell .soltar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:1.5px dashed rgba(23,25,28,.28);border-radius:18px;padding:30px 18px;cursor:pointer;background:#fff;transition:border-color .2s}
 #shell .soltar:hover,#shell .soltar.sobre{border-color:var(--tinta)}
@@ -252,7 +255,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   sh.innerHTML=`
   <div id="sh-palco">
     <div class="marca">Protetor bucal<span>Monte o seu e veja na hora</span></div>
-    <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-feito">Pronto</button></div>
+    <div id="sh-pos" role="status" hidden><span id="sh-pos-t">Arraste para posicionar</span><button id="sh-menos" aria-label="Diminuir">−</button><button id="sh-mais" aria-label="Aumentar">+</button><button id="sh-apagar">Apagar</button><button id="sh-feito">Pronto</button></div>
     <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button></nav>
   </div>
   <aside id="sh-folha" aria-label="Opções"><div class="miolo">
@@ -263,6 +266,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     </section>
     <section class="p" role="tabpanel" data-p="nome">
       <label class="campo" for="t1">Nome ou número</label><div id="g-nome"></div>
+      <button class="apagar" id="b-apagar-nome" hidden>Apagar o nome</button>
       <div class="grupo-cor" style="margin-top:20px"><div class="cab"><b>Cor do nome</b><em id="n-ad"></em></div><div id="g-ad"></div></div>
       <div class="posicao" id="pos-nome"></div>
       <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:6px">Para posicionar: toque 2 vezes no nome, em cima do protetor, e arraste.</p>
@@ -271,6 +275,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="logo">
       <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
+      <button class="apagar" id="b-apagar-logo" hidden>Remover o logotipo</button>
       <div class="posicao" id="pos-logo"></div>
       <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:10px">Para posicionar: toque 2 vezes no logotipo, em cima do protetor, e arraste.</p>
     </section>
@@ -302,7 +307,8 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   window.__abrirPainel=p=>{ if(aberta!==p) abrir(p); };
   window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
   window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; document.getElementById('sh-menos').hidden=document.getElementById('sh-mais').hidden=(que==='o nome'); };
-  document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim();   // toque no protetor/nome/logo abre o painel certo
+  document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim(); document.getElementById('sh-apagar').onclick=()=>window.__posApagar();
+  document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo();   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
   // nome da cor escolhida em cada grupo
@@ -310,6 +316,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     const nome=(id)=>{ const a=document.querySelector('#'+id+' .cor.ativa'); return a?(a.title||'').split(' (')[0]:''; };
     const set=(id,t)=>{ const e=document.getElementById(id); if(e&&e.textContent!==t) e.textContent=t; };
     set('n-ext',nome('g-ext')); set('n-int',nome('g-int')||'igual à externa'); set('n-ad',nome('g-ad'));
+    if(window.__estado){ const e=window.__estado(); document.getElementById('b-apagar-nome').hidden=!e.nome; document.getElementById('b-apagar-logo').hidden=!e.logo; }
     if(aberta) sh.querySelectorAll('.cor').forEach(b=>{ const t=(b.title||'cor').split(' (')[0]; if(b.getAttribute('aria-label')!==t) b.setAttribute('aria-label',t); b.setAttribute('aria-pressed',b.classList.contains('ativa')); });
   }
   setInterval(sync,500); sync();
@@ -364,7 +371,7 @@ let tex, matFaixa, matCorpo, texAlfa; const prevFurtaCv=document.createElement('
 const alfaEva=()=>1-0.7*Math.min(1,Math.max(0,(ajAtual().translucido||0)));       // opacidade REAL do EVA (a cor continua a mesma; a placa de baixo aparece)
 
 /* ---------- utilidades ---------- */
-const guardar = () => { try{ localStorage.setItem('protetor3d_v3', JSON.stringify({evaCor:S.evaCor, cor1:S.cor1||null, camadas:S.camadas.filter(l=>!l.logo)})); }catch(e){} };
+const guardar = () => { try{ localStorage.setItem('protetor3d_v3', JSON.stringify({evaCor:S.evaCor, cor1:S.cor1||null, camadas:S.camadas.filter(l=>!l.logo), semNome:!!S.semNome})); }catch(e){} };
 const carregar = () => { try{ if(/[?&]novo/.test(location.search)){ localStorage.removeItem('protetor3d_v3'); try{ history.replaceState(null,'',location.pathname+location.search.replace(/([?&])novo(=[^&]*)?&?/,'$1').replace(/[?&]$/,'')+location.hash); }catch(e){} return null; }   // ?novo = comeca do zero (so apaga o salvo desse aparelho; recarregar depois volta a salvar normalmente)
   return JSON.parse(localStorage.getItem('protetor3d_v3')||'null'); }catch(e){ return null; } };
 const capRef = {};
@@ -640,6 +647,9 @@ function setCorSlot(n,hx){ S.corSlot[n]=hx; const L=slotL(n); if(L){ L.cor=hx; }
 function montaCoresSlot(n){ const b=$('#cores-t'+n); if(!b) return; b.innerHTML=''; const L=slotL(n); const atual=((L&&L.cor)||S.corSlot[n]).toLowerCase();
   COR_TXT.forEach(hx=>{ const x=document.createElement('button'); x.className='cor'+(atual===hx.toLowerCase()?' ativa':''); x.style.background=METAL[hx]?METAL[hx].css:hx; x.title=METAL[hx]?METAL[hx].nome+(METAL[hx].contorno===false?' (adesivo metálico, sem contorno)':' (adesivo metálico com contorno preto)'):hx; x.onclick=()=>setCorSlot(n,hx); b.append(x); }); }
 const sel=()=>S.camadas.find(l=>l.id===S.sel);
+window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot!==1); S.semNome=true; if(L&&S.sel===L.id) S.sel=null; $('#t1').value=''; arrumaSlots(); ui(); redesenhar(); guardar(); };
+window.__apagarLogo=()=>{ S.camadas=S.camadas.filter(l=>!l.logo); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Logotipo removido.'; };
+window.__estado=()=>({nome:!!slotL(1)&&!slotL(1).padrao, logo:S.camadas.some(l=>l.logo)});
 window.__mover=(dx,dy)=>{ const L=sel(); if(!L) return; L.x=Math.max(0,Math.min(S.info.folha_mm[0],L.x+dx)); L.y=Math.max(0,Math.min(S.info.folha_mm[1],L.y+dy)); L.moved=true; redesenhar(); };
 const ajDe=hx=>Object.assign({},S.aj,S.ajCor[hx.toLowerCase()]||{});
 function evaVivoDe(hx){ const P=ajDe(hx); const c=new THREE.Color(P.corBase||hx); const hsl={}; c.getHSL(hsl); if(hsl.s>0.12){ c.setHSL(((hsl.h+P.matiz/360)%1+1)%1,Math.min(1,hsl.s*P.satEva+(P.satEva===1?0:0.08)),Math.min(0.9,hsl.l*P.lumEva)); } c.multiplyScalar(P.claridadeEva??1); return c; }
@@ -664,6 +674,7 @@ function arrumaSlots(){            // o tamanho da letra é FIXO (alfabeto impre
   const largos=[a,b].filter(L=>L&&medir(L).w>W*0.9); const av=$('#aviso'); if(av){ if(largos.length) av.textContent='Esse texto não cabe na faixa com o tamanho fixo das letras. Use menos letras.'; else if(/não cabe na faixa/.test(av.textContent)) av.textContent=''; } }
 async function atualizaSlot(n,v){
   v=(v||'').trim(); let L=slotL(n);
+  if(n===1&&!v&&S.semNome) return; if(n===1&&v) S.semNome=false;
   if(n===1){ if(!L){ await criaSlot(1,v||'SEU NOME',!v); L=slotL(1); } L.texto=v||'SEU NOME'; L.padrao=!v; }
   else if(!v){ if(L){ S.camadas=S.camadas.filter(l=>l!==L); if(S.sel===L.id) S.sel=null; } }
   else if(!L){ await criaSlot(2,v,false); } else { L.texto=v; }
@@ -890,6 +901,7 @@ let grupoAtual=null;
   function entrarPos(L){ pos=L; S.sel=L.id; reto.enabled=false; livre.enabled=false; window.__fecharPainel&&window.__fecharPainel(); window.__modoPos&&window.__modoPos(true,L.tipo==='texto'?'o nome':'o logotipo'); }
   function sairPos(){ if(!pos) return; pos=null; arr=false; reto.enabled=(ctl===reto); livre.enabled=(ctl===livre); window.__modoPos&&window.__modoPos(false); }
   window.__posFim=sairPos;
+  window.__posApagar=()=>{ if(!pos) return; const L=pos; sairPos(); if(L.slot===1) window.__apagarNome(); else if(L.logo) window.__apagarLogo(); else { S.camadas=S.camadas.filter(l=>l!==L); S.sel=null; ui(); redesenhar(); guardar(); } };
   window.__posTam=f=>{ if(!pos||pos.tipo==='texto') return;   // texto: tamanho fixo (so existe o que ja foi impresso)
     const L=pos; const asp=L.largura_mm&&L.altura_mm?L.largura_mm/L.altura_mm:1; const mx=L.logo?Math.min(19,LOGO_LARG_MAX/asp):19, mn=L.logo?Math.min(15,mx*0.8):3; L.h=Math.min(mx,Math.max(mn,+(L.h*f).toFixed(2))); redesenhar(); };
   dom.addEventListener('pointerdown',e=>{ window.__interagiu=true; dn={x:e.clientX,y:e.clientY,t:performance.now()};
@@ -946,12 +958,13 @@ async function iniciar(){
 
   montaCompositor(); tamanho(); vista('frente'); montaAjustes(); aplicarAjustes();
   const salvo=carregar();
+  S.semNome=!!(salvo&&salvo.semNome);
   if(salvo){ S.evaCor=salvo.evaCor||S.evaCor; S.cor1=salvo.cor1||null; S.camadas=(salvo.camadas||[]); S.nextId=1+Math.max(0,...S.camadas.map(l=>l.id)); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null;
     for(const L of S.camadas){ if(L.tipo==='texto'){ const f=cat.fontes.find(x=>x.id===L.fonte); if(f) await carregaFonte(f); } else imagem(L.arquivo); } }
   ligaAjustes(); montaCatalogo(); ui(); S.ajInicio=JSON.stringify({aj:S.aj,ajCor:S.ajCor}); montaAjustes(); aplicarAjustes();
   { const tx=S.camadas.filter(l=>l.tipo==='texto'&&!l.slot); if(!slotL(1)&&tx[0]) tx.shift().slot=1; if(!slotL(2)&&tx[0]) tx.shift().slot=2; }      // projetos antigos
   S.camadas.forEach(L=>{ if(L.tipo==='texto') L.h=altFonte(L.fonte); });      // projeto salvo antes da trava: volta ao tamanho fixo da fonte
-  if(!slotL(1)){ await carregaFonte(cat.fontes[0]); S.fonteSel=S.fonteSel||cat.fontes[0]; await criaSlot(1,'SEU NOME',true); arrumaSlots(); }
+  if(!slotL(1)&&!S.semNome){ await carregaFonte(cat.fontes[0]); S.fonteSel=S.fonteSel||cat.fontes[0]; await criaSlot(1,'SEU NOME',true); arrumaSlots(); }
   { const a=slotL(1), b=slotL(2); $('#t1').value=(a&&!a.padrao)?a.texto:''; $('#t2').value=b?b.texto:''; if(a) S.corSlot[1]=a.cor; if(b) S.corSlot[2]=b.cor; montaCoresSlot(1); montaCoresSlot(2); }
   { const W=S.info.folha_mm[0], H=S.info.folha_mm[1];      // cura: peca salva fora da faixa (arrastada pra fora) volta pro lugar
     for(const L of S.camadas){ if(!(L.x>=0&&L.x<=W&&L.y>=0&&L.y<=H)){ L.x=W/2; L.y=H/2; } else { try{ const m=medir(L), hx=Math.max(0,(W-m.w)/2), hy=Math.max(0,(H-m.h)/2); L.x=Math.max(W/2-hx,Math.min(W/2+hx,L.x)); L.y=Math.max(H/2-hy,Math.min(H/2+hy,L.y)); }catch(e){} } } }
