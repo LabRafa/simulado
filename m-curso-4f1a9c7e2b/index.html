@@ -154,6 +154,11 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #lib-lista .nm input{flex:1;min-width:0;font:600 14px "Instrument Sans",sans-serif;padding:7px 9px;border:1.5px solid #17191c;border-radius:10px;background:#fff;color:#17191c}
 #lib-lista .lapis{width:34px;height:34px;border-radius:50%;padding:0;min-height:34px;background:none;border:1px solid #d9d9d2!important;color:#17191c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 #lib-lista .lapis:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
+#shell .borda-bloco{margin:14px 0 18px}
+#shell .borda-bloco input[type=range]{width:100%;margin:4px 0 10px}
+#shell .bcores{display:flex;gap:8px}
+#shell .bco{flex:1;border:1.5px solid var(--linha);background:#fff;border-radius:99px;padding:10px 8px;font:600 13.5px "Instrument Sans",sans-serif;color:var(--tinta);cursor:pointer;min-height:42px}
+#shell .bco.on{border-color:var(--tinta);background:var(--tinta);color:#fff}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -333,7 +338,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129213025'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129214110'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
 </script>
 <script>
 (function(){
@@ -370,6 +375,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="logo">
       <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
+      <div class="grupo-cor borda-bloco" id="borda-logo" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-logo">sem borda</em></div><input type="range" id="br-logo" min="0" max="10" step="0.5" value="0" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-logo">Branca</button><button type="button" class="bco" data-c="eva" id="be-logo">Cor do protetor</button></div></div>
       <label class="campo" style="margin-top:22px" for="busca-times">Times e seleções</label><input type="search" id="busca-times" placeholder="Buscar (ex.: Flamengo, Brasil)" autocomplete="off" style="width:100%;font:500 15px 'Instrument Sans',sans-serif;padding:11px 14px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;box-sizing:border-box"><div id="g-times"></div>
       <button class="apagar" id="b-apagar-logo" hidden>Remover o logotipo</button>
       <div class="posicao" id="pos-logo"></div>
@@ -377,6 +383,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     </section>
     <section class="p" role="tabpanel" data-p="sorriso">
       <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um ornamental para colar no protetor. Depois posicione e ajuste o tamanho.</p>
+      <div class="grupo-cor borda-bloco" id="borda-orn" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-orn">sem borda</em></div><input type="range" id="br-orn" min="0" max="10" step="0.5" value="0" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-orn">Branca</button><button type="button" class="bco" data-c="eva" id="be-orn">Cor do protetor</button></div></div>
       <div class="grupo-cor" id="bloco-cor-sorriso" style="margin-bottom:6px" hidden><div class="cab"><b>Cor do ornamental</b><em id="n-sor"></em></div><div class="cores" id="g-sor"></div></div>
       <button class="apagar" id="b-apagar-sorriso" hidden>Remover o ornamental</button>
       <div class="pack-sep" style="margin:14px 0 4px;font:600 13px 'Instrument Sans',sans-serif;color:var(--mudo)">Escolher outro ornamental</div>
@@ -420,6 +427,10 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   }
 
   const LAB='5524981212558';
+  { const grp=[['orn','sorriso'],['logo','logo']].map(([sfx,orig])=>({orig,blk:document.getElementById('borda-'+sfx),r:document.getElementById('br-'+sfx),v:document.getElementById('bv-'+sfx),b:document.getElementById('bb-'+sfx),e:document.getElementById('be-'+sfx)})); const state={};
+    grp.forEach(G=>{ const aplica=()=>{ window.__bordaSet(G.orig,G.r.value,G.e.classList.contains('on')?'eva':'branco'); G.v.textContent=(+G.r.value)>0?(+G.r.value).toString().replace('.',',')+' mm':'sem borda'; }; G.r.oninput=aplica; [G.b,G.e].forEach(x=>x.onclick=()=>{ G.b.classList.toggle('on',x===G.b); G.e.classList.toggle('on',x===G.e); aplica(); }); });
+    setInterval(()=>{ grp.forEach(G=>{ const a=window.__bordaAtual&&window.__bordaAtual(G.orig); G.blk.hidden=!a; if(!a) return; const k=a.mm+'|'+a.cor+'|'+(window.__S&&window.__S.sel); if(state[G.orig]===k) return; state[G.orig]=k; G.r.value=a.mm; G.v.textContent=a.mm>0?String(a.mm).replace('.',',')+' mm':'sem borda'; G.b.classList.toggle('on',a.cor!=='eva'); G.e.classList.toggle('on',a.cor==='eva'); }); },300); }
+
   { const alvos=[['g-sor','bloco-cor-sorriso','n-sor'],['g-sor2','bloco-cor-sorriso2','n-sor2']].map(([a,b,c])=>({g:document.getElementById(a),blk:document.getElementById(b),nm:document.getElementById(c)})); let chave='';
     const monta=()=>{ const atual=(window.__corSorrisoAtual&&window.__corSorrisoAtual()); if(!atual){ alvos.forEach(x=>{ x.blk.hidden=true; }); chave=''; return; } alvos.forEach(x=>{ x.blk.hidden=false; }); const c=atual.toLowerCase(); const k='x'+c; if(k===chave) return; chave=k;
       alvos.forEach(({g,nm})=>{ g.innerHTML=''; ['original'].concat(window.__COR_TXT).forEach(hx=>{ const b=document.createElement('button'); b.type='button'; b.className='cor'+(c===hx.toLowerCase()?' ativa':''); const M=window.__METAL[hx]; b.style.background=hx==='original'?'conic-gradient(#e24b4a,#f5c400,#1f9d55,#1d5fc4,#6a3fb0,#e24b4a)':(M?M.css:hx); const nomeC=hx==='original'?'Cores originais':(M?M.nome:(hx==='#ffffff'?'Branco':hx)); b.title=nomeC; b.setAttribute('aria-label',nomeC); if(c===hx.toLowerCase()&&nm) nm.textContent=nomeC; b.onclick=()=>{ window.__corSorriso(hx); chave=''; monta(); }; g.append(b); }); }); };
@@ -572,10 +583,18 @@ function imagem(arq){
 const imagemL=L=>imagem(L.semPlaca?L.arquivo+'#sp':L.arquivo);
 
 /* ---------- desenho da folha ---------- */
+function comContorno(art,L,modo){      /* borda de adesivo: o desenho ganha uma margem ao redor, branca ou da cor do EVA (Rafael, 29/11/2026) */
+  const r=Math.max(1,Math.round((L.contorno||0)*PXMM)), pad=r+2, W=art.width+2*pad, H=art.height+2*pad;
+  const sil=document.createElement('canvas'); sil.width=W; sil.height=H; const sg=sil.getContext('2d'); sg.drawImage(art,pad,pad);
+  sg.globalCompositeOperation='source-in'; sg.fillStyle=modo==='altura'?'#fff':(L.corContorno==='eva'?('#'+evaVivo().getHexString()):corAd('#ffffff')); sg.fillRect(0,0,W,H);
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  for(const k of [1,0.8,0.6,0.4,0.2]){ const rr=r*k, N=Math.max(24,Math.round(rr*1.6)); for(let i=0;i<N;i++){ const a=i/N*Math.PI*2; g.drawImage(sil,Math.cos(a)*rr,Math.sin(a)*rr); } }
+  g.drawImage(art,pad,pad); return cv; }
 function imgCv(L,m,modo){            // adesivo em um canvas próprio (cor ou branco) para colar curvado
   const im=imagemL(L); if(!(im.complete&&im.naturalWidth)) return null;
   const w=Math.ceil(m.w*PXMM), h=Math.ceil(m.h*PXMM); const t=document.createElement('canvas'); t.width=w; t.height=h; const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h);
   if(modo==='altura'||L.pintar){ tc.globalCompositeOperation='source-in'; tc.fillStyle=modo==='altura'?'#fff':(METAL[L.cor]?estiloTexto(tc,L,h,h):corAd(L.cor)); tc.fillRect(0,0,w,h); }
+  if(L.contorno>0){ const o=comContorno(t,L,modo); return {t:o,w:o.width,h:o.height,cap:o.height,pad:0}; }
   return {t,w,h,cap:h,pad:0}; }
 function dobrarAdesivo(c,o,L){      // dobra o adesivo rigidamente pela curva: cada fatia fina gira conforme a inclinação da borda (não estica nem achata)
   const X0=L.x*PXMM-o.w/2, Yb=L.y*PXMM-o.h/2+o.h; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol[xc]; const sw=6, K=48;
@@ -598,7 +617,8 @@ function desenharCamada(c,L){
     const im=imagemL(L);
     if(im.complete&&im.naturalWidth){
       const w=m.w*PXMM,h=m.h*PXMM;
-      if(L.pintar){
+      if(L.contorno>0){ const art=document.createElement('canvas'); art.width=Math.ceil(w); art.height=Math.ceil(h); const ag=art.getContext('2d'); ag.drawImage(im,0,0,w,h); if(L.pintar){ ag.globalCompositeOperation='source-in'; ag.fillStyle=METAL[L.cor]?estiloTexto(ag,L,h,h):corAd(L.cor); ag.fillRect(0,0,w,h); } const o=comContorno(art,L,'cor'); c.drawImage(o,-o.width/2,-o.height/2); }
+      else if(L.pintar){
         const t=document.createElement('canvas'); t.width=Math.ceil(w); t.height=Math.ceil(h);
         const tc=t.getContext('2d'); tc.drawImage(im,0,0,w,h); tc.globalCompositeOperation='source-in'; tc.fillStyle=METAL[L.cor]?estiloTexto(tc,L,h,h):corAd(L.cor); tc.fillRect(0,0,w,h);
         c.drawImage(t,-w/2,-h/2);
@@ -623,7 +643,7 @@ function desenharAltura(c,L){
     if(im.complete&&im.naturalWidth){
       const w=m.w*PXMM,h=m.h*PXMM; const tc2=document.createElement('canvas'); tc2.width=Math.ceil(w); tc2.height=Math.ceil(h);
       const x=tc2.getContext('2d'); x.drawImage(im,0,0,w,h); x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,w,h);
-      c.drawImage(tc2,-w/2,-h/2);
+      if(L.contorno>0){ const o=comContorno(tc2,L,'altura'); c.drawImage(o,-o.width/2,-o.height/2); } else c.drawImage(tc2,-w/2,-h/2);
     }
   }
   c.restore();
@@ -825,6 +845,9 @@ const _sor=()=>S.camadas.find(l=>l.id===S.sel&&l.origem==='sorriso')||[...S.cama
 window.__corSorrisoAtual=()=>{ const L=_sor(); if(!L) return null; return L.pintar?String(L.cor):'original'; };
 window.__corSorriso=hx=>{ const L=_sor(); if(!L) return false; if(hx==='original'){ L.pintar=false; L.cor='#ffffff'; } else { L.pintar=true; L.cor=hx; } redesenhar(); guardar(); return true; };
 window.__COR_TXT=COR_TXT; window.__METAL=METAL;
+const _logoSel=origem=>{ const lg=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); return lg.find(l=>l.id===S.sel)||lg[lg.length-1]; };
+window.__bordaAtual=origem=>{ const L=_logoSel(origem); return L?{mm:L.contorno||0,cor:L.corContorno||'branco'}:null; };
+window.__bordaSet=(origem,mm,cor)=>{ const L=_logoSel(origem); if(!L) return false; L.contorno=Math.max(0,Math.min(10,+mm||0)); L.corContorno=cor==='eva'?'eva':'branco'; redesenhar(); return true; };
 window.__excluirSel=()=>{ const L=S.camadas.find(l=>l.id===S.sel); if(!L) return; if(L.slot===1) return window.__apagarNome(); if(L.logo) return window.__apagarLogo(L); const nm=L.tipo==='texto'?('"'+(L.texto||'texto')+'"'):(L.nome||'peça'); S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); window.__toast&&window.__toast('Excluído: '+nm); };
 window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
 
