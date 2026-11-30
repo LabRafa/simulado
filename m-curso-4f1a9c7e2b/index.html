@@ -338,7 +338,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129214110'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129214912'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
 </script>
 <script>
 (function(){
@@ -937,7 +937,7 @@ function logoOriginal(img){      // 29/11/2026 (Rafael): o logotipo entra EXATAM
 function addLogo(img){
   const out=logoOriginal(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
   const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
-  const asp=out.width/out.height, hh=Math.min(18,((window.__origemLogo==='sorriso')?118:LOGO_LARG_MAX)/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff'});   // tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
+  const asp=out.width/out.height, hh=Math.min(18,((window.__origemLogo==='sorriso')?118:LOGO_LARG_MAX)/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff',contorno:2,corContorno:'branco'});   // borda de adesivo padrao 2 mm branca (Rafael, 29/11/2026); tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
   $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado como foi enviado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
 async function pdfParaImagem(f){      // PDF: renderiza a 1a pagina em alta (2000 px) com fundo transparente, sem mexer no desenho
   if(!window.pdfjsLib){ await new Promise((ok,err)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload=ok; sc.onerror=err; document.head.append(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
