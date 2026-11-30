@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129230813'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129231028'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1345,7 +1345,7 @@ $('#b-png-folha').onclick=()=>baixar(mascarada.toDataURL('image/png'),'protetor-
 const FORMATOS={ a3:{id:'a3',nome:'A3',pagW:297,pagH:420,uW:280,uH:400,gap:2,m:0}, a4:{id:'a4',nome:'A4',pagW:210,pagH:297,uW:190,uH:277,gap:2,m:0}, unico:{id:'unico',nome:'Pedido único',pagW:210,pagH:297,uW:190,uH:277,gap:2,m:5} };
 let FMT='a3'; const GRAF_LIM={ maxLado:30, maxAlt:20 };      /* A3 real com area util 28 x 40 cm (margem de seguranca do Rafael); peca DTF ate ~3 x 2 cm */
 window.__formatoGrafica=f=>{ if(f&&FORMATOS[f]) FMT=f; return FMT; };
-function pecasImpressao(){ window.__modoImpressao=true; const out=[]; const _px=PXMM,_fw=FW,_fh=FH; const ALTA=Math.min(2.5,(Math.max(_px,48))/_px); const _bc=baixoCol; PXMM=_px*ALTA; FW=Math.round(_fw*ALTA); FH=Math.round(_fh*ALTA); if(_bc){ const nb=new Float32Array(FW); for(let i=0;i<FW;i++) nb[i]=_bc[Math.min(_bc.length-1,Math.floor(i/ALTA))]*ALTA; baixoCol=nb; } try{ for(const L of S.camadas){ if(L.slot===1&&L.padrao) continue;
+function pecasImpressao(){ window.__modoImpressao=true; const out=[]; const _px=PXMM,_fw=FW,_fh=FH; const ALTA=Math.min(2.5,(Math.max(_px,48))/_px); const _bc=baixoCol; PXMM=_px*ALTA; FW=Math.round(_fw*ALTA); FH=Math.round(_fh*ALTA); baixoCol=null; /* impressão sempre 100% reta: sem a curva do sorriso do protetor 3D */ try{ for(const L of S.camadas){ if(L.slot===1&&L.padrao) continue;
       const t=document.createElement('canvas'); t.width=FW; t.height=FH; const g=t.getContext('2d'); desenharCamada(g,L);
       const d=g.getImageData(0,0,FW,FH).data; let x0=FW,y0=FH,x1=-1,y1=-1; for(let y=0;y<FH;y++){ for(let x=0;x<FW;x++){ if(d[(y*FW+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } } if(x1<0) continue;
       const m=Math.round(0.6*PXMM); x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(FW-1,x1+m); y1=Math.min(FH-1,y1+m); const cw=x1-x0+1, ch=y1-y0+1; const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; cv.getContext('2d').drawImage(t,x0,y0,cw,ch,0,0,cw,ch);
