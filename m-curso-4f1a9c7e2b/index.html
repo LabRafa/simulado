@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129234148'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129234423'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1511,11 +1511,11 @@ iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; cons
   var drag=null;
   var vento=null;
   function ventoIni(){ var src=ac.createBufferSource(); src.buffer=bufRuido; src.loop=true; src.playbackRate.value=0.6; var bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=500; bp.Q.value=0.9; var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1500; lp.Q.value=0.3; var g=ac.createGain(); g.gain.value=0.0001; src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); g.connect(reverb()); src.start(); vento={src:src,bp:bp,g:g,tm:0}; }
-  function ventoSolta(){ if(!vento) return; var v=vento; vento=null; clearTimeout(v.tm); var t=ac.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001,t,0.12); setTimeout(function(){ try{ v.src.stop(); }catch(e){} },900); }
-  function arrastaIni(x,y){ if(!ligado) return; iniciaAudio(); if(!ac) return; drag={x:x,y:y,t:performance.now(),v:0}; ventoIni(); }
-  function arrastaMov(x,y){ if(!drag||!ligado||!ac||!vento) return; var agora=performance.now(), dt=Math.max(8,agora-drag.t), dx=x-drag.x, dy=y-drag.y, vel=Math.sqrt(dx*dx+dy*dy)/dt; drag.x=x; drag.y=y; drag.t=agora; drag.v=drag.v*0.7+Math.min(1.6,vel)*0.3; var t=ac.currentTime;
-    var fx=Math.max(0,Math.min(1,x/(window.innerWidth||800))); vento.bp.frequency.setTargetAtTime(260+fx*820+drag.v*220,t,0.08); vento.g.gain.setTargetAtTime(Math.min(0.34,0.03+drag.v*0.2),t,0.07); clearTimeout(vento.tm); var v=vento; vento.tm=setTimeout(function(){ if(v===vento) v.g.gain.setTargetAtTime(0.012,ac.currentTime,0.15); },90); }
-  function arrastaFim(){ if(!drag){ return; } drag=null; if(ac) ventoSolta(); }
+  function ventoSolta(){ if(!vento) return; var v=vento; vento=null; clearTimeout(v.tm); try{ var t=ac.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value,t); v.g.gain.linearRampToValueAtTime(0,t+0.15); }catch(e){} setTimeout(function(){ try{ v.src.stop(); v.src.disconnect(); v.g.disconnect(); }catch(e){} },260); }
+  function arrastaIni(x,y){ if(!ligado) return; iniciaAudio(); if(!ac) return; drag={x:x,y:y,t:performance.now(),v:0,d:0}; }
+  function arrastaMov(x,y,botoes){ if(!drag||!ligado||!ac) return; if(botoes===0){ arrastaFim(); return; } var agora=performance.now(), dt=Math.max(8,agora-drag.t), dx=x-drag.x, dy=y-drag.y, dist=Math.sqrt(dx*dx+dy*dy), vel=dist/dt; drag.x=x; drag.y=y; drag.t=agora; drag.d+=dist; if(!vento){ if(drag.d<6) return; ventoIni(); } drag.v=drag.v*0.7+Math.min(1.6,vel)*0.3; var t=ac.currentTime;
+    var fx=Math.max(0,Math.min(1,x/(window.innerWidth||800))); vento.bp.frequency.setTargetAtTime(260+fx*820+drag.v*220,t,0.08); vento.g.gain.setTargetAtTime(Math.min(0.34,0.03+drag.v*0.2),t,0.07); clearTimeout(vento.tm); vento.tm=setTimeout(ventoSolta,140); }
+  function arrastaFim(){ drag=null; if(ac) ventoSolta(); }
   function lixeira(){ if(!ligado) return; iniciaAudio(); if(!ac) return; var t0=ac.currentTime+0.001, R=reverb();
     var ru=ac.createBufferSource(); ru.buffer=bufRuido; ru.loop=true; var bf=ac.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=2600; bf.Q.value=0.5; var gr=ac.createGain(); gr.gain.setValueAtTime(0.0001,t0); gr.gain.linearRampToValueAtTime(0.09,t0+0.25); gr.gain.linearRampToValueAtTime(0.06,t0+0.7); gr.gain.exponentialRampToValueAtTime(0.0001,t0+1.0); ru.connect(bf); bf.connect(gr); gr.connect(master); ru.start(t0); ru.stop(t0+1.05);
     var t=0, n=0; while(t<0.95){ var dens=1-t/1.05; var dur=0.004+Math.random()*0.016, fr=1400+Math.random()*6200, vol=(0.14+Math.random()*0.42)*(0.5+dens*0.7); var forte=Math.random()<0.22; ruido(t0+t,dur,Math.random()<0.5?'highpass':'bandpass',fr,0.9+Math.random()*1.4,forte?Math.min(0.75,vol*1.6):vol); if(forte) ruido(t0+t+0.004,0.012,'bandpass',900+Math.random()*900,1.2,vol*0.5); t+=0.012+Math.random()*0.05*(1.1-dens*0.5); n++; }
@@ -1530,7 +1530,7 @@ iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; cons
     var tx=(el.textContent||'').trim().toLowerCase(); if(/^(pronto|baixar|salvar|aplicar|enviar)/.test(tx)||/baixar pdf|baixar png/.test(tx)) return toque('ok');
     if(el.closest('#abas,#sh-abas,.abas,nav')||/^(cores|nome|logotipo|ornamentais)$/.test(tx)) return toque('aba');
     toque('botao'); },true);
-  document.addEventListener('pointermove',function(e){ if(drag) arrastaMov(e.clientX,e.clientY); },true); document.addEventListener('pointerup',arrastaFim,true); document.addEventListener('pointercancel',arrastaFim,true);
+  document.addEventListener('pointermove',function(e){ if(drag) arrastaMov(e.clientX,e.clientY,e.buttons); },true); ['pointerup','pointercancel','mouseup','touchend','touchcancel','lostpointercapture','dragend','contextmenu'].forEach(function(n){ document.addEventListener(n,arrastaFim,true); window.addEventListener(n,arrastaFim,true); }); window.addEventListener('blur',arrastaFim); document.addEventListener('visibilitychange',arrastaFim);
   var b=document.getElementById('som-btn'); function pinta(){ b.setAttribute('aria-pressed',ligado?'true':'false'); document.getElementById('som-on').style.display=ligado?'':'none'; }
   pinta(); b.addEventListener('click',function(){ ligado=!ligado; try{ localStorage.setItem('pv_som',ligado?'1':'0'); }catch(e){} pinta(); if(ligado){ iniciaAudio(); toque('liga'); } });
 })();
