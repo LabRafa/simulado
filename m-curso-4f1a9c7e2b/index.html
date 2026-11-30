@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130061113'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130083929'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -912,7 +912,7 @@ window.__apagarNome=()=>{ const L=slotL(1); S.camadas=S.camadas.filter(l=>l.slot
   window.__salvarNovo=async()=>{ const l=ler(); (compositor||renderer).render(cena,cam); const full=renderer.domElement.toDataURL('image/png');
     const im=await new Promise(ok=>{ const x=new Image(); x.onload=()=>ok(x); x.src=full; }); const k=240/im.width, c=document.createElement('canvas'); c.width=240; c.height=Math.max(1,Math.round(im.height*k)); const g=c.getContext('2d'); g.drawImage(im,0,0,c.width,c.height); const thumb=c.toDataURL('image/jpeg',0.7);
     const imgs={}; S.camadas.forEach(L=>{ if(L.tipo!=='texto'&&String(L.arquivo).startsWith('logo:')){ const u=aURL(S.imgs[L.arquivo]); if(u) imgs[L.arquivo]=u; } });
-    const n=1+l.reduce((m,x)=>Math.max(m,x.n||0),0); const e={id:Date.now(),n,nome:'Protetor '+n,quando:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),thumb,estado:JSON.parse(JSON.stringify({c:S.camadas,e:S.evaCor,i:S.cor1||null,s:!!S.semNome})),imgs};
+    const n=1+l.reduce((m,x)=>Math.max(m,x.n||0),0); const e={id:Date.now(),n,nome:(()=>{ try{ const pt=[]; S.camadas.forEach(L=>{ const t=L.tipo==='texto'?String(L.texto||'').trim():String(L.nome||'').trim(); if(t&&!L.padrao&&!pt.includes(t)) pt.push(t); }); const cn=(CORES.find(c=>String(c[1]).toLowerCase()===String(S.evaCor).toLowerCase())||[])[0]; if(cn) pt.push('EVA '+cn); const s=pt.join(', ').slice(0,60); return s||('Protetor '+n); }catch(er){ return 'Protetor '+n; } })(),quando:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),thumb,estado:JSON.parse(JSON.stringify({c:S.camadas,e:S.evaCor,i:S.cor1||null,s:!!S.semNome})),imgs};
     l.unshift(e); while(l.length>30) l.pop(); if(!grava(l)){ l.shift(); return {ok:false}; } return {ok:true,nome:e.nome,total:l.length}; };
   window.__salvos=()=>ler().map(x=>({id:x.id,nome:x.nome,quando:x.quando,thumb:x.thumb}));
   window.__renomearSalvo=(id,nome)=>{ const l=ler(); const e=l.find(x=>x.id===id); if(!e) return false; e.nome=String(nome||'').trim().slice(0,40)||e.nome; return grava(l); };
