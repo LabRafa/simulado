@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130060542'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130061113'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1172,11 +1172,11 @@ function regeneraEstudio(){                    // horizonte do estúdio: brilho 
   gr.addColorStop(0,'#f6f7f3'); gr.addColorStop(1,'#c5cbc0'); g.fillStyle=gr; g.fillRect(0,0,4,256);
   const bg=new THREE.CanvasTexture(c); bg.colorSpace=THREE.SRGBColorSpace; cena.background=bg; window.__fundoClaro=bg; }
 const luz=new THREE.DirectionalLight(0xffffff,2.2); luz.position.set(40,80,90); cena.add(luz);
-let ceuCena=null;
-const montaCeuEnv=()=>{      /* o reflexo do protetor com fundo ceu = o MESMO ceu do fundo (mesmas cores, mesmo sol), sem nuvens e sem lampada */
+let ceuCena=null, campoCena=null;
+const montaCeuEnv=(grama)=>{      /* o reflexo do protetor com fundo ceu = o MESMO ceu do fundo (mesmas cores, mesmo sol), sem nuvens e sem lampada */
   const e=new THREE.Scene(), L=(r,g,b)=>[r,g,b].map(v=>(Math.pow(v/255,2.2)*1.9).toFixed(4)).join(',');
   const fs='varying vec3 p; void main(){ float y=p.y; vec3 c0=vec3('+L(224,241,252)+'); vec3 c1=vec3('+L(148,205,246)+'); vec3 c2=vec3('+L(44,132,226)+'); vec3 c3=vec3('+L(14,72,186)+'); vec3 c; '+
-    'if(y>0.0){ c = y<0.25 ? mix(c0,c1,y/0.25) : (y<0.6 ? mix(c1,c2,(y-0.25)/0.35) : mix(c2,c3,(y-0.6)/0.4)); } else { c=mix(c0*0.85,vec3(0.55,0.62,0.66),pow(-y,0.4)); } gl_FragColor=vec4(c,1.0);} ';
+    'if(y>0.0){ c = y<0.25 ? mix(c0,c1,y/0.25) : (y<0.6 ? mix(c1,c2,(y-0.25)/0.35) : mix(c2,c3,(y-0.6)/0.4)); } else { c='+(grama?'mix(c0*0.5,vec3(0.10,0.42,0.12)*1.35,pow(-y,0.35))':'mix(c0*0.85,vec3(0.55,0.62,0.66),pow(-y,0.4))')+'; } gl_FragColor=vec4(c,1.0);} ';
   e.add(new THREE.Mesh(new THREE.SphereGeometry(300,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',fragmentShader:fs})));
   const dirSol=new THREE.Vector3(-0.45,0.62,0.64).normalize();
   const sol=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.97,0.9).multiplyScalar(600)})); sol.position.copy(dirSol).multiplyScalar(250); sol.lookAt(0,0,0); e.add(sol);
@@ -1214,7 +1214,7 @@ const borrada=null;      /* paredes laterais lisas + faixa nitida do alto da fot
   const d=dirLuzAcad(), jan=new THREE.Mesh(new THREE.PlaneGeometry(200,150),matJan(6)); jan.position.copy(d).multiplyScalar(280); jan.lookAt(0,0,0); e.add(jan);      /* janela forte na direcao do ponto mais claro da foto */
   return e; };
 window.__envFundo=(nome)=>{ if(nome==='academia'){ acadCena=acadCena||montaAcadEnv(); escenaEnv=acadCena; aplicaLuzAcad(); luz.color.setRGB(1,0.98,0.95); luz.intensity=3.0; window.__VK=1.8; window.__ENVK=1.4; }
-  else if(nome==='ceu'||nome==='campo'){ ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
+  else if(nome==='ceu'||nome==='campo'){ if(nome==='campo'){ campoCena=campoCena||montaCeuEnv(true); escenaEnv=campoCena; } else { ceuCena=ceuCena||montaCeuEnv(); escenaEnv=ceuCena; } luz.position.set(-45,62,64).multiplyScalar(1.4); luz.color.setRGB(1,0.96,0.88); luz.intensity=4.2; window.__VK=2.6; window.__ENVK=1.5; }
   else { escenaEnv=estudioCena; luz.position.set(40,80,90); luz.color.setRGB(1,1,1); luz.intensity=2.2; window.__VK=1; window.__ENVK=1; }
   try{ aplicarAjustes(); }catch(e){}
   chaveEstudio=''; try{ regeneraEstudio(); }catch(e){} window.__sujar&&window.__sujar(900); };
