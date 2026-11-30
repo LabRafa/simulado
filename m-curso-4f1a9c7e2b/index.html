@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129232135'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129232319'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1373,9 +1373,13 @@ window.__pdfGrafica=async n=>{
   pag.forEach((itens,pi)=>{ if(pi>0) doc.addPage([F.pagW,F.pagH],'p'); if(F.id!=='unico'){ doc.setFontSize(6); doc.setTextColor(120); doc.text('Protetor bucal - '+n+' conjunto(s) - pagina '+(pi+1)+'/'+pag.length+' - '+F.nome+', area util '+F.uW/10+' x '+F.uH/10+' cm - escala 100% - fundo transparente, branco imprime',ox,Math.max(3,oy-3)); }
     itens.forEach(it=>{ doc.addImage(url[it.k],'PNG',ox+it.x,oy+it.y,it.w,it.h,'peca'+it.k,'FAST'); if(window.__impCorte!==false){ doc.setDrawColor(255,0,255); doc.setLineWidth(0.1); doc.rect(ox+it.x,oy+it.y,it.w,it.h); } }); });
   doc.save('protetor-grafica-'+F.nome.replace(/\s|ú/g,m=>m===' '?'-':'u')+'-'+n+'x.pdf'); return {paginas:pag.length}; };
+function pngComDpi(cv,dpi){ const b64=cv.toDataURL('image/png').split(',')[1]; const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  const ppm=Math.round(dpi/0.0254); const chunk=new Uint8Array(21); const dv=new DataView(chunk.buffer); dv.setUint32(0,9); chunk.set([112,72,89,115],4); dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
+  let crc=-1; const tb=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?(0xEDB88320^(c>>>1)):(c>>>1); tb[n]=c>>>0; } for(let i=4;i<17;i++) crc=tb[(crc^chunk[i])&255]^(crc>>>8); dv.setUint32(17,(crc^-1)>>>0);
+  const out=new Uint8Array(u.length+21); out.set(u.subarray(0,33),0); out.set(chunk,33); out.set(u.subarray(33),54); return URL.createObjectURL(new Blob([out],{type:'image/png'})); }
 window.__pngGrafica=async n=>{ const pecas=pecasImpressao(); if(!pecas.length) return null; const {pag,F}=empacota(pecas,n); const k=600/25.4; let feito=0;
   for(let pi=0;pi<pag.length;pi++){ const cv=document.createElement('canvas'); cv.width=Math.round(F.uW*k); cv.height=Math.round(F.uH*k); const g=cv.getContext('2d'); g.imageSmoothingQuality='high'; pag[pi].forEach(it=>{ g.drawImage(pecas[it.k].cv,it.x*k,it.y*k,it.w*k,it.h*k); if(window.__impCorte!==false){ g.strokeStyle='#ff00ff'; g.lineWidth=Math.max(1,0.1*k); g.strokeRect(it.x*k,it.y*k,it.w*k,it.h*k); } });
-    const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='protetor-grafica-'+F.id+'-'+n+'x-p'+(pi+1)+'.png'; document.body.append(a); a.click(); a.remove(); feito++; await new Promise(r=>setTimeout(r,400)); } return {paginas:feito}; };
+    const a=document.createElement('a'); a.href=pngComDpi(cv,600); a.download='protetor-grafica-'+F.id+'-'+n+'x-p'+(pi+1)+'.png'; document.body.append(a); a.click(); a.remove(); feito++; await new Promise(r=>setTimeout(r,400)); } return {paginas:feito}; };
 $('#b-png-3d').onclick=()=>{ (compositor||renderer).render(cena,cam); baixar(renderer.domElement.toDataURL('image/png'),'protetor-3d.png'); };
 
 /* ---------- ENVIAR PEDIDO (29/11/2026): resumo escrito + imagens + link da montagem ---------- */
