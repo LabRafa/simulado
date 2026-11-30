@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129234423'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129234912'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -629,16 +629,25 @@ function calculaBorda(sigMm){ baixoSig=sigMm;
   const s=new Float32Array(FW); for(let q=0;q<FW;q++){ let a=0; for(let r=-R;r<=R;r++){ a+=b[Math.min(FW-1,Math.max(0,q+r))]*ker[r+R]; } s[q]=a/soma; }
   baixoCol=s; }
 function textoCanvas(L,modo){
-  const m=medir(L); const cap=L.h*PXMM, pad=Math.ceil(2.2*PXMM); const w=Math.ceil(m.w*PXMM+2*pad), h=Math.ceil(cap*1.5+2*pad);
+  const m=medir(L); const cap=L.h*PXMM; const pad0=Math.ceil(2.2*PXMM);
+  /* o quadro do texto nasce da TINTA real da fonte (nao de uma altura suposta): nenhuma fonte, com floreio ou cauda, perde pedaco (Rafael, 29/11/2026) */
+  const mc=document.createElement('canvas').getContext('2d'); mc.font=`${m.fs}px "${L.fonte}"`; mc.textAlign='center'; mc.textBaseline='alphabetic'; const mt=mc.measureText(L.texto||' ');
+  const folga=Math.ceil(1.8*PXMM); const asc=Math.max(cap,mt.actualBoundingBoxAscent||0), desc=Math.max(cap*0.5,mt.actualBoundingBoxDescent||0), meia=Math.max(m.w*PXMM/2,mt.actualBoundingBoxLeft||0,mt.actualBoundingBoxRight||0);
+  const pad=Math.ceil(pad0+Math.max(0,asc-cap)); const w=Math.ceil(2*(meia+pad0+folga)), h=Math.ceil(pad+cap+desc+pad0+folga);
   const t=document.createElement('canvas'); t.width=w; t.height=h; const c=t.getContext('2d'); c.font=`${m.fs}px "${L.fonte}"`; c.textAlign='center'; c.textBaseline='alphabetic';
   const y=pad+cap, x=w/2;
   const metal=ehMetal(L);
   if(metal&&modo!=='metal'&&temContorno(L)){ c.lineJoin='round'; c.lineWidth=0.7*PXMM; c.strokeStyle=modo==='cor'?'#0d0d0d':'#fff'; c.strokeText(L.texto,x,y); }      // contorno preto leve
   if(L.borda&&!metal){ c.lineJoin='round'; c.lineWidth=1.6*PXMM; c.strokeStyle=modo==='cor'?L.corBorda:'#fff'; c.strokeText(L.texto,x,y); }
   c.fillStyle=modo==='cor'?estiloTexto(c,L,y,cap):'#fff'; c.fillText(L.texto,x,y); return {t,pad,w,h,cap}; }
+const BOT_CACHE=new Map();
+window.__textoCv=(L,modo)=>textoCanvas(L,modo); window.__desenhaCamada=(c,L)=>desenharCamada(c,L); window.__fwfh=()=>[FW,FH,PXMM];
 function colarCurvado(c,o,L){        // a base das letras acompanha a curva da borda de baixo do protetor
   const X0=L.x*PXMM-o.w/2, Y0=L.y*PXMM-o.cap/2-o.pad; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol?baixoCol[xc]:0;
-  for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol?baixoCol[X]-ref:0; c.drawImage(o.t,i,0,1,o.h,X,Y0+d,1,o.h); } }
+  /* a tinta nunca passa da borda de baixo do protetor: se o floreio/cauda de alguma letra (a primeira, no canto, onde a borda sobe) cairia fora, o nome inteiro sobe o minimo necessario, sem deformar (Rafael, 29/11/2026: "isso nao pode acontecer com NENHUMA FONTE") */
+  const kb=[L.texto,L.fonte,L.h,L.borda?1:0,PXMM,o.w,o.h].join('|'); let bot=BOT_CACHE.get(kb); if(!bot){ bot=new Int16Array(o.w); const dd=o.t.getContext('2d').getImageData(0,0,o.w,o.h).data; for(let i=0;i<o.w;i++){ let b=-1; for(let y=o.h-1;y>=0;y--){ if(dd[(y*o.w+i)*4+3]>12){ b=y+1; break; } } bot[i]=b; } if(BOT_CACHE.size>24) BOT_CACHE.delete(BOT_CACHE.keys().next().value); BOT_CACHE.set(kb,bot); }
+  let lift=0; if(baixoCol){ const marg=0.5*PXMM; for(let i=0;i<o.w;i++){ if(bot[i]<0) continue; const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol[X]-ref; const excesso=Y0+d+bot[i]-(baixoCol[X]-marg); if(excesso>lift) lift=excesso; } }
+  for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol?baixoCol[X]-ref:0; c.drawImage(o.t,i,0,1,o.h,X,Y0+d-lift,1,o.h); } }
 function imagem(arq){
   if(S.imgs[arq]) return S.imgs[arq];
   const sp=arq.endsWith('#sp'), base=sp?arq.slice(0,-3):arq; const im=new Image(); im.onload=redesenhar; S.imgs[arq]=im;
