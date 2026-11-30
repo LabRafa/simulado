@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129231300'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129232135'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -593,7 +593,7 @@ const S = {corSlot:{1:'#ffffff',2:'prata'}, evaCor:'#111111', camadas:[], sel:nu
 let FW, FH, mascara; window.__S=S; window.__baixo=()=>baixoCol; window.__redes=()=>redesenhar();
 const folha = document.createElement('canvas');           // textura (o que vai no protetor)
 const mascarada = document.createElement('canvas');
-const alturaRaw = document.createElement('canvas'), alturaFin = document.createElement('canvas');   // mapa de relevo: adesivo = 0,3 mm acima do EVA
+const alturaRaw = document.createElement('canvas'), alturaFin = document.createElement('canvas'), alturaGlow = document.createElement('canvas');   // mapa de relevo: adesivo = 0,3 mm acima do EVA
 const camadasCv=document.createElement('canvas'); let matCamada1, texBorda, texGlint, texIrid; const mascCv={}; const bandaCv=document.createElement('canvas'), glintCv=document.createElement('canvas'), amostraCv=document.createElement('canvas'); const uFA={value:new THREE.Color('#18d6a0')}, uFB={value:new THREE.Color('#7d3cff')}, uFExp={value:2.2}, uFGain={value:1.3}; const uSol={value:3.5}, uBril={value:6}, uSolV={value:new THREE.Vector3(0,1,0)}, uSolExp={value:40}, uSolBase={value:0.15}; const solMundo=new THREE.Vector3(0,1,0); let texAltura, texMetal, texRug, texEmi; const metalPrataCv=document.createElement('canvas'), metalOuroCv=document.createElement('canvas'), tmpGraoCv=document.createElement('canvas'); let ruidoCv=null, ruidoTam=0; const bordaCv=document.createElement('canvas'), emiCv=document.createElement('canvas'); const rugCv=document.createElement('canvas'); const metalCv=document.createElement('canvas');
 const prev = $('#folha');
 const uRefl={value:0}, uRefAd={value:0};      // reflexo visível em EVA claro: os painéis de luz do estúdio aparecem como faixas de sombra (no preto aparecem claras)
@@ -749,9 +749,10 @@ function pintar(){
   const af=alturaFin.getContext('2d'); af.fillStyle='#000'; af.fillRect(0,0,FW,FH); const PQ=ajAtual(); af.filter=`blur(${PQ.quina}px)`; af.drawImage(alturaRaw,0,0); af.filter='none';
   // fio de brilho suave nos cantos do adesivo (emissivo): |borrado - nítido| = faixa fina em volta da borda
   // fio de luz ULTRAFINO: núcleo de ~1 px (bem forte) + uma aura leve em volta (largura e força configuráveis)
+  const agl=alturaGlow.getContext('2d'); if(alturaGlow.width!==FW||alturaGlow.height!==FH){ alturaGlow.width=FW; alturaGlow.height=FH; } agl.globalCompositeOperation='source-over'; agl.fillStyle='#000'; agl.fillRect(0,0,FW,FH); S.camadas.forEach(L=>{ if(L.tipo==='adesivo'&&!(L.contorno>0)) return; desenharAltura(agl,L); });   // o fio de brilho da borda só existe onde há borda: ornamento/logotipo com borda 0 fica sem linha branca (Rafael, 29/11/2026)
   const tN=tmpGraoCv.getContext('2d'), tA=bandaCv.getContext('2d');
   for(const [g,r] of [[tN,0.45],[tA,PQ.bordaLarg]]){ g.globalAlpha=1; g.globalCompositeOperation='source-over'; g.fillStyle='#000'; g.fillRect(0,0,FW,FH);
-    g.filter=`blur(${r}px)`; g.drawImage(alturaRaw,0,0); g.filter='none'; g.globalCompositeOperation='difference'; g.drawImage(alturaRaw,0,0); g.globalCompositeOperation='source-over'; }
+    g.filter=`blur(${r}px)`; g.drawImage(alturaGlow,0,0); g.filter='none'; g.globalCompositeOperation='difference'; g.drawImage(alturaGlow,0,0); g.globalCompositeOperation='source-over'; }
   const bc=bordaCv.getContext('2d'); bc.globalAlpha=1; bc.globalCompositeOperation='source-over'; bc.fillStyle='#000'; bc.fillRect(0,0,FW,FH);
   bc.globalCompositeOperation='lighter'; bc.globalAlpha=Math.min(1,PQ.bordaSkirt*2); bc.drawImage(bandaCv,0,0); bc.globalAlpha=1; bc.drawImage(tmpGraoCv,0,0); bc.drawImage(tmpGraoCv,0,0); bc.drawImage(tmpGraoCv,0,0); bc.globalCompositeOperation='source-over';
   const ec=emiCv.getContext('2d'); ec.globalCompositeOperation='source-over'; ec.globalAlpha=1; ec.drawImage(folha,0,0);
@@ -1294,7 +1295,7 @@ async function iniciar(){
   const inicial=lista.find(e=>e.id===idSalvo)||lista.find(e=>e.id==='medio')||lista[0]||{id:'medio',nome:'Médio',arquivo:'protetor.glb'};
   const [info0,cat]=await Promise.all([fetch('modelo-info.json').then(r=>r.json()),fetch('catalogo.json').then(r=>r.json())]); const info=inicial.info||info0;
   S.info=info; S.catalogo=cat; try{ await window.__carregaFontesUsuario(cat); }catch(e){} [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
-  [folha,mascarada,prev,alturaRaw,alturaFin,metalCv,rugCv,bordaCv,emiCv,tmpGraoCv,bandaCv].forEach(c=>{c.width=FW;c.height=FH;});
+  [folha,mascarada,prev,alturaRaw,alturaFin,alturaGlow,metalCv,rugCv,bordaCv,emiCv,tmpGraoCv,bandaCv].forEach(c=>{c.width=FW;c.height=FH;});
   $('#medidas').textContent=`Faixa de ${info.folha_mm[0]} × ${info.folha_mm[1]} mm · protetor ${info.largura_modelo_mm} × ${info.profundidade_mm} mm`;
   mascara=await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src='folha-contorno.png';});
   calculaBorda(2.0);
