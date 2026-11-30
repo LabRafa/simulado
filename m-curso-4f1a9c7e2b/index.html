@@ -379,7 +379,13 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129223211'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129223439'; if(APP_V.startsWith('__')) return;
+  const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+  try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
+  /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
+  const avisa=()=>{ if(document.getElementById('pv-upd')) return; const d=document.createElement('div'); d.id='pv-upd'; d.setAttribute('role','status'); d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:#17191c;color:#fff;border-radius:16px;padding:12px 14px;font:600 14px "Instrument Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;max-width:92vw'; d.innerHTML='<span>Tem uma versão nova do site. Salve seu protetor (disquete) antes de atualizar.</span>'; const b=document.createElement('button'); b.type='button'; b.textContent='Atualizar'; b.style.cssText='border:0;border-radius:99px;padding:10px 16px;background:#fff;color:#17191c;font:700 14px "Instrument Sans",sans-serif;cursor:pointer;white-space:nowrap'; b.onclick=()=>{ const u=new URL(location.href); u.searchParams.set('u',String(Date.now())); location.replace(u.toString()); }; d.append(b); document.body.append(d); };
+  const checa=()=>consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V) avisa(); });
+  setInterval(checa,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checa(); }); })();
 </script>
 <script>
 (function(){
@@ -584,7 +590,7 @@ function estiloTexto(c,L,yBase,cap){ const m=METAL[L.cor]; if(!m) return corAd(L
 const CORES = [['Preto','#111111'],['Branco','#d4d4d4'],['Amarelo','#F5C400'],['Laranja','#ee7a1a'],['Vermelho','#c8202b'],['Rosa','#e86a9a'],['Roxo','#6a3fb0'],['Azul','#1d5fc4'],['Azul claro','#4fb3e8'],['Verde','#1f9d55'],['Cinza','#8a8d90']];
 
 const S = {corSlot:{1:'#ffffff',2:'prata'}, evaCor:'#111111', camadas:[], sel:null, info:null, cat:null, catalogo:null, imgs:{}, nextId:1};
-let FW, FH, mascara; window.__S=S; window.__redes=()=>redesenhar();
+let FW, FH, mascara; window.__S=S; window.__baixo=()=>baixoCol; window.__redes=()=>redesenhar();
 const folha = document.createElement('canvas');           // textura (o que vai no protetor)
 const mascarada = document.createElement('canvas');
 const alturaRaw = document.createElement('canvas'), alturaFin = document.createElement('canvas');   // mapa de relevo: adesivo = 0,3 mm acima do EVA
