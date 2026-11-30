@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129222923'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129223051'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
 </script>
 <script>
 (function(){
@@ -529,7 +529,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const tst=document.createElement('div'); tst.id='sh-toast'; tst.setAttribute('role','status'); sh.append(tst); let tt=0; window.__toast=t=>{ tst.textContent=t; tst.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>tst.classList.remove('on'),1600); };
   window.__fecharPainel=()=>{ if(aberta) abrir(aberta); };
   window.__modoPos=(on,que)=>{ const b=document.getElementById('sh-pos'); b.hidden=!on; if(on) document.getElementById('sh-pos-t').textContent='Arraste '+que+' para posicionar'; document.getElementById('sh-menos').hidden=document.getElementById('sh-mais').hidden=(que==='o nome'); };
-  document.getElementById('sh-menos').onclick=()=>window.__posTam(0.94); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.06); document.getElementById('sh-feito').onclick=()=>window.__posFim(); document.getElementById('sh-apagar').onclick=()=>window.__posApagar();
+  document.getElementById('sh-menos').onclick=()=>window.__posTam(0.87); document.getElementById('sh-mais').onclick=()=>window.__posTam(1.15); document.getElementById('sh-feito').onclick=()=>window.__posFim(); document.getElementById('sh-apagar').onclick=()=>window.__posApagar();
   document.getElementById('b-apagar-nome').onclick=()=>window.__apagarNome(); document.getElementById('b-apagar-logo').onclick=()=>window.__apagarLogo(null,'logo'); document.getElementById('b-apagar-sorriso').onclick=()=>window.__apagarLogo(null,'sorriso');   // toque no protetor/nome/logo abre o painel certo
   document.getElementById('logo-aviso').setAttribute('aria-live','polite');
   document.getElementById('sh-ok').onclick=()=>abrir(aberta);
