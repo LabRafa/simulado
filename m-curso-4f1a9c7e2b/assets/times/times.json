@@ -2,101 +2,409 @@
  {
   "nome": "Athletico Paranaense",
   "arq": "assets/times/athletico-paranaense.png",
-  "mini": "assets/times/mini/athletico-paranaense.png"
+  "mini": "assets/times/mini/athletico-paranaense.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Atlético Mineiro",
   "arq": "assets/times/atletico-mineiro.png",
-  "mini": "assets/times/mini/atletico-mineiro.png"
+  "mini": "assets/times/mini/atletico-mineiro.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Bahia",
   "arq": "assets/times/bahia.png",
-  "mini": "assets/times/mini/bahia.png"
+  "mini": "assets/times/mini/bahia.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Botafogo",
   "arq": "assets/times/botafogo.png",
-  "mini": "assets/times/mini/botafogo.png"
+  "mini": "assets/times/mini/botafogo.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Chapecoense",
   "arq": "assets/times/chapecoense.png",
-  "mini": "assets/times/mini/chapecoense.png"
+  "mini": "assets/times/mini/chapecoense.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Corinthians",
   "arq": "assets/times/corinthians.png",
-  "mini": "assets/times/mini/corinthians.png"
+  "mini": "assets/times/mini/corinthians.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Coritiba",
   "arq": "assets/times/coritiba.png",
-  "mini": "assets/times/mini/coritiba.png"
+  "mini": "assets/times/mini/coritiba.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Cruzeiro",
   "arq": "assets/times/cruzeiro.png",
-  "mini": "assets/times/mini/cruzeiro.png"
+  "mini": "assets/times/mini/cruzeiro.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Flamengo",
   "arq": "assets/times/flamengo.png",
-  "mini": "assets/times/mini/flamengo.png"
+  "mini": "assets/times/mini/flamengo.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Fluminense",
   "arq": "assets/times/fluminense.png",
-  "mini": "assets/times/mini/fluminense.png"
+  "mini": "assets/times/mini/fluminense.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Grêmio",
   "arq": "assets/times/gremio.png",
-  "mini": "assets/times/mini/gremio.png"
+  "mini": "assets/times/mini/gremio.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Internacional",
   "arq": "assets/times/internacional.png",
-  "mini": "assets/times/mini/internacional.png"
+  "mini": "assets/times/mini/internacional.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Mirassol",
   "arq": "assets/times/mirassol.png",
-  "mini": "assets/times/mini/mirassol.png"
+  "mini": "assets/times/mini/mirassol.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Palmeiras",
   "arq": "assets/times/palmeiras.png",
-  "mini": "assets/times/mini/palmeiras.png"
+  "mini": "assets/times/mini/palmeiras.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Red Bull Bragantino",
   "arq": "assets/times/rb-bragantino.png",
-  "mini": "assets/times/mini/rb-bragantino.png"
+  "mini": "assets/times/mini/rb-bragantino.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Remo",
   "arq": "assets/times/clube-do-remo.png",
-  "mini": "assets/times/mini/clube-do-remo.png"
+  "mini": "assets/times/mini/clube-do-remo.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Santos",
   "arq": "assets/times/santos.png",
-  "mini": "assets/times/mini/santos.png"
+  "mini": "assets/times/mini/santos.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "São Paulo",
   "arq": "assets/times/sao-paulo.png",
-  "mini": "assets/times/mini/sao-paulo.png"
+  "mini": "assets/times/mini/sao-paulo.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Vasco da Gama",
   "arq": "assets/times/vasco-da-gama.png",
-  "mini": "assets/times/mini/vasco-da-gama.png"
+  "mini": "assets/times/mini/vasco-da-gama.png",
+  "grupo": "Clubes (Série A 2025-2026)"
  },
  {
   "nome": "Vitória",
   "arq": "assets/times/vitoria.png",
-  "mini": "assets/times/mini/vitoria.png"
+  "mini": "assets/times/mini/vitoria.png",
+  "grupo": "Clubes (Série A 2025-2026)"
+ },
+ {
+  "nome": "Alemanha",
+  "arq": "assets/times/selecoes/germany.png",
+  "mini": "assets/times/selecoes/mini/germany.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Argentina",
+  "arq": "assets/times/selecoes/argentina.png",
+  "mini": "assets/times/selecoes/mini/argentina.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Argélia",
+  "arq": "assets/times/selecoes/algeria.png",
+  "mini": "assets/times/selecoes/mini/algeria.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Arábia Saudita",
+  "arq": "assets/times/selecoes/saudi-arabia.png",
+  "mini": "assets/times/selecoes/mini/saudi-arabia.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Austrália",
+  "arq": "assets/times/selecoes/australia.png",
+  "mini": "assets/times/selecoes/mini/australia.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Brasil",
+  "arq": "assets/times/selecoes/brazil.png",
+  "mini": "assets/times/selecoes/mini/brazil.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Bélgica",
+  "arq": "assets/times/selecoes/belgium.png",
+  "mini": "assets/times/selecoes/mini/belgium.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Bósnia e Herzegovina",
+  "arq": "assets/times/selecoes/bosnia-and-herzegovina.png",
+  "mini": "assets/times/selecoes/mini/bosnia-and-herzegovina.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Cabo Verde",
+  "arq": "assets/times/selecoes/cabo-verde.png",
+  "mini": "assets/times/selecoes/mini/cabo-verde.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Canadá",
+  "arq": "assets/times/selecoes/canada.png",
+  "mini": "assets/times/selecoes/mini/canada.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Catar",
+  "arq": "assets/times/selecoes/qatar.png",
+  "mini": "assets/times/selecoes/mini/qatar.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Colômbia",
+  "arq": "assets/times/selecoes/colombia.png",
+  "mini": "assets/times/selecoes/mini/colombia.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Coreia do Sul",
+  "arq": "assets/times/selecoes/south-korea.png",
+  "mini": "assets/times/selecoes/mini/south-korea.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Costa do Marfim",
+  "arq": "assets/times/selecoes/cote-d-ivoire.png",
+  "mini": "assets/times/selecoes/mini/cote-d-ivoire.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Croácia",
+  "arq": "assets/times/selecoes/croatia.png",
+  "mini": "assets/times/selecoes/mini/croatia.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Curaçao",
+  "arq": "assets/times/selecoes/curacao.png",
+  "mini": "assets/times/selecoes/mini/curacao.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Egito",
+  "arq": "assets/times/selecoes/egypt.png",
+  "mini": "assets/times/selecoes/mini/egypt.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Equador",
+  "arq": "assets/times/selecoes/ecuador.png",
+  "mini": "assets/times/selecoes/mini/ecuador.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Escócia",
+  "arq": "assets/times/selecoes/scotland.png",
+  "mini": "assets/times/selecoes/mini/scotland.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Espanha",
+  "arq": "assets/times/selecoes/spain.png",
+  "mini": "assets/times/selecoes/mini/spain.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Estados Unidos",
+  "arq": "assets/times/selecoes/usa.png",
+  "mini": "assets/times/selecoes/mini/usa.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "França",
+  "arq": "assets/times/selecoes/france.png",
+  "mini": "assets/times/selecoes/mini/france.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Gana",
+  "arq": "assets/times/selecoes/ghana.png",
+  "mini": "assets/times/selecoes/mini/ghana.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Haiti",
+  "arq": "assets/times/selecoes/haiti.png",
+  "mini": "assets/times/selecoes/mini/haiti.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Holanda",
+  "arq": "assets/times/selecoes/dutch.png",
+  "mini": "assets/times/selecoes/mini/dutch.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Inglaterra",
+  "arq": "assets/times/selecoes/england.png",
+  "mini": "assets/times/selecoes/mini/england.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Iraque",
+  "arq": "assets/times/selecoes/iraq.png",
+  "mini": "assets/times/selecoes/mini/iraq.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Irã",
+  "arq": "assets/times/selecoes/iran.png",
+  "mini": "assets/times/selecoes/mini/iran.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Japão",
+  "arq": "assets/times/selecoes/japan.png",
+  "mini": "assets/times/selecoes/mini/japan.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Jordânia",
+  "arq": "assets/times/selecoes/jordan.png",
+  "mini": "assets/times/selecoes/mini/jordan.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Marrocos",
+  "arq": "assets/times/selecoes/morocco.png",
+  "mini": "assets/times/selecoes/mini/morocco.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "México",
+  "arq": "assets/times/selecoes/mexico.png",
+  "mini": "assets/times/selecoes/mini/mexico.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Noruega",
+  "arq": "assets/times/selecoes/norway.png",
+  "mini": "assets/times/selecoes/mini/norway.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Nova Zelândia",
+  "arq": "assets/times/selecoes/new-zealand.png",
+  "mini": "assets/times/selecoes/mini/new-zealand.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Panamá",
+  "arq": "assets/times/selecoes/panama.png",
+  "mini": "assets/times/selecoes/mini/panama.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Paraguai",
+  "arq": "assets/times/selecoes/paraguay.png",
+  "mini": "assets/times/selecoes/mini/paraguay.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Portugal",
+  "arq": "assets/times/selecoes/portugal.png",
+  "mini": "assets/times/selecoes/mini/portugal.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "RD Congo",
+  "arq": "assets/times/selecoes/congo-dr.png",
+  "mini": "assets/times/selecoes/mini/congo-dr.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Senegal",
+  "arq": "assets/times/selecoes/senegal.png",
+  "mini": "assets/times/selecoes/mini/senegal.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Suécia",
+  "arq": "assets/times/selecoes/sweden.png",
+  "mini": "assets/times/selecoes/mini/sweden.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Suíça",
+  "arq": "assets/times/selecoes/switzerland.png",
+  "mini": "assets/times/selecoes/mini/switzerland.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Tchéquia",
+  "arq": "assets/times/selecoes/czech-republic.png",
+  "mini": "assets/times/selecoes/mini/czech-republic.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Tunísia",
+  "arq": "assets/times/selecoes/tunisia.png",
+  "mini": "assets/times/selecoes/mini/tunisia.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Turquia",
+  "arq": "assets/times/selecoes/turkey.png",
+  "mini": "assets/times/selecoes/mini/turkey.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Uruguai",
+  "arq": "assets/times/selecoes/uruguay.png",
+  "mini": "assets/times/selecoes/mini/uruguay.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Uzbequistão",
+  "arq": "assets/times/selecoes/uzbekistan.png",
+  "mini": "assets/times/selecoes/mini/uzbekistan.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "África do Sul",
+  "arq": "assets/times/selecoes/south-africa.png",
+  "mini": "assets/times/selecoes/mini/south-africa.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
+ },
+ {
+  "nome": "Áustria",
+  "arq": "assets/times/selecoes/austria.png",
+  "mini": "assets/times/selecoes/mini/austria.png",
+  "grupo": "Seleções (Copa do Mundo 2026)"
  }
 ]

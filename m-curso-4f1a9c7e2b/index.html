@@ -94,7 +94,10 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #sh-ped .bt button{flex:1;border:0;border-radius:99px;padding:13px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
 #sh-ped #ped-env{background:#17191c;color:#fff}
 #sh-ped #ped-x{background:rgba(23,25,28,.08);color:#17191c}
-#g-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
+#g-times{margin-top:8px}
+#g-times .tm-t{font:700 14px "Instrument Sans",sans-serif;margin:16px 0 8px;color:var(--tinta)}
+#g-times .tm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+#g-times [hidden]{display:none!important}
 #g-times button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:8px 4px;cursor:pointer;font:500 11px "Instrument Sans",sans-serif;color:var(--tinta);min-height:44px}
 #g-times button img{width:52px;height:52px;object-fit:contain}
 #g-times button:focus-visible{outline:3px solid #1d5fc4;outline-offset:2px}
@@ -330,7 +333,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129204811'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129213025'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
 </script>
 <script>
 (function(){
@@ -367,7 +370,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="logo">
       <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
-      <label class="campo" style="margin-top:22px">Times</label><div id="g-times" role="list"></div>
+      <label class="campo" style="margin-top:22px" for="busca-times">Times e seleções</label><input type="search" id="busca-times" placeholder="Buscar (ex.: Flamengo, Brasil)" autocomplete="off" style="width:100%;font:500 15px 'Instrument Sans',sans-serif;padding:11px 14px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;box-sizing:border-box"><div id="g-times"></div>
       <button class="apagar" id="b-apagar-logo" hidden>Remover o logotipo</button>
       <div class="posicao" id="pos-logo"></div>
       <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:10px">Para posicionar: toque 2 vezes no logotipo, em cima do protetor, e arraste.</p>
@@ -396,7 +399,8 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
         P.itens.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar '+t.nome+(t.tipo==='canto'?' (adesivo de canto)':' (adesivo completo)')); b.innerHTML='<img src="'+(t.mini||t.arq)+'" alt="" decoding="async"><span>'+t.nome+'</span><small>'+(t.tipo==='canto'?'canto':'completo')+'</small>'; b.onclick=()=>usa(t); gr.append(b); }); g.append(gr); }); };
     fetch('assets/biblioteca/ornamentos.json',{cache:'no-cache'}).then(r=>r.json()).then(L=>monta(L.length?L:FALLBACK)).catch(()=>monta(FALLBACK)); }
 
-  fetch('assets/times/times.json',{cache:'no-cache'}).then(r=>r.json()).then(L=>{ const g=document.getElementById('g-times'); L.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.setAttribute('aria-label','Usar o escudo do '+t.nome); b.innerHTML='<img src="'+(t.mini||t.arq)+'" alt="" loading="lazy" decoding="async" width="52" height="52"><span>'+t.nome+'</span>'; b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__nomeLogo=t.nome; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__nomeLogo=null; },4000); window.__toast&&window.__toast('Escudo do '+t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o escudo'); } }; g.append(b); }); }).catch(()=>{});
+  fetch('assets/times/times.json',{cache:'no-cache'}).then(r=>r.json()).then(L=>{ const g=document.getElementById('g-times'); const grupos={}; const norm=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    L.forEach(t=>{ const nomeG=t.grupo||'Escudos'; let G=grupos[nomeG]; if(!G){ const h=document.createElement('div'); h.className='tm-t'; h.textContent=nomeG; const gr=document.createElement('div'); gr.className='tm-g'; gr.setAttribute('role','list'); g.append(h,gr); G=grupos[nomeG]={h,gr}; } const gc=G.gr; const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem'); b.dataset.n=norm(t.nome); b.setAttribute('aria-label','Usar o escudo: '+t.nome); b.innerHTML='<img src="'+(t.mini||t.arq)+'" alt="" loading="lazy" decoding="async" width="52" height="52"><span>'+t.nome+'</span>'; b.onclick=async()=>{ try{ const bl=await (await fetch(t.arq)).blob(); const f=new File([bl],t.nome+'.png',{type:'image/png'}); const dt=new DataTransfer(); dt.items.add(f); arq.files=dt.files; window.__nomeLogo=t.nome; arq.dispatchEvent(new Event('change')); setTimeout(()=>{ window.__nomeLogo=null; },4000); window.__toast&&window.__toast('Escudo do '+t.nome+' aplicado'); }catch(e){ window.__toast&&window.__toast('Não consegui abrir o escudo'); } }; gc.append(b); }); const bu=document.getElementById('busca-times'); if(bu) bu.oninput=()=>{ const q=norm(bu.value.trim()); Object.values(grupos).forEach(G=>{ let n=0; G.gr.querySelectorAll('button').forEach(b=>{ const ok=!q||b.dataset.n.includes(q); b.hidden=!ok; if(ok) n++; }); G.h.hidden=G.gr.hidden=(n===0); }); }; }).catch(()=>{});
 
   const colar=document.getElementById('logo-colar'); colar.textContent='Colar imagem (Ctrl+V)';
   ['dragenter','dragover'].forEach(e=>soltar.addEventListener(e,ev=>{ev.preventDefault();soltar.classList.add('sobre');}));
