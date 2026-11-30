@@ -190,6 +190,16 @@ details.grupo summary{cursor:pointer;font-weight:700;color:var(--texto)}
 #sh-imp .imp-comp{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px;cursor:pointer}
 #sh-imp .imp-comp input{width:20px;height:20px}
 #sh-imp #imp-n[readonly]{background:#eef0ec;color:#585d65}
+#shell .soltar-fonte{display:block;border:1.5px dashed #9aa0a6;border-radius:14px;padding:14px;text-align:center;cursor:pointer;margin-top:18px}
+#shell .soltar-fonte b{display:block;font-size:15px;margin-bottom:4px}
+#shell .soltar-fonte span{color:var(--mudo);font-size:13px;line-height:1.4}
+#shell .soltar-fonte.sobre{background:#eef3fb;border-color:#1d5fc4}
+#shell .tile{position:relative}
+#shell .tile .estrela,#shell .tile .lixo-fonte{position:absolute;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#9aa0a6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#shell .tile .estrela{right:6px}
+#shell .tile .estrela.on{color:#e8a800}
+#shell .tile .lixo-fonte{left:6px;color:#a32d2d}
+#shell .tile .estrela:focus-visible,#shell .tile .lixo-fonte:focus-visible{outline:3px solid #1d5fc4}
 #sh-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;padding:5px;background:rgba(251,250,247,.9);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
@@ -369,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129221640'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
+(function(){ const APP_V='20261129222154'; if(APP_V.startsWith('__')) return; try{ fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }).catch(()=>{}); }catch(e){} })();
 </script>
 <script>
 (function(){
@@ -402,6 +412,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
       <div class="grupo-cor" style="margin-top:20px"><div class="cab"><b>Cor do nome</b><em id="n-ad"></em></div><div id="g-ad"></div></div>
       <div class="posicao" id="pos-nome"></div>
       <p class="nota" style="color:var(--mudo);font-size:14px;margin-top:6px">Para posicionar: toque 2 vezes no nome, em cima do protetor, e arraste.</p>
+      <label class="soltar-fonte" for="fonte-arq"><b>Adicionar minha fonte</b><span>Arquivo .otf ou .ttf. Fica guardada na sua conta (neste aparelho) e aparece primeiro, como favorita.</span></label><input type="file" id="fonte-arq" accept=".otf,.ttf,.woff,.woff2,font/otf,font/ttf" multiple hidden><div id="fonte-aviso" role="status" aria-live="polite" class="nota" style="font-size:13.5px;margin:6px 0 0"></div>
       <label class="campo" style="margin-top:22px">Fonte</label><div id="g-fontes"></div>
     </section>
     <section class="p" role="tabpanel" data-p="logo">
@@ -459,6 +470,13 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   }
 
   const LAB='5524981212558';
+  { const inp=document.getElementById('fonte-arq'), av=document.getElementById('fonte-aviso'), lab=document.querySelector('.soltar-fonte');
+    const envia=async files=>{ const L=[...files]; if(!L.length) return; av.textContent='Carregando...'; const ok=[], erros=[]; for(const f of L){ const r=await window.__adicionarFonte(f); if(r.ok) ok.push(r.f); else erros.push(f.name+': '+r.erro); }
+      if(ok.length){ window.__montaCatalogoFontes&&window.__montaCatalogoFontes(); const f=ok[ok.length-1]; const t=[...document.querySelectorAll('#g-fontes .tile')].find(x=>x.dataset.id===f.id); if(t) t.click(); setTimeout(()=>{ window.__redes&&window.__redes(); },400); setTimeout(()=>{ window.__redes&&window.__redes(); },1200); }
+      av.textContent=(ok.length?('Adicionada: '+ok.map(f=>f.nome).join(', ')+'. Marcada como favorita.'):'')+(erros.length?(' '+erros.join(' ')):''); };
+    inp.onchange=()=>{ envia(inp.files); inp.value=''; };
+    ['dragenter','dragover'].forEach(e=>lab.addEventListener(e,ev=>{ ev.preventDefault(); lab.classList.add('sobre'); })); ['dragleave','drop'].forEach(e=>lab.addEventListener(e,ev=>{ ev.preventDefault(); lab.classList.remove('sobre'); })); lab.addEventListener('drop',ev=>envia(ev.dataTransfer.files)); }
+
   { const imp=document.getElementById('sh-imp'), bi=document.getElementById('sh-enviar'), inN=document.getElementById('imp-n'), r2=document.getElementById('imp-res2'), av=document.getElementById('imp-av'); const comp=document.getElementById('imp-comp'); let fmtAtual='a3'; const qtd=()=>{ if(comp.checked&&fmtAtual!=='unico'){ const m=window.__maxCopias(); inN.value=m; return m; } return Math.max(1,Math.min(600,parseInt(inN.value,10)||1)); };
     let pgIdx=0; const previa=()=>{ const v=window.__previaGrafica(qtd(),pgIdx); const im=document.getElementById('imp-img'); if(!v){ im.removeAttribute('src'); im.hidden=true; document.getElementById('imp-pg').textContent=''; return; } im.hidden=false; im.src=v.url; pgIdx=v.pagina-1; document.getElementById('imp-pg').textContent='Folha '+v.pagina+' de '+v.paginas; document.getElementById('imp-ant').disabled=v.pagina<=1; document.getElementById('imp-prox').disabled=v.pagina>=v.paginas; };
     const atual=()=>{ previa(); const r=window.__resumoGrafica(qtd()); if(!r){ r2.textContent='Não há adesivos. Coloque um nome, escudo ou ornamental.'; av.hidden=true; return; } r2.textContent='Peças: '+r.pecas.map(p=>p.nome+' '+p.w.toFixed(0).replace('.',',')+' x '+p.h.toFixed(0)+' mm').join('; ')+'. Total: '+r.paginas+' folha(s) '+r.fmt.nome+(r.fmt.id==='unico'?' ('+r.fmt.pagW+' x '+r.fmt.pagH+' mm)':'')+'.'; if(r.avisos.length){ av.hidden=false; av.textContent='Atenção: peça maior que 3 x 2 cm pode rachar na curva do protetor: '+r.avisos.join(', ')+'. Prefira peças menores (ex.: nome em letras separadas).'; } else av.hidden=true; };
@@ -889,6 +907,22 @@ window.__COR_TXT=COR_TXT; window.__METAL=METAL;
 const _logoSel=origem=>{ const lg=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); return lg.find(l=>l.id===S.sel)||lg[lg.length-1]; };
 window.__bordaAtual=origem=>{ const L=_logoSel(origem); return L?{mm:L.contorno||0,cor:L.corContorno||'branco'}:null; };
 window.__bordaSet=(origem,mm,cor)=>{ const L=_logoSel(origem); if(!L) return false; L.contorno=Math.max(0,Math.min(10,+mm||0)); L.corContorno=cor==='eva'?'eva':'branco'; redesenhar(); return true; };
+/* ---------- MINHAS FONTES (29/11/2026): cada cliente envia as proprias fontes (.otf/.ttf); ficam na conta dele, favoritas, aparecem primeiro ---------- */
+{ const USUARIO='local';      /* quando existir login, aqui entra o id da conta de cada aluno */
+  const ab=()=>new Promise((ok,no)=>{ const r=indexedDB.open('pv_fontes',1); r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'k'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+  const todas=async()=>{ const db=await ab(); return new Promise(ok=>{ const q=db.transaction('f').objectStore('f').getAll(); q.onsuccess=()=>ok((q.result||[]).filter(x=>x.u===USUARIO)); q.onerror=()=>ok([]); }); };
+  const poe=async o=>{ const db=await ab(); return new Promise((ok,no)=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').put(o); t.oncomplete=ok; t.onerror=()=>no(t.error); }); };
+  const tira=async k=>{ const db=await ab(); return new Promise(ok=>{ const t=db.transaction('f','readwrite'); t.objectStore('f').delete(k); t.oncomplete=ok; t.onerror=ok; }); };
+  const CH='pv_fontes_fav_'+USUARIO; const lerF=()=>{ try{ return JSON.parse(localStorage.getItem(CH)||'[]'); }catch(e){ return []; } }; const gravaF=l=>{ try{ localStorage.setItem(CH,JSON.stringify(l)); }catch(e){} };
+  window.__favsFonte=lerF;
+  window.__toggleFavFonte=id=>{ const l=lerF(); const i=l.indexOf(id); if(i>=0) l.splice(i,1); else l.unshift(id); gravaF(l); };
+  window.__carregaFontesUsuario=async cat=>{ for(const x of await todas()){ try{ const ff=new FontFace(x.id,x.buf); await ff.load(); document.fonts.add(ff); cat.fontes.push({id:x.id,nome:x.nome,buf:x.buf,user:true,k:x.k,_ok:true,grupo:'Minhas'}); }catch(e){} } };
+  window.__adicionarFonte=async file=>{ const ext=(file.name.match(/\.(otf|ttf|woff2?|OTF|TTF)$/)||[])[1]; if(!ext) return {ok:false,erro:'Envie um arquivo de fonte (.otf ou .ttf).'}; if(file.size>4*1024*1024) return {ok:false,erro:'Arquivo grande demais (máximo 4 MB).'};
+    const buf=await file.arrayBuffer(); const base=file.name.replace(/\.[^.]+$/,''); const id='user-'+base.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+Date.now().toString(36);
+    try{ const ff=new FontFace(id,buf); await ff.load(); document.fonts.add(ff); }catch(e){ return {ok:false,erro:'Não consegui abrir essa fonte. Confira se o arquivo está correto.'}; }
+    const nome=base.replace(/[-_]+/g,' ').trim().slice(0,40); const o={k:USUARIO+':'+id,u:USUARIO,id,nome,buf,t:Date.now()}; try{ await poe(o); }catch(e){ return {ok:false,erro:'Sem espaço para guardar essa fonte.'}; }
+    const f={id,nome,buf,user:true,k:o.k,_ok:true,grupo:'Minhas'}; S.catalogo.fontes.push(f); const l=lerF(); l.unshift(id); gravaF(l); return {ok:true,f}; };
+  window.__removerFonte=async id=>{ const f=S.catalogo.fontes.find(x=>x.id===id); if(!f) return; await tira(f.k); S.catalogo.fontes=S.catalogo.fontes.filter(x=>x.id!==id); gravaF(lerF().filter(x=>x!==id)); if(S.fonteSel&&S.fonteSel.id===id) S.fonteSel=null; }; }
 window.__excluirSel=()=>{ const L=S.camadas.find(l=>l.id===S.sel); if(!L) return; if(L.slot===1) return window.__apagarNome(); if(L.logo) return window.__apagarLogo(L); const nm=L.tipo==='texto'?('"'+(L.texto||'texto')+'"'):(L.nome||'peça'); S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); window.__toast&&window.__toast('Excluído: '+nm); };
 window.__apagarLogo=(L0,origem)=>{ const logos=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); const L=L0||logos.find(l=>l.id===S.sel)||logos[logos.length-1]; if(!L) return; S.camadas=S.camadas.filter(l=>l!==L); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); guardar(); const a=$('#logo-aviso'); if(a) a.textContent='Removido: '+(L.nome||'logotipo')+'.'; window.__toast&&window.__toast('Removido: '+(L.nome||'logotipo')); };      /* apaga SO a peca selecionada */
 
@@ -914,7 +948,7 @@ function evaVivo(){ const P=ajAtual(); const c=new THREE.Color(P.corBase||S.evaC
 /* ---------- camadas ---------- */
 function nova(L){ L.id=S.nextId++; L.x=S.info.folha_mm[0]/2; L.y=S.info.folha_mm[1]/2; L.rot=0; S.camadas.push(L); S.sel=L.id; ui(); redesenhar(); }
 async function carregaFonte(f){
-  if(f._ok) return; const ff=new FontFace(f.id,`url(${f.arquivo})`); await ff.load(); document.fonts.add(ff); f._ok=true; delete capRef[f.id]; }
+  if(f._ok) return; const ff=new FontFace(f.id,f.buf?f.buf:`url(${f.arquivo})`); await ff.load(); document.fonts.add(ff); f._ok=true; delete capRef[f.id]; }
 const ALT_FONTE_MM={};       // altura REAL do alfabeto impresso de cada fonte (mm). Padrão 13 mm = alfabeto do Rafa Adesivos. Mudou o tamanho de uma fonte? Ponha aqui: {'Anton-Regular':12}
 const altFonte=id=>ALT_FONTE_MM[id]||13;
 async function criaSlot(n,texto,padrao){
@@ -1027,13 +1061,17 @@ function ligaAjustes(){
 function apaga(){ S.camadas=S.camadas.filter(l=>l.id!==S.sel); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null; ui(); redesenhar(); }
 function mover(d){ const i=S.camadas.findIndex(l=>l.id===S.sel), j=i+d; if(i<0||j<0||j>=S.camadas.length) return; [S.camadas[i],S.camadas[j]]=[S.camadas[j],S.camadas[i]]; ui(); redesenhar(); }
 
+window.__montaCatalogoFontes=()=>montaCatalogo();
 function montaCatalogo(){
-  const g=$('#fontes'); g.innerHTML='';
-  S.catalogo.fontes.forEach(f=>{ const t=document.createElement('div'); t.className='tile'; t.dataset.id=f.id;
-    t.innerHTML=`<div class="amostra" style="font-family:'${f.id}'">${escapa($('#t1').value||'SEU NOME')}</div><div>${escapa(f.nome)}</div>`;
+  const g=$('#fontes'); g.innerHTML=''; const fv=window.__favsFonte?window.__favsFonte():[]; const peso=f=>(f.user?2:0)+(fv.includes(f.id)?1:0);
+  [...S.catalogo.fontes].map((f,i)=>({f,i})).sort((a,b)=>peso(b.f)-peso(a.f)||a.i-b.i).forEach(({f})=>{ const t=document.createElement('div'); t.className='tile'+((S.fonteSel&&S.fonteSel.id===f.id)?' ativa':''); t.dataset.id=f.id; const ehFav=fv.includes(f.id);
+    t.innerHTML=`<div class="amostra" style="font-family:'${f.id}'">${escapa($('#t1').value||'SEU NOME')}</div><div>${escapa(f.nome)}${f.user?' · minha':''}</div>`;
+    const st=document.createElement('button'); st.type='button'; st.className='estrela'+(ehFav?' on':''); st.setAttribute('aria-pressed',ehFav); st.setAttribute('aria-label',(ehFav?'Tirar dos favoritos: ':'Favoritar: ')+f.nome); st.title=ehFav?'Favorita (aparece primeiro)':'Favoritar'; st.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="'+(ehFav?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+    st.onclick=e=>{ e.stopPropagation(); window.__toggleFavFonte(f.id); montaCatalogo(); }; t.append(st);
+    if(f.user){ const lx=document.createElement('button'); lx.type='button'; lx.className='lixo-fonte'; lx.setAttribute('aria-label','Remover a fonte '+f.nome); lx.title='Remover esta fonte'; lx.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>'; lx.onclick=async e=>{ e.stopPropagation(); await window.__removerFonte(f.id); montaCatalogo(); window.__toast&&window.__toast('Fonte removida: '+f.nome); }; t.append(lx); }
     t.onclick=async()=>{ S.fonteSel=f; await carregaFonte(f); [...g.children].forEach(x=>x.classList.toggle('ativa',x===t));
       const L=sel(); const alvo=(L&&L.tipo==='texto')?L:slotL(1); if(alvo){ alvo.fonte=f.id; alvo.h=altFonte(f.id); } arrumaSlots(); redesenhar(); };
-    g.append(t); const ff=new FontFace(f.id,`url(${f.arquivo})`); ff.load().then(x=>{document.fonts.add(x); f._ok=true;}).catch(()=>{}); });
+    g.append(t); if(!f._ok&&!f.buf){ const ff=new FontFace(f.id,`url(${f.arquivo})`); ff.load().then(x=>{document.fonts.add(x); f._ok=true;}).catch(()=>{}); } });
   $('#t1').addEventListener('input',()=>{ const v=$('#t1').value; g.querySelectorAll('.amostra').forEach(a=>a.textContent=v||'SEU NOME'); });
   const cats=['todos',...new Set(S.catalogo.adesivos.map(a=>a.categoria))]; S.cat='todos';
   const ch=$('#chips'); ch.innerHTML=''; cats.forEach(c=>{ const b=document.createElement('span'); b.className='chip'+(c===S.cat?' ativa':''); b.textContent=c; b.onclick=()=>{S.cat=c; montaCatalogo2(); [...ch.children].forEach(x=>x.classList.toggle('ativa',x===b));}; ch.append(b); });
@@ -1249,7 +1287,7 @@ async function iniciar(){
   const idSalvo=(()=>{ try{ return localStorage.getItem('protetor3d_estilo'); }catch(e){ return null; } })();
   const inicial=lista.find(e=>e.id===idSalvo)||lista.find(e=>e.id==='medio')||lista[0]||{id:'medio',nome:'Médio',arquivo:'protetor.glb'};
   const [info0,cat]=await Promise.all([fetch('modelo-info.json').then(r=>r.json()),fetch('catalogo.json').then(r=>r.json())]); const info=inicial.info||info0;
-  S.info=info; S.catalogo=cat; [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
+  S.info=info; S.catalogo=cat; try{ await window.__carregaFontesUsuario(cat); }catch(e){} [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
   [folha,mascarada,prev,alturaRaw,alturaFin,metalCv,rugCv,bordaCv,emiCv,tmpGraoCv,bandaCv].forEach(c=>{c.width=FW;c.height=FH;});
   $('#medidas').textContent=`Faixa de ${info.folha_mm[0]} × ${info.folha_mm[1]} mm · protetor ${info.largura_modelo_mm} × ${info.profundidade_mm} mm`;
   mascara=await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src='folha-contorno.png';});
