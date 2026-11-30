@@ -387,7 +387,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130104507'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130122029'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1390,7 +1390,8 @@ $('#b-png-folha').onclick=()=>baixar(mascarada.toDataURL('image/png'),__nomeArq(
 const FORMATOS={ a3:{id:'a3',nome:'A3',pagW:297,pagH:420,uW:280,uH:400,gap:2,m:0}, a4:{id:'a4',nome:'A4',pagW:210,pagH:297,uW:190,uH:277,gap:2,m:0}, unico:{id:'unico',nome:'Pedido único',pagW:210,pagH:297,uW:190,uH:277,gap:2,m:5} };
 let FMT='a3'; const GRAF_LIM={ maxLado:30, maxAlt:20 };      /* A3 real com area util 28 x 40 cm (margem de seguranca do Rafael); peca DTF ate ~3 x 2 cm */
 window.__formatoGrafica=f=>{ if(f&&FORMATOS[f]) FMT=f; return FMT; };
-function alfaCamadas(){ const A=window.__impAlfa; const W=S.info.folha_mm[0],H=S.info.folha_mm[1]; return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789´~^'.split('').map(ch=>({tipo:'texto',texto:ch,fonte:A.fonte,h:A.h,cor:A.cor,borda:false,corBorda:'#ffffff',padrao:false,x:W/2,y:H/2,rot:0,id:-1,__alfa:true})); }
+function fontTem(fonte,ch){ try{ const mk=fb=>{ const c=document.createElement('canvas'); c.width=80; c.height=80; const g=c.getContext('2d'); g.font='60px "'+fonte+'", '+fb; g.textBaseline='middle'; g.fillText(ch,10,40); return g.getImageData(0,0,80,80).data; }; const x=mk('serif'), y=mk('monospace'); for(let i=3;i<x.length;i+=4){ if(x[i]!==y[i]) return false; } return true; }catch(e){ return true; } }   // o glifo existe na própria fonte? (se faltasse, cada fonte reserva desenharia um sinal diferente)
+function alfaCamadas(){ const A=window.__impAlfa; const W=S.info.folha_mm[0],H=S.info.folha_mm[1]; return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789´~^'.split('').filter(ch=>'´~^'.indexOf(ch)<0||fontTem(A.fonte,ch)).map(ch=>({tipo:'texto',texto:ch,fonte:A.fonte,h:A.h,cor:A.cor,borda:false,corBorda:'#ffffff',padrao:false,x:W/2,y:H/2,rot:0,id:-1,__alfa:true})); }
 function pecasImpressao(){ window.__modoImpressao=true; const out=[]; const _px=PXMM,_fw=FW,_fh=FH; const ALTA=Math.min(2.5,(Math.max(_px,48))/_px); const _bc=baixoCol; PXMM=_px*ALTA; FW=Math.round(_fw*ALTA); FH=Math.round(_fh*ALTA); baixoCol=null; /* impressão sempre 100% reta: sem a curva do sorriso do protetor 3D */ try{ const _ex=(window.__impAlfa&&FMT!=='unico')?alfaCamadas():[]; for(const L of S.camadas.concat(_ex)){ if(L.slot===1&&L.padrao) continue;
       const t=document.createElement('canvas'); t.width=FW; t.height=FH; const g=t.getContext('2d'); desenharCamada(g,L);
       const d=g.getImageData(0,0,FW,FH).data; let x0=FW,y0=FH,x1=-1,y1=-1; for(let y=0;y<FH;y++){ for(let x=0;x<FW;x++){ if(d[(y*FW+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } } if(x1<0) continue;
