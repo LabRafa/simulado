@@ -78,7 +78,7 @@
     p: 'Essa faixa radiolúcida corresponde',
     o: ['ao espaço do ligamento periodontal.', 'à lâmina dura.', 'ao cemento acelular.', 'ao canal radicular.', 'à crista óssea alveolar.'],
     a: 0, w: 'A faixa escura entre a raiz e a lâmina dura é o espaço do ligamento periodontal, que é tecido mole e por isso aparece radiolúcido. A linha branca é a lâmina dura.' },
-  { id: 'bavs10', f: fonte('lâmina dura na radiografia'),
+  { id: 'bavs10', f: fonte('lâmina dura na radiografia'), img: 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Periapical_radiolucency.jpg', alt: 'Radiografia periapical real com área escura no ápice de dois incisivos', imgf: 'Shaimaa Abdellatif, CC BY-SA 4.0 (Wikimedia Commons). Radiografia real: área escura (radiolúcida) em volta do ápice das raízes.',
     ctx: 'Na radiografia de um incisivo com necrose pulpar, a linha branca que contorna o ápice da raiz aparece interrompida e há uma área escura em volta do ápice.',
     p: 'O que esse achado sugere?',
     o: ['Achado normal, pois a lâmina dura nunca aparece no ápice.', 'Excesso de formação de cemento no ápice.', 'Perda da continuidade da lâmina dura no ápice, compatível com lesão periapical.', 'Aumento da mineralização do osso alveolar em resposta à necrose.', 'Erro de técnica, sem relação com o dente.'],

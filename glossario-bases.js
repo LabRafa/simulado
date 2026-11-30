@@ -7415,3 +7415,12 @@
    }
   });
 })();
+
+(function(){
+  var B = (window.BANCOS && window.BANCOS.bases) || null; if (!B) return;
+  B.glossario = B.glossario || {};
+  Object.assign(B.glossario, {
+   "necrose pulpar": { "d": "Morte da polpa (o tecido vivo de dentro do dente, com nervos e vasos). Geralmente vem de uma cárie funda ou de uma pancada que corta o sangue da polpa. O dente pode ficar escuro e parar de responder ao teste de frio. Sem tratamento de canal, as bactérias saem pelo ápice da raiz e atacam o osso em volta, e aí aparece a lesão periapical na radiografia. Ex.: incisivo que levou uma pancada anos atrás, ficou acinzentado e hoje mostra uma área escura na ponta da raiz.", "fonte": "Lopes HP, Siqueira JF. Endodontia: biologia e técnica. Imagem: Shaimaa Abdellatif, CC BY-SA 4.0 (Wikimedia Commons).", "img": ["https://upload.wikimedia.org/wikipedia/commons/5/5d/Periapical_radiolucency.jpg"], "legs": ["Radiografia real: a área escura na ponta das raízes é o osso destruído pela infecção que saiu da polpa morta."], "alts": ["Radiografia periapical com área escura no ápice de dois incisivos"] },
+   "lesão periapical": { "d": "Destruição do osso em volta do ápice (ponta) da raiz, causada pela infecção que sai de uma polpa morta. Na radiografia aparece como uma mancha escura (radiolúcida) no ápice, e a lâmina dura (a linha branca que contorna o alvéolo) some naquele ponto. Pode ser um granuloma, um cisto ou um abscesso; só a radiografia não diferencia. Ex.: dente com necrose pulpar e uma 'bolinha escura' na ponta da raiz.", "fonte": "Lopes HP, Siqueira JF. Endodontia: biologia e técnica. Imagem: Shaimaa Abdellatif, CC BY-SA 4.0 (Wikimedia Commons).", "img": ["https://upload.wikimedia.org/wikipedia/commons/5/5d/Periapical_radiolucency.jpg"], "legs": ["Área escura no ápice das raízes e lâmina dura interrompida."], "alts": ["Radiografia periapical com lesão no ápice"] }
+  });
+})();
