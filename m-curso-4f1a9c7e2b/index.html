@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129234912'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129235155'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -646,8 +646,13 @@ function colarCurvado(c,o,L){        // a base das letras acompanha a curva da b
   const X0=L.x*PXMM-o.w/2, Y0=L.y*PXMM-o.cap/2-o.pad; const xc=Math.min(FW-1,Math.max(0,Math.round(L.x*PXMM))); const ref=baixoCol?baixoCol[xc]:0;
   /* a tinta nunca passa da borda de baixo do protetor: se o floreio/cauda de alguma letra (a primeira, no canto, onde a borda sobe) cairia fora, o nome inteiro sobe o minimo necessario, sem deformar (Rafael, 29/11/2026: "isso nao pode acontecer com NENHUMA FONTE") */
   const kb=[L.texto,L.fonte,L.h,L.borda?1:0,PXMM,o.w,o.h].join('|'); let bot=BOT_CACHE.get(kb); if(!bot){ bot=new Int16Array(o.w); const dd=o.t.getContext('2d').getImageData(0,0,o.w,o.h).data; for(let i=0;i<o.w;i++){ let b=-1; for(let y=o.h-1;y>=0;y--){ if(dd[(y*o.w+i)*4+3]>12){ b=y+1; break; } } bot[i]=b; } if(BOT_CACHE.size>24) BOT_CACHE.delete(BOT_CACHE.keys().next().value); BOT_CACHE.set(kb,bot); }
-  let lift=0; if(baixoCol){ const marg=0.5*PXMM; for(let i=0;i<o.w;i++){ if(bot[i]<0) continue; const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol[X]-ref; const excesso=Y0+d+bot[i]-(baixoCol[X]-marg); if(excesso>lift) lift=excesso; } }
-  for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol?baixoCol[X]-ref:0; c.drawImage(o.t,i,0,1,o.h,X,Y0+d-lift,1,o.h); } }
+  /* so a parte DE BAIXO da linha de base (cauda/floreio) se comprime contra a borda; o corpo da letra fica intacto e o nome pode descer ate a linha de base encostar (Rafael: "nao consigo descer mais") */
+  const base=o.pad+o.cap, marg=0.5*PXMM; let lift=0;
+  if(baixoCol){ for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol[X]-ref; const ex=Y0+d+base-(baixoCol[X]-marg); if(ex>lift) lift=ex; } }
+  for(let i=0;i<o.w;i++){ const X=Math.round(X0+i); if(X<0||X>=FW) continue; const d=baixoCol?baixoCol[X]-ref:0; const Y=Y0+d-lift; const lim=baixoCol?baixoCol[X]-marg:1e9;
+    if(!baixoCol||bot[i]<=base||Y+bot[i]<=lim){ c.drawImage(o.t,i,0,1,o.h,X,Y,1,o.h); continue; }
+    c.drawImage(o.t,i,0,1,base,X,Y,1,base);
+    const dispo=Math.max(0.5,lim-(Y+base)), k=Math.max(0.06,dispo/(bot[i]-base)); c.drawImage(o.t,i,base,1,o.h-base,X,Y+base,1,(o.h-base)*Math.min(1,k)); } }
 function imagem(arq){
   if(S.imgs[arq]) return S.imgs[arq];
   const sp=arq.endsWith('#sp'), base=sp?arq.slice(0,-3):arq; const im=new Image(); im.onload=redesenhar; S.imgs[arq]=im;
