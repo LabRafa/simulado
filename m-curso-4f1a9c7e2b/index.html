@@ -398,7 +398,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130140349'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130140502'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -443,7 +443,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     <section class="p" role="tabpanel" data-p="logo">
       <label class="soltar" id="g-soltar"><b>Enviar logotipo</b><span>Envie o arquivo correto: PNG com fundo transparente, SVG ou PDF. Ele entra exatamente como foi enviado.</span></label>
       <div id="g-colar"></div><div id="g-aviso"></div>
-      <div class="grupo-cor borda-bloco" id="borda-logo" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-logo">4 mm</em></div><input type="range" id="br-logo" min="0" max="8" step="0.5" value="4" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-logo">Branca</button><button type="button" class="bco" data-c="eva" id="be-logo">Cor do protetor</button></div></div>
+      <div class="grupo-cor borda-bloco" id="borda-logo" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-logo">0,4 mm</em></div><input type="range" id="br-logo" min="0" max="1.5" step="0.1" value="0.4" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-logo">Branca</button><button type="button" class="bco" data-c="eva" id="be-logo">Cor do protetor</button></div></div>
       <label class="campo" style="margin-top:22px" for="busca-times">Times e seleções</label><input type="search" id="busca-times" placeholder="Buscar (ex.: Flamengo, Brasil)" autocomplete="off" style="width:100%;font:500 15px 'Instrument Sans',sans-serif;padding:11px 14px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;box-sizing:border-box"><div id="g-times"></div>
       <button class="apagar" id="b-apagar-logo" hidden>Remover o logotipo</button>
       <div class="posicao" id="pos-logo"></div>
@@ -451,7 +451,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
     </section>
     <section class="p" role="tabpanel" data-p="sorriso">
       <p class="nota" style="color:var(--mudo);font-size:14px;margin:0 0 10px">Escolha um ornamental para colar no protetor. Depois posicione e ajuste o tamanho.</p>
-      <div class="grupo-cor borda-bloco" id="borda-orn" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-orn">4 mm</em></div><input type="range" id="br-orn" min="0" max="8" step="0.5" value="4" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-orn">Branca</button><button type="button" class="bco" data-c="eva" id="be-orn">Cor do protetor</button></div></div>
+      <div class="grupo-cor borda-bloco" id="borda-orn" hidden><div class="cab"><b>Borda de adesivo</b><em id="bv-orn">0,4 mm</em></div><input type="range" id="br-orn" min="0" max="1.5" step="0.1" value="0.4" aria-label="Largura da borda em milímetros"><div class="bcores" role="group" aria-label="Cor da borda"><button type="button" class="bco on" data-c="branco" id="bb-orn">Branca</button><button type="button" class="bco" data-c="eva" id="be-orn">Cor do protetor</button></div></div>
       <div class="grupo-cor" id="bloco-cor-sorriso" style="margin-bottom:6px" hidden><div class="cab"><b>Cor do ornamental</b><em id="n-sor"></em></div><div class="cores" id="g-sor"></div></div>
       <button class="apagar" id="b-apagar-sorriso" hidden>Remover o ornamental</button>
       <div class="pack-sep" style="margin:14px 0 4px;font:600 13px 'Instrument Sans',sans-serif;color:var(--mudo)">Escolher outro ornamental</div>
@@ -537,7 +537,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
   { const grp=[['orn','sorriso'],['logo','logo']].map(([sfx,orig])=>({orig,blk:document.getElementById('borda-'+sfx),r:document.getElementById('br-'+sfx),v:document.getElementById('bv-'+sfx),b:document.getElementById('bb-'+sfx),e:document.getElementById('be-'+sfx)})); const state={};
     grp.forEach(G=>{ const aplica=()=>{ window.__bordaSet(G.orig,G.r.value,G.e.classList.contains('on')?'eva':'branco'); G.v.textContent=(+G.r.value)>0?(+G.r.value).toString().replace('.',',')+' mm':'sem borda'; }; G.r.oninput=aplica; [G.b,G.e].forEach(x=>x.onclick=()=>{ G.b.classList.toggle('on',x===G.b); G.e.classList.toggle('on',x===G.e); aplica(); }); });
-    setInterval(()=>{ grp.forEach(G=>{ const a=window.__bordaAtual&&window.__bordaAtual(G.orig); G.blk.hidden=!a; if(!a) return; const k=a.mm+'|'+a.cor+'|'+(window.__S&&window.__S.sel); if(state[G.orig]===k) return; state[G.orig]=k; const mmv=Math.min(8,a.mm); G.r.value=mmv; G.v.textContent=mmv>0?String(mmv).replace('.',',')+' mm':'sem borda'; G.b.classList.toggle('on',a.cor!=='eva'); G.e.classList.toggle('on',a.cor==='eva'); }); },300); }
+    setInterval(()=>{ grp.forEach(G=>{ const a=window.__bordaAtual&&window.__bordaAtual(G.orig); G.blk.hidden=!a; if(!a) return; const k=a.mm+'|'+a.cor+'|'+(window.__S&&window.__S.sel); if(state[G.orig]===k) return; state[G.orig]=k; const mmv=Math.min(1.5,a.mm); G.r.value=mmv; G.v.textContent=mmv>0?String(mmv).replace('.',',')+' mm':'sem borda'; G.b.classList.toggle('on',a.cor!=='eva'); G.e.classList.toggle('on',a.cor==='eva'); }); },300); }
 
   { const alvos=[['g-sor','bloco-cor-sorriso','n-sor'],['g-sor2','bloco-cor-sorriso2','n-sor2']].map(([a,b,c])=>({g:document.getElementById(a),blk:document.getElementById(b),nm:document.getElementById(c)})); let chave='';
     const monta=()=>{ const atual=(window.__corSorrisoAtual&&window.__corSorrisoAtual()); if(!atual){ alvos.forEach(x=>{ x.blk.hidden=true; }); chave=''; return; } alvos.forEach(x=>{ x.blk.hidden=false; }); const c=atual.toLowerCase(); const k='x'+c; if(k===chave) return; chave=k;
@@ -706,7 +706,7 @@ const imagemL=L=>imagem(L.semPlaca?L.arquivo+'#sp':L.arquivo);
 
 /* ---------- desenho da folha ---------- */
 function comContorno(art,L,modo){      /* borda de adesivo: o desenho ganha uma margem ao redor, branca ou da cor do EVA (Rafael, 29/11/2026) */
-  const r=Math.max(1,Math.round(Math.min(8,L.contorno||0)*PXMM)), pad=r+2, W=art.width+2*pad, H=art.height+2*pad;
+  const r=Math.max(1,Math.round(Math.min(1.5,L.contorno||0)*PXMM)), pad=r+2, W=art.width+2*pad, H=art.height+2*pad;
   const sil=document.createElement('canvas'); sil.width=W; sil.height=H; const sg=sil.getContext('2d'); sg.drawImage(art,pad,pad);
   sg.globalCompositeOperation='source-in'; sg.fillStyle=modo==='altura'?'#fff':(L.corContorno==='eva'?('#'+evaVivo().getHexString()):corAd('#ffffff')); sg.fillRect(0,0,W,H);
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
@@ -971,7 +971,7 @@ window.__corSorriso=hx=>{ const L=_sor(); if(!L) return false; if(hx==='original
 window.__COR_TXT=COR_TXT; window.__METAL=METAL;
 const _logoSel=origem=>{ const lg=S.camadas.filter(l=>l.logo&&(!origem||(l.origem||'logo')===origem)); return lg.find(l=>l.id===S.sel)||lg[lg.length-1]; };
 window.__bordaAtual=origem=>{ const L=_logoSel(origem); return L?{mm:L.contorno||0,cor:L.corContorno||'branco'}:null; };
-window.__bordaSet=(origem,mm,cor)=>{ const L=_logoSel(origem); if(!L) return false; L.contorno=Math.max(0,Math.min(8,+mm||0)); L.corContorno=cor==='eva'?'eva':'branco'; redesenhar(); return true; };
+window.__bordaSet=(origem,mm,cor)=>{ const L=_logoSel(origem); if(!L) return false; L.contorno=Math.max(0,Math.min(1.5,+mm||0)); L.corContorno=cor==='eva'?'eva':'branco'; redesenhar(); return true; };
 /* ---------- MINHAS FONTES (29/11/2026): cada cliente envia as proprias fontes (.otf/.ttf); ficam na conta dele, favoritas, aparecem primeiro ---------- */
 { const USUARIO='local';      /* quando existir login, aqui entra o id da conta de cada aluno */
   const ab=()=>new Promise((ok,no)=>{ const r=indexedDB.open('pv_fontes',1); r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'k'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
@@ -1077,7 +1077,7 @@ function logoOriginal(img){      // 29/11/2026 (Rafael): o logotipo entra EXATAM
 function addLogo(img){
   const out=logoOriginal(img); if(!out){ $('#logo-aviso').textContent='Não achei um desenho nessa imagem. Tente outra.'; return; }
   const chave='logo:'+(S.nextId); const im=new Image(); im.onload=redesenhar; im.src=out.toDataURL('image/png'); S.imgs[chave]=im;
-  const asp=out.width/out.height, hh=Math.min(12,((window.__origemLogo==='sorriso')?118:LOGO_LARG_MAX)/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff',contorno:4,corContorno:'branco'});   // borda de adesivo padrao 4 mm (Rafael, 30/11/2026; antes 1 mm) branca (Rafael, 29/11/2026); tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
+  const asp=out.width/out.height, hh=Math.min(12,((window.__origemLogo==='sorriso')?118:LOGO_LARG_MAX)/asp); nova({tipo:'adesivo',logo:true,origem:(window.__origemLogo||'logo'),arquivo:chave,nome:(window.__nomeLogo||'Logotipo do cliente'),largura_mm:hh*asp,altura_mm:hh,h:hh,pintar:false,acompanha:false,cor:'#ffffff',contorno:0.4,corContorno:'branco'});   // borda de adesivo padrao 0,4 mm (Rafael, 30/11/2026) branca (Rafael, 29/11/2026); tamanho seguro: altura ate 18 mm e largura nunca passa de 70 mm (logo comprido encolhe, mantendo a proporcao)
   $('#logo-aviso').textContent=(document.body.classList.contains('cliente')?'Logotipo colocado como foi enviado. Arraste na faixa da frente para posicionar.':'Logotipo colocado com 1,8 cm de altura. Ajuste em "Altura" (mínimo 1,5 cm, máximo 1,9 cm).'); }
 async function pdfParaImagem(f){      // PDF: renderiza a 1a pagina em alta (2000 px) com fundo transparente, sem mexer no desenho
   if(!window.pdfjsLib){ await new Promise((ok,err)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload=ok; sc.onerror=err; document.head.append(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
