@@ -379,7 +379,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261129235441'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261129235904'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -840,7 +840,7 @@ function aplicarAjustes(){
   { const a=alfaEva(), tr=a<0.999; matFaixa.transparent=tr; matCorpo.transparent=tr; matCorpo.opacity=a; matFaixa.opacity=1; if(matCamada1){ const lado=tr?THREE.DoubleSide:THREE.FrontSide; if(matCamada1.side!==lado){ matCamada1.side=lado; matCamada1.needsUpdate=true; } } }
   for(const m of [matFaixa,matCorpo]){ m.roughness=P.rug; m.metalness=P.metal; m.clearcoat=Math.min(1,P.verniz*window.__VK); m.clearcoatRoughness=P.rugVerniz; m.ior=P.ior; m.specularIntensity=P.especular; m.envMapIntensity=P.env*window.__ENVK; m.emissiveIntensity=(m===matCorpo&&P.emissivoEva!==undefined)?P.emissivoEva:P.emissivo; m.needsUpdate=true; }      // emissivoEva: luz própria SÓ do EVA (corpo), sem mexer no brilho do adesivo
   { const P1=ajDe(S.cor1||S.evaCor), m=matCamada1;      // camada interna (1): usa os ajustes da cor dela
-    m.roughness=P1.rug; m.metalness=P1.metal; m.clearcoat=Math.min(1,P1.verniz*window.__VK); m.clearcoatRoughness=P1.rugVerniz; m.ior=P1.ior; m.specularIntensity=P1.especular; m.envMapIntensity=P1.env*window.__ENVK; m.emissiveIntensity=P1.emissivo; m.needsUpdate=true;
+    m.roughness=P1.rug; m.metalness=P1.metal; m.clearcoat=Math.min(1,P1.verniz*window.__VK); m.clearcoatRoughness=P1.rugVerniz; m.ior=P1.ior; m.specularIntensity=P1.especular; m.envMapIntensity=P1.env*window.__ENVK*(P1.internaEnv??1.35); m.emissiveIntensity=Math.min(0.9,P1.emissivo*(P1.internaLuz??1.9)+0.08); m.needsUpdate=true;      /* por dentro a placa recebe pouca luz: sobe a luz propria e o reflexo do ambiente (Rafael, 29/11/2026: "a interna tem ficado muito escura", branca, rosa e as outras) */
     if(m.userData.uAO) m.userData.uAO.value=P1.sombraInterna; }
   if(matCorpo.userData.uAO) matCorpo.userData.uAO.value=P.sombraInterna;
   uRefl.value=P.reflexoClaro||0; uRefAd.value=P.reflexoAdesivo||0; uFA.value.set(P.furtaCorA||'#18d6a0'); uFB.value.set(P.furtaCorB||'#7d3cff'); uFExp.value=P.furtaExp??2.2; uFGain.value=(P.furtaGain??1.7)*((P.furtaForca??0.8)/0.8);

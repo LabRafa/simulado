@@ -1,6 +1,12 @@
 {
  "fontes": [
   {
+   "id": "CBF2026",
+   "nome": "CBF 2026",
+   "arquivo": "assets/fontes/CBF2026.ttf",
+   "grupo": "Rafa"
+  },
+  {
    "id": "Flamengo-Vintage-v1.3",
    "nome": "Flamengo Vintage",
    "arquivo": "assets/fontes/Flamengo-Vintage-v1.3.otf",
