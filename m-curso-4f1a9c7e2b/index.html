@@ -398,7 +398,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130231224'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130232635'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1577,7 +1577,7 @@ iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; cons
     else if(tipo==='slider'){ nota(PENTA[Math.max(0,Math.min(9,Math.round((extra||0)*9)))]*0.5,0.16,0.22,'madeira'); }
     else if(tipo==='protetor'){ gota(210*v,95,0.5); ruido(ac.currentTime+0.001,0.03,'lowpass',900,0.8,0.18); }
     else if(tipo==='ok'){ nota(PENTA[3],0.26,0.55); setTimeout(function(){ nota(PENTA[5],0.24,0.6); },85); setTimeout(function(){ nota(PENTA[7],0.22,0.9); },170); }
-    else { var d=(Math.random()<0.55?1:-1)*(1+(Math.random()*2|0)); passo=Math.max(0,Math.min(9,passo+d)); nota(PENTA[passo]*v,0.3,0.7); } }
+    else { var t0=ac.currentTime+0.001; ruido(t0,0.03,'bandpass',2200*v,1.4,0.4); tom(t0,260*v,120,0.06,0.3); } }   /* botao = clique seco, sem nota de piano (Rafael, 30/11/2026) */
   function sino(f,vol,dur){ var t=ac.currentTime+0.001, R=reverb(); [1,2.01,3.97].forEach(function(m,i){ var o=ac.createOscillator(); o.type='sine'; o.frequency.value=f*m; var g=ac.createGain(); var vv=vol/(i*2+1); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vv,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(i+1)); o.connect(g); g.connect(master); g.connect(R); o.start(t); o.stop(t+dur+0.05); }); }
   function plum(f,vol,dur){ var t=ac.currentTime+0.001, R=reverb(); var o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(f*1.18,t); o.frequency.exponentialRampToValueAtTime(f,t+0.07); var o2=ac.createOscillator(); o2.type='triangle'; o2.frequency.value=f*0.5; var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=f*3.2; lp.Q.value=0.4; var g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); var g2=ac.createGain(); g2.gain.value=0.45; o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(master); g.connect(R); o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05); }
   function pluma(vol,dur,cor){ var t=ac.currentTime+0.001, R=reverb(); var sr=ac.createBufferSource(); sr.buffer=bufRuido; var bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(cor*0.8,t); bp.frequency.linearRampToValueAtTime(cor*1.25,t+dur); bp.Q.value=0.7; var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3200; var g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+dur*0.4); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); sr.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); g.connect(R); sr.start(t); sr.stop(t+dur+0.05); }
