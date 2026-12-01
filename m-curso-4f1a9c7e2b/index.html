@@ -398,7 +398,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261130221040'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261130221327'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1563,7 +1563,7 @@ iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; cons
     g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(vol*0.35,t+0.002); g2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.25);
     o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master); g.connect(R); o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur*0.3); }
   function gota(f0,f1,vol){ var t=ac.currentTime+0.001, R=reverb(); var o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+0.09); var g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28); o.connect(g); g.connect(master); g.connect(R); o.start(t); o.stop(t+0.32); }
-  function toque(tipo,extra){ if(!ligado) return; iniciaAudio(); if(!ac) return; var v=0.92+Math.random()*0.16;
+  function toque(tipo,extra){ if(!ligado) return; if(tipo==='cor'||tipo==='aba'||tipo==='liga'||tipo==='desliga'||tipo==='slider'||tipo==='ok') return;   /* sem os sons de notas de piano (Rafael, 30/11/2026); ficam lixeira, botoes, protetor e arrasto */ iniciaAudio(); if(!ac) return; var v=0.92+Math.random()*0.16;
     if(tipo==='cor'){ var n=(extra||0)%10; gota(PENTA[n]*0.5*v,PENTA[n]*0.95*v,0.34); }
     else if(tipo==='aba'){ nota(PENTA[(passo=(passo+2)%8)+1]*v,0.3,0.45,'madeira'); }
     else if(tipo==='liga'){ nota(PENTA[2],0.24,0.35); setTimeout(function(){ nota(PENTA[5],0.24,0.5); },70); }
