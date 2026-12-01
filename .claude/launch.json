@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "simulado-previa",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8812", "--directory", "C:/Users/rafar/Faculdade/estudo/simulado-gh"],
+      "port": 8812
+    }
+  ]
+}

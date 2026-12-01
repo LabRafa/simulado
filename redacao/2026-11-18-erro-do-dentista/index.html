@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quando o erro do dentista vira crime? · Redação da Mônica</title>
+<style>
+:root{--papel:#F3F1EC;--tinta:#141B26;--suave:#566173;--carimbo:#B3261E;--ok:#1B7F3B;--jonas:#1E5BD8;--rapha:#C98A00;--conhado:#1B9E4B}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#2a2f38;overflow:hidden;font-family:'Bahnschrift','Segoe UI',sans-serif;color:var(--tinta)}
+.palco{container-type:size;position:absolute;inset:0;margin:auto;aspect-ratio:16/9;max-width:100vw;max-height:100vh;background:var(--papel);overflow:hidden}
+.s{position:absolute;inset:0;padding:6% 7% 9%;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.s.on{visibility:visible;opacity:1;transition:opacity .35s}
+.quem{position:absolute;top:4.5%;left:7%;font-size:2.3cqh;font-weight:700;padding-left:1.4cqh;border-left:.9cqh solid var(--c);color:var(--c)}
+.cont{position:absolute;top:4.5%;right:7%;font-size:2cqh;color:var(--suave);font-weight:600}
+h1{font-family:'Bahnschrift SemiBold Condensed','Bahnschrift',sans-serif;font-size:7cqh;line-height:1.02;margin-top:5cqh;max-width:80%}
+h2{font-family:'Bahnschrift SemiBold Condensed','Bahnschrift',sans-serif;font-size:5.6cqh;line-height:1.05;margin-top:5cqh;max-width:78%}
+.lead{font-size:3.3cqh;font-weight:700;color:var(--carimbo);margin-top:2.4cqh;max-width:75%;line-height:1.25}
+p,li{font-size:3cqh;line-height:1.3;font-weight:600}
+.fonte{position:absolute;left:7%;right:13%;bottom:4%;font-size:2.4cqh;color:var(--suave);font-weight:600}
+.fonte a{color:var(--jonas)}
+/* entrada em sequência */
+.a{opacity:0;transform:translateY(1.6cqh);transition:opacity .5s,transform .5s}
+.s.on .a{opacity:1;transform:none}
+/* carimbo: o momento memorável */
+.carimbo{position:absolute;right:7%;top:20%;font-family:'Bahnschrift SemiBold Condensed','Bahnschrift',sans-serif;font-size:5.4cqh;font-weight:700;letter-spacing:.04em;color:var(--k,var(--carimbo));border:.8cqh solid var(--k,var(--carimbo));padding:1cqh 2.4cqh;border-radius:1cqh;transform:rotate(-8deg) scale(2.4);opacity:0;mix-blend-mode:multiply}
+.carimbo small{display:block;font-size:.45em;letter-spacing:0;text-align:center}
+.s.on .carimbo{animation:bate .35s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:var(--t,2.2s)}
+@keyframes bate{to{opacity:.92;transform:rotate(-8deg) scale(1)}}
+/* números */
+.nums{display:flex;gap:5cqh;margin-top:4cqh}
+.num b{display:block;font-size:9cqh;line-height:1;font-family:'Bahnschrift SemiBold Condensed','Bahnschrift';color:var(--c)}
+.num>span{font-size:2.6cqh;font-weight:600;display:block}
+.num b .conta{font-size:inherit;font-weight:inherit;color:inherit}
+/* lista de falhas */
+.falhas{list-style:none;padding:0;margin-top:3cqh;max-width:62%}
+.falhas li{padding:1.2cqh 0 1.2cqh 2cqh;border-left:.6cqh solid var(--carimbo);margin-bottom:1.2cqh}
+/* trilho do processo */
+.trilho{display:flex;align-items:flex-start;gap:0;margin-top:7cqh;position:relative}
+.trilho:before{content:'';position:absolute;left:3%;right:3%;top:2.4cqh;height:.6cqh;background:#cfcabd}
+.trilho .linha{position:absolute;left:3%;top:2.4cqh;height:.6cqh;background:var(--carimbo);width:0;transition:width 2.6s ease .4s}
+.s.on .trilho .linha{width:94%}
+.et{flex:1;text-align:center;position:relative}
+.et i{display:block;width:5cqh;height:5cqh;border-radius:50%;background:var(--papel);border:.6cqh solid var(--tinta);margin:0 auto 1.6cqh}
+.et b{font-size:2.9cqh;display:block}.et span{font-size:2.2cqh;color:var(--suave);font-weight:600;display:block;padding:0 1cqh}
+/* duas colunas */
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:4cqh;margin-top:4cqh}
+.bloco{border-top:.8cqh solid var(--k);padding-top:1.6cqh}
+.bloco h3{font-size:3.6cqh;margin-bottom:1cqh}
+.bloco p{font-size:2.7cqh}
+/* escala */
+.escala{margin-top:5cqh;height:6cqh;border-radius:3cqh;background:linear-gradient(90deg,#dfe9e2,#f1d9a8,#e7a39d,#B3261E);position:relative}
+.escala .marca{position:absolute;top:-1.2cqh;width:.6cqh;height:8.4cqh;background:var(--tinta)}
+.escala .txt{position:absolute;top:9cqh;transform:translateX(-50%);font-size:2.4cqh;font-weight:700;width:22cqh;text-align:center}
+.casos{display:grid;grid-template-columns:repeat(2,1fr);gap:2.6cqh 4cqh;margin-top:3.4cqh;max-width:70%}
+.casos div{border-left:.6cqh solid var(--k);padding-left:1.6cqh}
+.casos b{font-size:2.8cqh;display:block}.casos span{font-size:2.3cqh;font-weight:600;color:var(--suave)}
+.refs{list-style:none;padding:0;margin-top:3cqh;columns:2;column-gap:4cqh}
+.refs li{font-size:2.1cqh;margin-bottom:1.2cqh;break-inside:avoid}
+.refs a{color:var(--jonas)}
+.capa h1{font-size:9cqh;max-width:85%;margin-top:9cqh}
+.nomes{display:flex;gap:2cqh;margin-top:5cqh}
+.nomes span{font-size:2.8cqh;font-weight:700;color:#fff;padding:.8cqh 2cqh;border-radius:4cqh}
+.aviso{font-size:2.2cqh;color:var(--suave);margin-top:3cqh}
+
+/* layout de reportagem: foto (b-roll) + painel */
+.s.tv{padding:0}
+.s.tv .tela{position:absolute;left:0;top:0;bottom:0;width:46%;overflow:hidden;background:#111}
+.s.tv .tela img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 9s linear}
+.s.tv.on .tela img{transform:scale(1.14)}
+.s.tv .tela .leg{position:absolute;left:0;right:0;bottom:0;padding:1.4cqh 2cqh;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:2.4cqh;font-weight:600}
+.s.tv .painel{position:absolute;left:46%;right:0;top:0;bottom:0;padding:6% 5% 9% 4%}
+.s.tv .painel .quem{left:4%}.s.tv .painel .cont{right:5%}
+.s.tv .fonte{left:calc(46% + 4%);right:13%}
+.s.tv h2{max-width:100%;font-size:5cqh}
+.s.tv .lead,.s.tv .falhas,.s.tv .casos,.s.tv p{max-width:100%}
+.s.tv .casos{grid-template-columns:1fr}
+.s.tv .carimbo{right:auto;left:-34cqh;top:auto;bottom:14%;background:rgba(243,241,236,.93);box-shadow:0 1cqh 3cqh rgba(0,0,0,.35);mix-blend-mode:normal;z-index:3}
+.s.tv .nums{gap:4cqh}.s.tv .num b{font-size:7.4cqh}
+
+/* trilho com o caso andando */
+.trilho.caso .linha{transition:width 1.8s ease .6s}
+.s.on .trilho.caso .linha{width:var(--ate,30%)}
+.trilho.caso .et i{transition:background .4s,border-color .4s}
+.s.on .trilho.caso .et.feito i{background:var(--carimbo);border-color:var(--carimbo)}
+.trilho.caso .et.feito:nth-child(2) i{transition-delay:.9s}.trilho.caso .et.feito:nth-child(3) i{transition-delay:2s}
+.s.on .trilho.caso .et.falta{opacity:.38}
+.marcador{position:absolute;top:-6.6cqh;left:3%;transform:translateX(-50%);background:var(--jonas);color:#fff;font-size:2.2cqh;font-weight:700;padding:.6cqh 1.4cqh;border-radius:3cqh;white-space:nowrap;transition:left 1.8s ease .6s}
+.marcador:after{content:'';position:absolute;left:50%;bottom:-1.2cqh;margin-left:-1cqh;border:1cqh solid transparent;border-top-color:var(--jonas);border-bottom:0}
+.s.on .marcador{left:var(--ate,30%)}
+.pare{opacity:0;transition:opacity .5s 2.8s}.s.on .pare{opacity:1}
+
+.et .quando{display:block;margin-top:1.6cqh;font-size:2.4cqh;font-weight:700;color:var(--jonas);opacity:0;transform:translateY(1cqh);transition:opacity .5s,transform .5s}
+.s.on .et .quando{opacity:1;transform:none}
+.et .quando small{display:block;font-size:2cqh;font-weight:600;color:var(--tinta)}
+.s.on .et .quando.q{animation:none;font-size:5cqh;color:var(--carimbo);animation:pisca 1.2s ease-in-out 3;animation-delay:3.2s}
+.fim .et .quando.q{animation:none!important}
+@keyframes pisca{50%{opacity:.25}}
+.s.on .marcador{animation:chega .5s ease 2.4s 2 alternate}
+@keyframes chega{to{transform:translateX(-50%) scale(1.15)}}
+
+.termo{background:linear-gradient(transparent 55%,rgba(245,184,0,.55) 55%);cursor:help;border-bottom:.3cqh dotted var(--tinta)}
+.termo:after{content:'?';font-size:.55em;vertical-align:super;margin-left:.15em;color:var(--carimbo);font-weight:800}
+#dica{position:fixed;display:none;z-index:20;max-width:min(46vmin,520px);background:#141B26;color:#fff;padding:1.6vmin 2vmin;border-radius:1vmin;font-size:2.2vmin;line-height:1.4;box-shadow:0 1vmin 4vmin rgba(0,0,0,.4)}
+#dica .tit{display:block;color:#F5B800;font-size:2.4vmin;margin-bottom:.6vmin;text-transform:none}
+#dica .sub{color:#F5B800;text-decoration:underline;cursor:pointer;font-weight:700}
+
+.s.tv .tela .carimbo{left:7%;right:auto;top:7%;bottom:auto;background:rgba(243,241,236,.94);box-shadow:0 1cqh 3cqh rgba(0,0,0,.4);mix-blend-mode:normal;z-index:3}
+.s.lei h2,.s.lei p{max-width:60%}
+.s.lei .carimbo{top:32%;right:6%}
+.et span.termo,.carimbo .termo{display:inline;padding:0}
+.carimbo .termo{background:none;border-bottom:.3cqh dotted currentColor}
+
+/* ===== ajuste 1: animações que ensinam ===== */
+.s.on .falhas.xis li{position:relative}
+.falhas.xis li:before{content:'✗';position:absolute;left:-4.2cqh;top:.6cqh;font-size:3.4cqh;font-weight:800;color:var(--carimbo);opacity:0;transform:scale(2.2);transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.s.on .falhas.xis li:before{opacity:1;transform:none}
+.falhas.xis li:nth-child(1):before{transition-delay:1.1s}.falhas.xis li:nth-child(2):before{transition-delay:1.7s}.falhas.xis li:nth-child(3):before{transition-delay:2.3s}.falhas.xis li:nth-child(4):before{transition-delay:2.9s}
+.falhas.ok li:before{content:'✓';color:var(--ok)}
+.carimbo.c1{--t:1.2s}.carimbo.c2{--t:2.8s;top:36%!important}
+.risco{position:absolute;left:-4%;right:-4%;top:48%;height:.7cqh;background:var(--tinta);transform:scaleX(0);transform-origin:left;transition:transform .4s 2.1s}
+.s.on .risco{transform:scaleX(1)}
+/* mapa */
+.s.tv .tela.mapa,.mapa{position:absolute;left:0;top:0;bottom:0;width:46%;background:#bfe3f7 url(imagens/mapa-brasil.png) center/contain no-repeat}
+.pino{position:absolute;width:3.2cqh;height:3.2cqh;margin:-3.2cqh 0 0 -1.6cqh;border-radius:50% 50% 50% 0;transform:rotate(-45deg) translateY(-14cqh);opacity:0;background:var(--k);box-shadow:0 .4cqh 1cqh rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.s.on .pino{transform:rotate(-45deg);opacity:1}
+.pino b{position:absolute;transform:rotate(45deg);left:3.4cqh;top:-1.4cqh;white-space:nowrap;font-size:2.2cqh;color:var(--tinta);background:rgba(255,255,255,.85);padding:.2cqh .8cqh;border-radius:.6cqh}
+/* trilhas paralelas, divisão em 3, régua com cursor */
+svg.desenho{position:absolute;overflow:visible}
+svg.desenho .tr{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset 2s ease .6s}
+.s.on svg.desenho .tr{stroke-dashoffset:0}
+.cursor{position:absolute;top:-2.4cqh;left:0;width:4cqh;height:4cqh;margin-left:-2cqh;border-radius:50%;background:var(--tinta);border:.6cqh solid #fff;box-shadow:0 .4cqh 1.2cqh rgba(0,0,0,.4)}
+.s.on .cursor{animation:anda 4.4s ease-in-out .8s forwards}
+@keyframes anda{0%{left:0}14%{left:12%}28%{left:12%}46%{left:40%}58%{left:40%}74%{left:68%}84%{left:68%}100%{left:92%}}
+.escala .txt{opacity:.35;transition:opacity .3s}
+.s.on .escala .txt:nth-of-type(2){opacity:1;transition-delay:1.4s}.s.on .escala .txt:nth-of-type(4){opacity:1;transition-delay:2.5s}.s.on .escala .txt:nth-of-type(6){opacity:1;transition-delay:3.7s}.s.on .escala .txt:nth-of-type(8){opacity:1;transition-delay:4.9s}
+/* equação */
+.eq{display:flex;align-items:center;gap:2cqh;margin-top:5cqh;flex-wrap:wrap}
+.eq .pc{padding:1.6cqh 2.4cqh;border-radius:1cqh;background:#fff;border:.5cqh solid var(--k);font-size:3cqh;font-weight:700;opacity:0;transform:translateY(2cqh) scale(.9);transition:opacity .4s,transform .4s cubic-bezier(.2,1.4,.4,1)}
+.eq .pc small{display:block;font-size:2.1cqh;font-weight:600;color:var(--suave)}
+.eq .op{font-size:5cqh;font-weight:800;color:var(--suave);opacity:0;transition:opacity .3s}
+.s.on .eq .pc,.s.on .eq .op{opacity:1;transform:none}
+.eq .res{background:var(--carimbo);color:#fff}.eq .res small{color:#ffe1dd}
+/* barra de decisões */
+.barra{position:relative;height:7cqh;border-radius:1cqh;background:#d9d4c7;margin-top:4cqh;overflow:hidden}
+.barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--carimbo);transition:width 1.6s ease 1.2s}
+.s.on .barra i{width:var(--w,68%)}
+.barra span{position:absolute;top:50%;transform:translateY(-50%);font-size:2.6cqh;font-weight:700;color:#fff;left:2cqh;opacity:0;transition:opacity .3s 2.6s}
+.barra span.dir{left:auto;right:2cqh;color:var(--tinta)}
+.s.on .barra span{opacity:1}
+/* texto riscado e reescrito */
+.velho{position:relative;display:inline-block;color:var(--suave)}
+.velho:after{content:'';position:absolute;left:0;right:0;top:55%;height:.5cqh;background:var(--carimbo);transform:scaleX(0);transform-origin:left;transition:transform .5s .9s}
+.s.on .velho:after{transform:scaleX(1)}
+.novo{display:inline-block;color:var(--carimbo);font-weight:800;clip-path:inset(0 100% 0 0);transition:clip-path 1.2s steps(40) 1.5s}
+.s.on .novo{clip-path:inset(0 0 0 0)}
+/* dois lados (doloso x culposo) */
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:3cqh;margin-top:4cqh}
+.lado{border-top:1cqh solid var(--k);background:#fff;padding:2cqh 2.4cqh;border-radius:0 0 1cqh 1cqh;opacity:0;transform:translateX(var(--dx,-3cqh));transition:opacity .5s,transform .5s}
+.s.on .lado{opacity:1;transform:none}
+.lado h3{font-size:3.4cqh;margin-bottom:1cqh;color:var(--k)}
+.lado p{font-size:2.6cqh}
+.vs{text-align:center;font-size:4cqh;font-weight:800;color:var(--suave);margin-top:-1cqh}
+
+/* slides de infográfico com foto estreita (ajuste 2) */
+.s.tv.estreita .tela{width:34%}
+.s.tv.estreita .painel{left:34%}
+.s.tv.estreita .fonte{left:calc(34% + 4%)}
+.s.tv.estreita .lados{grid-template-columns:1fr 1fr;gap:2cqh}
+.s.tv.estreita .eq{gap:1.2cqh}.s.tv.estreita .eq .pc{padding:1.2cqh 1.6cqh;font-size:2.6cqh}
+.s.tv.estreita .trilho .et b{font-size:2.5cqh}.s.tv.estreita .trilho .et span{font-size:1.9cqh}
+.s.tv.estreita svg.desenho{left:4%!important;width:92%!important}
+.nav{position:fixed;bottom:2vmin;right:2vmin;display:flex;gap:1vmin;z-index:5}
+.nav button{width:6vmin;height:6vmin;border-radius:50%;border:0;background:rgba(20,27,38,.75);color:#fff;font-size:3vmin;cursor:pointer}
+.nav button:focus-visible{outline:.4vmin solid var(--rapha)}
+.fim *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style></head><body>
+<div class="palco" id="palco">
+
+<section class="s tv capa" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/justica-stf.jpg" alt="Estátua A Justiça, em frente ao STF"><div class="carimbo" style="--t:2.4s">CASO ABERTO</div><figcaption class="leg">A Justiça, de Alfredo Ceschiatti, em frente ao STF (Brasília) · Dasfour2022, Wikimedia Commons, CC BY-SA 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Odontologia Legal</div>
+  <h1 class="a" style="transition-delay:.3s">Quando o erro do dentista vira crime?</h1>
+  <p class="lead a" style="transition-delay:1s">Nove casos reais do Brasil, do consultório ao tribunal.</p>
+  <p class="a" style="transition-delay:1.7s;margin-top:4cqh;font-size:2.6cqh;color:var(--suave)">Redação da Mônica · 18 de novembro de 2026</p>
+</div>
+</section>
+
+<section class="s tv" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/cuiaba.jpg" alt=""><div class="carimbo" style="--t:3s">INDICIADO<small>o dentista, homicídio culposo</small></div><figcaption class="leg">Centro de Cuiabá (MT) · Wikimedia Commons, CC BY-SA 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O caso que abre</div>
+  <h2 class="a" style="transition-delay:.2s">Antônio ganhou na Mega-Sena. 25 dias depois, morreu durante uma cirurgia odontológica.</h2>
+  <div class="nums a" style="transition-delay:.8s">
+    <div class="num"><b>R$ <span class="conta" data-ate="201">0</span> mi</b><span>aposta simples de R$ 5, único ganhador</span></div>
+    <div class="num"><b><span class="conta" data-ate="73">0</span> anos</b><span>paciente cardíaco</span></div>
+  </div>
+  <ul class="falhas" style="margin-top:2cqh;font-size:.9em">
+    <li class="a" style="transition-delay:1.5s;border-color:var(--jonas)"><b>Quem:</b> Antônio Lopes de Siqueira, pecuarista de Jaciara (MT)</li>
+    <li class="a" style="transition-delay:1.9s;border-color:var(--jonas)"><b>O prêmio:</b> 9 de novembro de 2024, concurso 2.795, aposta feita numa lotérica de Cuiabá</li>
+    <li class="a" style="transition-delay:2.3s;border-color:var(--jonas)"><b>A morte:</b> 4 de dezembro de 2024, parada cardiorrespiratória durante cirurgia numa clínica particular de Cuiabá</li>
+  </ul>
+  
+</div><div class="fonte">Inquérito da Polícia Civil de MT (delegado Edison Pick), 04/06/2025 · <a href="https://jornaldebrasilia.com.br/noticias/brasil/policia-de-mt-indicia-dentista-por-morte-de-idoso-que-ganhou-r-201-milhoes-na-mega-sena/" target="_blank">Folhapress/Jornal de Brasília</a> · <a href="https://www.em.com.br/nacional/2024/12/7010824-policia-descarta-crime-na-morte-de-idoso-ganhador-de-rs-201-milhoes-na-mega.html" target="_blank">Estado de Minas</a></div>
+</section>
+
+<section class="s tv" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/desfibrilador.jpg" alt=""><figcaption class="leg">Desfibrilador externo automático · Wikimedia Commons, CC0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O que a polícia apontou</div>
+  <h2 class="a" style="transition-delay:.2s">"Diversas falhas graves", disse o delegado.</h2>
+  <ul class="falhas xis">
+    <li class="a" style="transition-delay:.9s">Era cardíaco e não passou por cardiologista antes; a ficha de saúde foi um formulário com marcações superficiais</li>
+    <li class="a" style="transition-delay:1.5s">Articaína com epinefrina em dose alta num paciente cardíaco</li>
+    <li class="a" style="transition-delay:2.1s">Sem oxímetro, sem monitor cardíaco, sem desfibrilador</li>
+    <li class="a" style="transition-delay:2.7s">Resposta à emergência considerada inadequada</li>
+  </ul>
+  
+</div><div class="fonte">Inquérito da Polícia Civil de MT, segundo o <a href="https://jornaldebrasilia.com.br/noticias/brasil/policia-de-mt-indicia-dentista-por-morte-de-idoso-que-ganhou-r-201-milhoes-na-mega-sena/" target="_blank">Jornal de Brasília</a> · o nome do dentista não foi divulgado</div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/delegacia.jpg" alt=""><figcaption class="leg">Delegacia de Polícia Civil, São João do Oeste (SC) · Dalton Scavassa, Wikimedia Commons, CC BY-SA 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O caminho na Justiça</div>
+  <h2 class="a" style="transition-delay:.2s">Do consultório ao tribunal, em cinco passos.</h2>
+  <div class="trilho caso" style="--ate:30%"><div class="linha"></div><div class="marcador">caso Antônio</div>
+    <div class="et feito"><i></i><b>Inquérito</b><span>a polícia investiga</span><span class="quando" style="transition-delay:1s">12/12/2024<small>"descartada" a hipótese de crime</small></span></div>
+    <div class="et feito"><i></i><b>Indiciamento</b><span>a polícia aponta o suspeito</span><span class="quando" style="transition-delay:2.1s">04/06/2025<small>dentista indiciado, homicídio culposo</small></span></div>
+    <div class="et falta" style="opacity:1"><i></i><b style="opacity:.38">Denúncia</b><span style="opacity:.38">o Ministério Público acusa</span><span class="quando q" style="transition-delay:2.9s">?</span></div>
+    <div class="et falta"><i></i><b>Sentença</b><span>o juiz decide</span></div>
+    <div class="et falta"><i></i><b>Recurso</b><span>o tribunal revê</span></div>
+  </div>
+  <p class="lead pare" style="margin-top:5cqh">Em seis meses, a polícia mudou de ideia: de "não houve crime" para indiciamento.</p>
+  <p class="pare" style="margin-top:2cqh;max-width:75%">A denúncia ainda não apareceu. Os próximos casos mostram o que acontece quando o processo chega à sentença.</p>
+</div>
+  <div class="fonte"><a href="https://www.em.com.br/nacional/2024/12/7010824-policia-descarta-crime-na-morte-de-idoso-ganhador-de-rs-201-milhoes-na-mega.html" target="_blank">Estado de Minas, 12/12/2024</a> · <a href="https://jornaldebrasilia.com.br/noticias/brasil/policia-de-mt-indicia-dentista-por-morte-de-idoso-que-ganhou-r-201-milhoes-na-mega-sena/" target="_blank">Folhapress/Jornal de Brasília, 05/06/2025</a></div>
+</section>
+
+<section class="s tv" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/tribunal-bh.jpg" alt=""><div class="carimbo" style="--t:2.6s">CONDENADO<small>homicídio culposo · 1ª instância</small></div><figcaption class="leg">Tribunal de Justiça de Minas Gerais, Belo Horizonte · Wikimedia Commons, CC BY-SA 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Quando chega à sentença</div>
+  <h2 class="a" style="transition-delay:.2s">Belo Horizonte: o pós-operatório que ninguém acompanhou.</h2>
+  <p class="a" style="transition-delay:.8s;margin-top:3cqh;max-width:62%">Cirurgia para corrigir o queixo, em 2007. O paciente, de 23 anos, teve dor, sangramento e dificuldade de engolir. Segundo o tribunal, o cirurgião-dentista só o atendeu quando o quadro já era irreversível.</p>
+  <div class="nums a" style="transition-delay:1.6s">
+    <div class="num"><b>1 ano e 9 meses</b><span>de pena, em regime aberto</span></div>
+    <div class="num"><b><span class="conta" data-ate="40">0</span> salários</b><span>mínimos, mais serviço comunitário (TJMG)</span></div>
+  </div>
+  
+</div><div class="fonte"><a href="https://www.tjmg.jus.br/portal-tjmg/noticias/juiz-condena-cirurgiao-por-negligencia-em-pos-operatorio.htm" target="_blank">TJMG, 10ª Vara Criminal, notícia de 17/05/2016</a> · cabia recurso; desfecho final não localizado</div>
+</section>
+
+<section class="s tv" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/cadeira.jpg" alt=""><div class="carimbo c1" style="top:7%;left:7%">CONDENADA<small>1ª instância</small><span class="risco"></span></div><div class="carimbo c2" style="--k:var(--ok);left:12%">ABSOLVIDA?<small>segundo o Legismap</small></div><figcaption class="leg">Cadeira odontológica · Wikimedia Commons, CC BY 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O contraponto</div>
+  <h2 class="a" style="transition-delay:.2s">Distrito Federal: condenada, depois absolvida.</h2>
+  <p class="a" style="transition-delay:.8s;margin-top:3cqh;max-width:62%">Paciente idosa, diabética e hipertensa, teve parada respiratória durante a anestesia para um novo tratamento dentário. Segundo o site jurídico Legismap, a dentista foi condenada na 1ª instância e absolvida no tribunal, que considerou que ela seguiu o protocolo. Ainda não achamos a decisão original.</p>
+  
+</div><div class="fonte">Fonte secundária: <a href="https://legismap.com.br/conteudos/colunistas/thabata-najdek/dentista-e-condenada-por-homicidio-por-morte-de-paciente" target="_blank">Legismap, 12/01/2021</a> · acórdão ainda não localizado (checagem pendente)</div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/prontuario.jpg" alt=""><figcaption class="leg">Odontograma em papel (ficha de 1987) · domínio público, Wikimedia Commons</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O que protege o dentista</div>
+  <h2 class="a" style="transition-delay:.2s">O que salva ou condena: o prontuário e o consentimento.</h2>
+  <ul class="falhas xis ok" style="font-size:.88em">
+    <li class="a" style="transition-delay:.9s;border-color:var(--ok)">Prontuário obrigatório, legível e guardado; cada registro com data, hora, assinatura e número do CRO (Código de Ética Odontológica, arts. 17 e 18)</li>
+    <li class="a" style="transition-delay:1.5s;border-color:var(--ok)">Explicar ao paciente riscos, custos e alternativas, e não tratar sem consentimento: deixar de fazer isso é infração ética (art. 11)</li>
+  </ul>
+  <div class="barra" style="margin-top:2.4cqh;--w:100%"><i style="background:var(--jonas)"></i><span>36 com prontuário digital</span></div><div class="barra" style="margin-top:1.2cqh;--w:0%"><i></i><span class="dir" style="left:2cqh;right:auto;color:var(--carimbo)">0 usavam termo de consentimento assinado</span></div>
+  <p class="lead a" style="transition-delay:3s;margin-top:2cqh">Pesquisa com 55 dentistas de Teresópolis (RJ), 2024.</p>
+</div>
+  <div class="fonte"><a href="https://website.cfo.org.br/wp-content/uploads/2018/03/codigo_etica.pdf" target="_blank">Código de Ética Odontológica (Res. CFO-118/2012)</a> · <a href="https://revista.unifeso.edu.br/index.php/cadernosodontologiaunifeso/article/view/4399/1694" target="_blank">Santos e Batista, Cad. Odontol. UNIFESO, 2024</a></div>
+</section>
+
+
+<section class="s tv" style="--c:var(--conhado)">
+  <figure class="tela"><img src="imagens/algemas.jpg" alt=""><figcaption class="leg">Algemas · Wikimedia Commons, CC0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Onde a prisão aparece</div>
+  <h2 class="a" style="transition-delay:.2s">Prisão de verdade apareceu em dois tipos de caso.</h2>
+  <div class="duas">
+    <div class="bloco a" style="--k:var(--carimbo);transition-delay:.9s"><h3>Falso dentista</h3><p>Quem atende sem ser dentista comete exercício ilegal da profissão (art. 282 do Código Penal).</p></div>
+    <div class="bloco a" style="--k:var(--rapha);transition-delay:1.6s"><h3>Fora da própria profissão</h3><p>Dentista fazendo procedimento estético fora da competência da odontologia, como o lifting facial (CFO, 2020). Os casos achados envolvem também rinoplastia e lipo de papada.</p></div>
+  </div>
+  <p class="lead a" style="transition-delay:2.4s;margin-top:5cqh">Nos casos achados, dentista habilitado em atendimento comum não foi preso.</p>
+</div>
+  <div class="fonte"><a href="https://sbtnews.sbt.com.br/noticia/policia/dentista-e-presa-apos-mulher-ter-rosto-deformado-no-rio" target="_blank">SBT News, 08/10/2025 (CRO-RJ cita resolução do CFO de 2020)</a> · <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal, art. 282</a></div>
+</section>
+
+<section class="s tv" style="--c:var(--conhado)">
+  <figure class="tela"><img src="imagens/viatura.jpg" alt=""><div class="carimbo" style="--t:2.2s">PRESOS<small>em flagrante</small></div><figcaption class="leg">Viatura da Polícia Civil da Bahia · Wikimedia Commons, CC BY-SA 3.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Falsos dentistas</div>
+  <h2 class="a" style="transition-delay:.2s">Um canal de R$ 250 terminou em 38 dias de internação.</h2>
+  <div class="casos">
+    <div class="a" style="--k:var(--carimbo);transition-delay:.8s"><b>Vitória da Conquista (BA), 2024</b><span>paciente ficou 38 dias internada (12 na UTI), com traqueostomia e paralisia facial</span></div>
+    <div class="a" style="--k:var(--carimbo);transition-delay:1.4s"><b>Ponte Alta (DF), 2025</b><span>atendeu por mais de 10 anos com registro tirado com diploma falso</span></div>
+  </div>
+  
+</div><div class="fonte"><a href="https://www.ba.gov.br/policiacivil/noticias/2024-08/20684/policia-civil-fecha-consultorio-odontologico-clandestino-e-prende-homem-por" target="_blank">Polícia Civil da Bahia, 27/08/2024</a> · <a href="https://sbtnews.sbt.com.br/noticia/policia/falso-dentista-e-preso-em-flagrante-apos-atuar-ilegalmente-por-mais-de-10-anos-no-df" target="_blank">SBT News, 10/09/2025</a></div>
+</section>
+
+<section class="s tv" style="--c:var(--conhado)">
+  <div class="tela mapa"><span class="pino" style="left:77.3%;top:68.1%;--k:var(--carimbo);transition-delay:0.8s"><b>Rio (2 casos)</b></span><span class="pino" style="left:62.2%;top:55.5%;--k:var(--carimbo);transition-delay:1.3s"><b>Goiânia, mai/2026</b></span><span class="pino" style="left:59.8%;top:78.0%;--k:#4A4A4A;transition-delay:2.3s"><b>Lages, jun/2026</b></span><figcaption class="leg">Mapa: NordNordWest, Wikimedia Commons, CC BY-SA 3.0 · vermelho = prisão; cinza = denúncia ou investigação</figcaption></div>
+  <div class="painel">
+  <div class="cont">Estética fora da competência</div>
+  <h2 class="a" style="transition-delay:.2s">Estética fora da odontologia: duas prisões, uma denúncia e uma morte.</h2>
+  <div class="casos">
+    <div class="a" style="--k:var(--carimbo);transition-delay:.7s"><b>Rio de Janeiro, out/2025</b><span>lifting com deformidade permanente: prisão em flagrante</span></div>
+    <div class="a" style="--k:var(--carimbo);transition-delay:1.2s"><b>Goiânia, mai/2026</b><span>lipo de papada e rinoplastia, 7 vítimas ou mais: prisão preventiva</span></div>
+    <div class="a" style="--k:#4A4A4A;transition-delay:1.7s"><b>Rio de Janeiro, dez/2025</b><span>cirurgia no pescoço com hemorragia: denúncia e proibição de atender</span></div>
+    <div class="a" style="--k:#4A4A4A;transition-delay:2.2s"><b>Lages (SC), jun/2026</b><span>morte depois de lifting: investigação (crimes não confirmados)</span></div>
+  </div>
+  
+</div><div class="fonte"><a href="https://sbtnews.sbt.com.br/noticia/policia/dentista-e-presa-apos-mulher-ter-rosto-deformado-no-rio" target="_blank">SBT News 08/10/2025</a> · <a href="https://ohoje.com/2026/05/29/pacientes-ficaram-com-sequelas-apos-lipo-de-papada-e-rinoplastia-diz-policia-ao-prender-dentista-em-goiania/" target="_blank">O Hoje 29/05/2026</a> · <a href="https://dol.com.br/noticias/brasil/930440/dentista-e-denunciada-apos-procedimento-deformar-rosto-de-advogada" target="_blank">DOL 18/12/2025</a> · <a href="https://www.diariodepernambuco.com.br/brasil/2026/06/11717254-policia-investiga-morte-de-empresaria-de-70-anos-apos-procedimento-estetico-em-sc.html" target="_blank">Diario de Pernambuco 23/06/2026</a></div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/lages.jpg" alt=""><figcaption class="leg">Centro de Lages (SC) · Lucas Migliorelli, Wikimedia Commons, CC BY 3.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Com e sem intenção, no mesmo caso</div>
+  <h2 class="a" style="transition-delay:.2s">Lages (SC): a mesma morte, duas suspeitas diferentes.</h2>
+  <p class="a" style="transition-delay:.7s;margin-top:2cqh;max-width:80%">Geny Maria Angeli Michielin, 70 anos, morreu em junho de 2026, um dia depois de procedimentos de rejuvenescimento facial com sedação.</p>
+  <div class="lados">
+    <div class="lado" style="--k:var(--carimbo);transition-delay:1.5s"><h3>O dentista</h3><p>Investigado; segundo a NSC (página não aberta), por homicídio doloso e exercício ilegal. Dolo: quando a pessoa quis o resultado ou assumiu o risco (Código Penal, art. 18, I).</p></div>
+    <div class="lado" style="--k:var(--rapha);--dx:3cqh;transition-delay:2.3s"><h3>A médica da sedação</h3><p>Segundo a mesma notícia, por homicídio culposo. Culpa: deu causa por imprudência, negligência ou imperícia (art. 18, II).</p></div>
+  </div>
+  <p class="lead a" style="transition-delay:3.2s;margin-top:3cqh">Confirmado: a morte e a investigação. Não confirmado: os crimes atribuídos (só lidos em trecho de busca).</p>
+</div>
+  <div class="fonte"><a href="https://www.diariodepernambuco.com.br/brasil/2026/06/11717254-policia-investiga-morte-de-empresaria-de-70-anos-apos-procedimento-estetico-em-sc.html" target="_blank">Diario de Pernambuco/Estadão, 23/06/2026</a> · <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal, art. 18</a></div>
+</section>
+
+
+<section class="s tv estreita" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/conselho.jpg" alt=""><figcaption class="leg">Documento e assinatura · Blogtrepreneur, Wikimedia Commons, CC BY 2.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">E o conselho?</div>
+  <h2 class="a" style="transition-delay:.2s">No CRO, o que achamos foi processo ético aberto.</h2>
+  <p class="a" style="transition-delay:.9s;margin-top:3cqh;max-width:65%">No Rio, o CRO-RJ abriu processo ético; em Goiânia, o CRO-GO apura. Não confirmamos nenhuma cassação pelo mesmo fato.</p>
+  <svg class="desenho" viewBox="0 0 200 40" style="left:7%;right:7%;top:52%;width:86%;height:14cqh"><path class="tr" d="M2 10 H198" stroke="#141B26"/><path class="tr" d="M2 30 H198" stroke="#1B9E4B" style="transition-delay:.9s"/><text x="2" y="6" font-size="7" font-weight="700" fill="#141B26">Justiça (penal e civil)</text><text x="2" y="38" font-size="7" font-weight="700" fill="#1B9E4B">Conselho (CRO): processo ético</text></svg>
+  <div class="nums a" style="transition-delay:2.6s;position:absolute;left:7%;top:72%;margin:0"><div class="num"><b><span class="conta" data-ate="202">0</span></b><span>denúncias novas no CROSP (1º sem. 2026)</span></div><div class="num"><b><span class="conta" data-ate="119">0</span></b><span>julgamentos</span></div><div class="num"><b><span class="conta" data-ate="50">0</span></b><span>absolvições ou arquivamentos</span></div></div>
+</div>
+  <div class="fonte">CRO-RJ e CRO-GO, segundo SBT News (08/10/2025) e O Hoje (29/05/2026) · <a href="https://crosp.org.br/noticia/crosp-registra-mais-de-200-novas-denuncias-e-realiza-119-julgamentos-de-processos-eticos-no-primeiro-semestre-de-2026/" target="_blank">CROSP, 09/10/2026</a></div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/pericia.jpg" alt=""><figcaption class="leg">Radiografia panorâmica, exame usado em perícia · Coronation Dental Specialty Group, Wikimedia Commons, CC BY 3.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O que diz a lei</div>
+  <h2 class="a" style="transition-delay:.2s">Erro não é crime. Culpa provada, com dano, é.</h2>
+  <div class="duas">
+    <div class="bloco a" style="--k:var(--rapha);transition-delay:.8s"><h3>Culpa (art. 18 do CP)</h3><p>Dar causa ao resultado por imprudência, negligência ou imperícia.</p></div>
+    <div class="bloco a" style="--k:var(--carimbo);transition-delay:1.5s"><h3>O resultado</h3><p>Lesão culposa (art. 129 §6º) ou homicídio culposo (art. 121 §3º, de 1 a 3 anos de detenção).</p></div>
+  </div>
+  <div class="eq"><div class="pc" style="--k:var(--rapha);transition-delay:2.2s">Culpa<small>imprudência, negligência ou imperícia</small></div><span class="op" style="transition-delay:2.6s">+</span><div class="pc" style="--k:var(--rapha);transition-delay:2.9s">Dano<small>lesão ou morte</small></div><span class="op" style="transition-delay:3.3s">+</span><div class="pc" style="--k:var(--rapha);transition-delay:3.6s">Lei prevê<small>a forma culposa</small></div><span class="op" style="transition-delay:4s">=</span><div class="pc res" style="--k:var(--carimbo);transition-delay:4.3s">crime culposo<small>+1/3 se quebrou regra técnica</small></div></div>
+</div>
+  <div class="fonte"><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal, texto compilado do Planalto</a></div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/harmonizacao.jpg" alt=""><figcaption class="leg">Frasco de toxina botulínica, usada em estética facial · Pittigrilli, Wikimedia Commons, CC BY 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">O que a lei deixa o dentista fazer</div>
+  <h2 class="a" style="transition-delay:.2s">Se a lei deixa fazer, a lei cobra fazer direito.</h2>
+  <div class="lados">
+    <div class="lado" style="--k:var(--ok);transition-delay:.9s"><h3>Para exercer</h3><p>Diploma reconhecido, registro do diploma e inscrição no CRO (Lei 5.081/1966, art. 2º).</p></div>
+    <div class="lado" style="--k:var(--jonas);--dx:3cqh;transition-delay:1.6s"><h3>O que é dele</h3><p>Anestesia local e troncular e medicação de urgência estão entre as competências do dentista (art. 6º).</p></div>
+  </div>
+  <p class="lead a" style="transition-delay:2.6s;margin-top:4cqh">No caso do Antônio, anestesia e emergência eram do dentista. Fora disso, como o lifting facial, é exercício ilegal (Código Penal, art. 282).</p>
+</div>
+  <div class="fonte"><a href="https://www.planalto.gov.br/ccivil_03/leis/l5081.htm" target="_blank">Lei 5.081/1966, arts. 2º e 6º</a> · <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal, art. 282</a></div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/emergencia.jpg" alt=""><figcaption class="leg">Ambulância de suporte avançado do SAMU 192 · Guilhermerrrr, Wikimedia Commons, CC BY 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Não socorrer também pesa</div>
+  <h2 class="a" style="transition-delay:.2s">Deixar de socorrer aumenta a pena.</h2>
+  <div class="eq">
+    <div class="pc" style="--k:var(--rapha);transition-delay:.9s">Homicídio culposo<small>1 a 3 anos (art. 121, §3º)</small></div><span class="op" style="transition-delay:1.4s">+</span>
+    <div class="pc" style="--k:var(--carimbo);transition-delay:1.8s">Deixou de socorrer<small>ou não tentou diminuir o dano</small></div><span class="op" style="transition-delay:2.3s">=</span>
+    <div class="pc res" style="--k:var(--carimbo);transition-delay:2.7s">pena + 1/3<small>art. 121, §4º</small></div>
+  </div>
+  <p class="lead a" style="transition-delay:3.4s;margin-top:4cqh">Foi o caso de Belo Horizonte: a sentença somou o aumento por regra técnica e por não socorrer.</p>
+</div>
+  <div class="fonte"><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal, arts. 121 §§3º e 4º e 135</a> · <a href="https://www.tjmg.jus.br/portal-tjmg/noticias/juiz-condena-cirurgiao-por-negligencia-em-pos-operatorio.htm" target="_blank">TJMG, 17/05/2016</a></div>
+</section>
+
+
+<section class="s tv estreita" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/forum.jpg" alt=""><figcaption class="leg">Tribunal de Justiça de Goiás · Emerson Júnior GSF, Wikimedia Commons, CC BY-SA 4.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Três caminhos ao mesmo tempo</div>
+  <h2 class="a" style="transition-delay:.2s">O mesmo erro pode ser julgado em três lugares.</h2>
+  <svg class="desenho" viewBox="0 0 200 60" style="left:7%;width:86%;top:30%;height:16cqh"><circle cx="100" cy="6" r="5" fill="#B3261E"/><text x="108" y="9" font-size="7" font-weight="700">um erro</text><path class="tr" d="M100 11 C100 30 30 30 30 58" stroke="#141B26"/><path class="tr" d="M100 11 V58" stroke="#141B26"/><path class="tr" d="M100 11 C100 30 170 30 170 58" stroke="#141B26"/></svg>
+  <div class="trilho" style="margin-top:20cqh">
+    <div class="et a" style="transition-delay:2.4s"><i></i><b>Penal</b><span>Código Penal: absolvição, prisão ou pena alternativa</span></div>
+    <div class="et a" style="transition-delay:2.4s"><i></i><b>Civil</b><span>Código Civil e CDC: indenização ao paciente</span></div>
+    <div class="et a" style="transition-delay:2.4s"><i></i><b>Ética</b><span>CRO: advertência, censura, suspensão, cassação</span></div>
+  </div>
+  <p class="lead a" style="transition-delay:3.2s;margin-top:4cqh">São independentes (Código Civil, art. 935). Mas se o juiz criminal decidir que o fato não aconteceu, ou quem foi o autor, isso vale também no cível.</p>
+</div>
+  <div class="fonte">Código Civil arts. 935 e 951 · CDC art. 14 · Lei 4.324/1964 art. 18 (Planalto)</div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--rapha)">
+  <figure class="tela"><img src="imagens/consumidor.jpg" alt=""><figcaption class="leg">Procon Móvel de Porto Alegre · Eduardo Beleske/PMPA, Wikimedia Commons</figcaption></figure>
+  <div class="painel">
+  <div class="cont">A esfera civil</div>
+  <h2 class="a" style="transition-delay:.2s">Na indenização, a clínica e o dentista respondem diferente.</h2>
+  <div class="lados">
+    <div class="lado" style="--k:var(--carimbo);transition-delay:.9s"><h3>A clínica</h3><p>Responde "independentemente da existência de culpa" (Código de Defesa do Consumidor, art. 14).</p></div>
+    <div class="lado" style="--k:var(--rapha);--dx:3cqh;transition-delay:1.6s"><h3>O dentista</h3><p>Profissional liberal: só responde se a culpa for provada (CDC, art. 14, §4º).</p></div>
+  </div>
+  <div class="nums a" style="transition-delay:2.4s;margin-top:3cqh"><div class="num"><b><span class="conta" data-ate="5">0</span> anos</b><span>para o paciente entrar com a ação (CDC, art. 27)</span></div><div class="num"><b><span class="conta" data-ate="93">0</span>%</b><span>das condenações de 2023 com dano moral</span></div></div>
+</div>
+  <div class="fonte"><a href="https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm" target="_blank">CDC, arts. 14 e 27</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12478032/" target="_blank">Greb Fugiwara et al., 2025</a></div>
+</section>
+
+
+<section class="s tv estreita lei" style="--c:var(--conhado)">
+  <figure class="tela"><img src="imagens/codigo-penal.jpg" alt=""><div class="carimbo" style="--t:2s">LEI NOVA<small>junho de 2026</small></div><figcaption class="leg">Livros jurídicos em biblioteca de tribunal · Dominic, Wikimedia Commons, CC0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">A lei mudou em 2026</div>
+  <h2 class="a" style="transition-delay:.2s">Suspenso pelo CRO e atendendo? Agora é crime.</h2>
+  <p class="a" style="transition-delay:.4s;margin-top:3cqh;font-size:3.2cqh">Art. 282: exercer a profissão <span class="velho">sem autorização legal</span> <span class="novo">ou suspenso, ou com o registro cancelado</span></p>
+  <p class="a" style="transition-delay:2.8s;margin-top:3cqh">A Lei 15.425/2026 mudou o art. 282: quem exerce a profissão suspenso ou com o registro cancelado também comete exercício ilegal. Se causar lesão grave ou morte, responde também por esses crimes.</p>
+</div>
+  <div class="fonte"><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal compilado (art. 282, §§ 1º a 5º)</a> · <a href="https://www2.camara.leg.br/legin/fed/lei/2026/lei-15425-3-junho-2026-799215-publicacaooriginal-179690-pl.html" target="_blank">Câmara dos Deputados</a></div>
+</section>
+
+<section class="s tv estreita" style="--c:var(--jonas)">
+  <figure class="tela"><img src="imagens/estatistica.jpg" alt=""><figcaption class="leg">Pastas de arquivo · Wikimedia Commons, CC0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Os números</div>
+  <h2 class="a" style="transition-delay:.2s">Na Justiça, o dentista perde a maioria das vezes.</h2>
+  <div class="nums a" style="transition-delay:.8s">
+    <div class="num"><b><span class="conta" data-ate="919">0</span></b><span>decisões de tribunais brasileiros em 2022 e 2023</span></div>
+    <div class="num"><b><span class="conta" data-ate="68">0</span>%</b><span>com o dentista condenado em 2023</span></div>
+    <div class="num"><b><span class="conta" data-ate="28">0</span>%</b><span>dos processos de 2022 envolviam implante (prótese: 21%)</span></div>
+  </div>
+  <div class="barra"><i></i><span>68% com o dentista condenado (2023)</span><span class="dir">32%</span></div>
+  <p class="lead a" style="transition-delay:3s;margin-top:3cqh">São ações de indenização (cíveis). Perícia em cerca de 75% delas. O processo criminal é a exceção.</p>
+</div>
+  <div class="fonte">Greb Fugiwara et al., J Forensic Odontostomatol, 2025 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12478032/" target="_blank">PMC12478032</a></div>
+</section>
+
+<section class="s" style="--c:var(--conhado)">
+  <div class="cont">A régua</div>
+  <h2 class="a" style="transition-delay:.2s">Quanto mais longe da regra, mais perto da prisão (nos 9 casos que achamos).</h2>
+  <div class="escala a" style="transition-delay:.4s"><div class="cursor"></div>
+    <div class="marca" style="left:12%"></div><div class="txt" style="left:12%">Seguiu o protocolo<br>→ absolvição<br><small>(1 caso, fonte secundária)</small></div>
+    <div class="marca" style="left:40%"></div><div class="txt" style="left:40%">Quebrou regra técnica<br>→ culposo, pena alternativa</div>
+    <div class="marca" style="left:68%"></div><div class="txt" style="left:68%">Saiu da profissão<br>→ flagrante, preventiva</div>
+    <div class="marca" style="left:92%"></div><div class="txt" style="left:92%">Nem é dentista<br>→ preso</div>
+  </div>
+  <div class="fonte">Síntese dos 9 casos deste trabalho (fontes de cada caso nos slides anteriores e nas referências)</div>
+</section>
+
+<section class="s tv" style="--c:var(--conhado)">
+  <figure class="tela"><img src="imagens/anestesico.jpg" alt=""><div class="carimbo" style="--t:3s">DENÚNCIA?<small>não localizada</small></div><figcaption class="leg">Seringa carpule de anestesia odontológica · Wikimedia Commons, CC BY-SA 3.0</figcaption></figure>
+  <div class="painel">
+  <div class="cont">Fecho</div>
+  <h2 class="a" style="transition-delay:.2s">Antônio morreu 25 dias depois do prêmio. O erro vira crime quando há culpa provada (imprudência, negligência ou imperícia), dano e um crime culposo previsto em lei.</h2>
+  <ul class="falhas xis ok">
+    <li class="a" style="transition-delay:.9s;border-color:var(--ok)">Avaliar a saúde do paciente antes</li>
+    <li class="a" style="transition-delay:1.4s;border-color:var(--ok)">Ter equipamento de emergência e saber usar</li>
+    <li class="a" style="transition-delay:1.9s;border-color:var(--ok)">Seguir o protocolo e registrar tudo</li>
+    <li class="a" style="transition-delay:2.4s;border-color:var(--ok)">Ficar dentro da própria profissão</li>
+  </ul>
+</div>
+</section>
+
+<section class="s" style="--c:var(--suave)">
+  <div class="cont">Referências</div>
+  <h2>Fontes</h2>
+  <ul class="refs">
+    <li><a href="https://jornaldebrasilia.com.br/noticias/brasil/policia-de-mt-indicia-dentista-por-morte-de-idoso-que-ganhou-r-201-milhoes-na-mega-sena/" target="_blank">Jornal de Brasília, 05/06/2025</a> (Cuiabá)</li>
+    <li><a href="https://www.tjmg.jus.br/portal-tjmg/noticias/juiz-condena-cirurgiao-por-negligencia-em-pos-operatorio.htm" target="_blank">TJMG, 17/05/2016</a> (Belo Horizonte)</li>
+    <li><a href="https://legismap.com.br/conteudos/colunistas/thabata-najdek/dentista-e-condenada-por-homicidio-por-morte-de-paciente" target="_blank">Legismap, 12/01/2021</a> (Distrito Federal)</li>
+    <li><a href="https://www.diariodepernambuco.com.br/brasil/2026/06/11717254-policia-investiga-morte-de-empresaria-de-70-anos-apos-procedimento-estetico-em-sc.html" target="_blank">Diario de Pernambuco, 23/06/2026</a> (Lages)</li>
+    <li><a href="https://sbtnews.sbt.com.br/noticia/policia/dentista-e-presa-apos-mulher-ter-rosto-deformado-no-rio" target="_blank">SBT News, 08/10/2025</a> (Rio, lifting)</li>
+    <li><a href="https://ohoje.com/2026/05/29/pacientes-ficaram-com-sequelas-apos-lipo-de-papada-e-rinoplastia-diz-policia-ao-prender-dentista-em-goiania/" target="_blank">O Hoje, 29/05/2026</a> (Goiânia)</li>
+    <li><a href="https://dol.com.br/noticias/brasil/930440/dentista-e-denunciada-apos-procedimento-deformar-rosto-de-advogada" target="_blank">DOL, 18/12/2025</a> (Rio, pescoço)</li>
+    <li><a href="https://www.ba.gov.br/policiacivil/noticias/2024-08/20684/policia-civil-fecha-consultorio-odontologico-clandestino-e-prende-homem-por" target="_blank">Polícia Civil da Bahia, 27/08/2024</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank">Código Penal (Planalto)</a>; Código Civil; CDC; Leis 4.324/1964, 5.081/1966 e 15.425/2026</li>
+    <li>Greb Fugiwara FV et al. J Forensic Odontostomatol. 2025;43(2):12-20. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12478032/" target="_blank">PMC12478032</a></li>
+    <li><a href="https://sbtnews.sbt.com.br/noticia/policia/falso-dentista-e-preso-em-flagrante-apos-atuar-ilegalmente-por-mais-de-10-anos-no-df" target="_blank">SBT News, 10/09/2025</a> (DF)</li>
+  </ul>
+  
+</section>
+
+</div>
+<a href="../" style="position:fixed;top:1.5vmin;left:1.5vmin;z-index:6;font:700 2vmin Bahnschrift,sans-serif;color:#fff;background:rgba(20,27,38,.75);padding:.8vmin 1.6vmin;border-radius:3vmin;text-decoration:none">‹ Redação da Mônica</a>
+<div class="nav"><button id="ant" aria-label="Slide anterior">‹</button><button id="prox" aria-label="Próximo slide">›</button></div>
+<script>
+const S=[...document.querySelectorAll('.s')];let i=0;
+const m=location.hash.match(/t=(\d+)/);if(m)i=Math.min(+m[1],S.length-1);
+if(/fim/.test(location.hash))document.getElementById('palco').classList.add('fim');
+function contar(s){s.querySelectorAll('.conta').forEach(el=>{const alvo=+el.dataset.ate;if(document.getElementById('palco').classList.contains('fim')||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=alvo;return;}el.textContent=0;const t0=performance.now()+900,d=1200;(function p(t){const k=Math.max(0,Math.min(1,(t-t0)/d));el.textContent=Math.round(alvo*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(p)})(performance.now())})}
+function mostra(n){document.getElementById('palco').classList.remove('fim');S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));void S[i].offsetWidth;S[i].classList.add('on');contar(S[i]);history.replaceState(null,'','#t='+i)}
+const fimNaCarga=/fim/.test(location.hash);if(fimNaCarga){S[i].classList.add('on');contar(S[i]);}else{setTimeout(()=>{S[i].classList.add('on');contar(S[i]);},40);}
+document.getElementById('prox').onclick=()=>mostra(i+1);document.getElementById('ant').onclick=()=>mostra(i-1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))mostra(i+1);if(['ArrowLeft','PageUp'].includes(e.key))mostra(i-1)});
+</script>
+
+<div id="dica" role="dialog" aria-live="polite"></div>
+<script>
+const G={"inquérito": "Investigação da polícia judiciária para apurar a infração e quem a cometeu (Código de Processo Penal, art. 4º). Termina num relatório enviado ao Ministério Público.", "indiciado": "Ao fim do inquérito, a polícia aponta formalmente a pessoa como provável autora. Ainda não é acusação: quem acusa é o Ministério Público, pela denúncia (CPP, art. 24).", "indiciamento": "Ao fim do inquérito, a polícia aponta formalmente a pessoa como provável autora. Ainda não é acusação: quem acusa é o Ministério Público, pela denúncia (CPP, art. 24).", "denúncia": "Acusação formal do Ministério Público, que dá início à ação penal pública (CPP, art. 24). Precisa expor o fato criminoso com todas as suas circunstâncias (CPP, art. 41).", "Ministério Público": "Quem promove a ação penal pública, por meio da denúncia (Código de Processo Penal, art. 24).", "homicídio culposo": "Matar alguém SEM intenção, por culpa (imprudência, negligência ou imperícia). Pena de 1 a 3 anos de detenção (Código Penal, art. 121 §3º), aumentada em 1/3 se houve inobservância de regra técnica da profissão (§4º).", "homicídio doloso": "Matar com dolo: quando a pessoa quis o resultado ou assumiu o risco de produzi-lo (Código Penal, art. 18, I).", "culpa": "Dar causa ao resultado por imprudência, negligência ou imperícia, sem querer o resultado (Código Penal, art. 18, II). Só é crime se a lei prever a forma culposa.", "dolo": "Quando a pessoa quis o resultado ou assumiu o risco de produzi-lo (Código Penal, art. 18, I).", "imprudência": "Agir de forma arriscada, fazendo o que não devia (uma das três formas de culpa, art. 18 do Código Penal).", "negligência": "Deixar de fazer o cuidado que devia (uma das três formas de culpa, art. 18 do Código Penal).", "imperícia": "Falta de técnica ou de habilidade na própria profissão (uma das três formas de culpa, art. 18 do Código Penal).", "regra técnica": "Norma da própria profissão. Quando o crime culposo resulta de não segui-la, a pena aumenta 1/3 (Código Penal, art. 121 §4º e art. 129 §7º).", "articaína com epinefrina": "Anestésico local usado em odontologia, com epinefrina (adrenalina) como vasoconstritor. No caso de Cuiabá, a polícia apontou dose alta num paciente cardíaco.", "desfibrilador": "Aparelho que dá um choque para reverter certas paradas cardíacas. O inquérito de Cuiabá apontou que a clínica não tinha.", "exercício ilegal": "Exercer a profissão de dentista sem autorização legal ou excedendo seus limites: 6 meses a 2 anos (Código Penal, art. 282). Desde 2026 também vale para quem atende suspenso ou com o registro cancelado.", "prisão em flagrante": "Prisão de quem é pego cometendo o crime ou logo depois (Código de Processo Penal, art. 302).", "prisão preventiva": "Prisão decretada pelo juiz antes da condenação, quando há prova do crime, indício de autoria e perigo na liberdade do suspeito (Código de Processo Penal, art. 312).", "regime aberto": "Pena cumprida em casa de albergado ou estabelecimento adequado (Código Penal, art. 33, §1º, c). Pode ainda ser trocada por penas restritivas de direitos, como serviço comunitário (art. 44).", "CRO": "Conselho Regional de Odontologia. Julga a ética do dentista e pode aplicar advertência, censura, suspensão ou cassação (Lei 4.324/1964, art. 18).", "cassação": "A pena mais grave do conselho: o dentista perde o direito de exercer a profissão (Lei 4.324/1964, art. 18).", "processo ético": "Processo no CRO que julga a conduta do dentista pelo Código de Ética Odontológica; as penas vão de advertência a cassação (Lei 4.324/1964, art. 18).", "lesão corporal grave": "Lesão que causa, por exemplo, perigo de vida ou incapacidade por mais de 30 dias (Código Penal, art. 129 §1º); se resulta em deformidade permanente, é gravíssima (§2º)."}, DENTRO=["inquérito", "Ministério Público", "denúncia", "culpa", "dolo", "imprudência", "negligência", "imperícia", "regra técnica", "CRO", "cassação"];
+const dica=document.getElementById('dica');
+function esc(r){return r.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function marcaDentro(html,atual){let h=html;DENTRO.forEach(k=>{if(k===atual)return;const re=new RegExp('(^|[^\\wÀ-ú>])('+esc(k)+')(?![\\wÀ-ú])','i');h=h.replace(re,(m,a,b)=>a+'<span class="sub" data-k="'+k+'">'+b+'</span>')});return h}
+function abre(k,el,nivel){const r=el.getBoundingClientRect();dica.innerHTML='<b class="tit">'+k+'</b>'+(nivel<2?marcaDentro(G[k],k):G[k]);dica.dataset.n=nivel;dica.style.display='block';const W=dica.offsetWidth,H=dica.offsetHeight;let x=Math.min(innerWidth-W-12,Math.max(12,r.left));let y=r.bottom+10;if(y+H>innerHeight-8)y=r.top-H-10;dica.style.left=x+'px';dica.style.top=Math.max(8,y)+'px'}
+let tHide;function some(){tHide=setTimeout(()=>dica.style.display='none',700)}
+function fica(){clearTimeout(tHide)}
+document.addEventListener('mouseover',e=>{const t=e.target.closest('.termo');if(t){fica();abre(t.dataset.k,t,1)}});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.termo'))some()});
+dica.addEventListener('mouseenter',fica);dica.addEventListener('mouseleave',some);
+document.addEventListener('click',e=>{const sub=e.target.closest('#dica .sub');if(sub){e.stopPropagation();abre(sub.dataset.k,sub,2);return}const t=e.target.closest('.termo');if(t){abre(t.dataset.k,t,1);return}if(!e.target.closest('#dica'))dica.style.display='none'});
+// marca a 1ª ocorrência por slide, no máximo 4 balões por slide
+const chaves=Object.keys(G).sort((a,b)=>b.length-a.length);
+document.querySelectorAll('.s').forEach(sl=>{let n=0;const usados=new Set();const alvos=sl.querySelectorAll('h2,p,li,.et b,.et span:not(.quando),.casos span,.casos b,.bloco p,.num>span,.lead,.carimbo small,.escala .txt');alvos.forEach(el=>{if(n>=4)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nos=[];while(w.nextNode())nos.push(w.currentNode);nos.forEach(no=>{if(n>=4||no.parentElement.closest('.termo,a'))return;for(const k of chaves){if(usados.has(G[k]))continue;const re=new RegExp('(^|[^\\wÀ-ú])('+esc(k)+')(?![\\wÀ-ú])','i');const m=no.data.match(re);if(m){const i=m.index+m[1].length;const fim=no.splitText(i);const resto=fim.splitText(m[2].length);const sp=document.createElement('span');sp.className='termo';sp.dataset.k=k;sp.textContent=fim.data;fim.replaceWith(sp);usados.add(G[k]);n++;break}}})})});
+</script>
+</body></html>
