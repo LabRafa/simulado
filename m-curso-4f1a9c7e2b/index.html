@@ -398,7 +398,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261202133004'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261202134208'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1014,7 +1014,7 @@ function evaVivo(){ const P=ajAtual(); const c=new THREE.Color(P.corBase||S.evaC
 function nova(L){ L.id=S.nextId++; L.x=S.info.folha_mm[0]/2; L.y=S.info.folha_mm[1]/2; L.rot=0; S.camadas.push(L); S.sel=L.id; ui(); redesenhar(); }
 async function carregaFonte(f){
   if(f._ok) return; const ff=new FontFace(f.id,f.buf?f.buf:`url(${f.arquivo})`); await ff.load(); document.fonts.add(ff); f._ok=true; delete capRef[f.id]; }
-const ALT_FONTE_MM={};       // altura REAL do alfabeto impresso de cada fonte (mm). Padrão 13 mm = alfabeto do Rafa Adesivos. Mudou o tamanho de uma fonte? Ponha aqui: {'Anton-Regular':12}
+const ALT_FONTE_MM={'Undercover-Regular':10.9};       // altura REAL do alfabeto impresso de cada fonte (mm). Padrão 13 mm = alfabeto do Rafa Adesivos. Mudou o tamanho de uma fonte? Ponha aqui: {'Anton-Regular':12}
 const altFonte=id=>ALT_FONTE_MM[id]||13;
 async function criaSlot(n,texto,padrao){
   const f=S.fonteSel||S.catalogo.fontes[0]; await carregaFonte(f);
