@@ -1,12 +1,6 @@
 {
  "fontes": [
   {
-   "id": "CBF2026",
-   "nome": "CBF 2026",
-   "arquivo": "assets/fontes/CBF2026.ttf",
-   "grupo": "Rafa"
-  },
-  {
    "id": "Flamengo-Vintage-v1.3",
    "nome": "Flamengo Vintage",
    "arquivo": "assets/fontes/Flamengo-Vintage-v1.3.otf",
@@ -61,9 +55,27 @@
    "grupo": "Google"
   },
   {
+   "id": "PirataOne-Regular",
+   "nome": "PirataOne",
+   "arquivo": "assets/fontes/PirataOne-Regular.ttf",
+   "grupo": "Google"
+  },
+  {
    "id": "RussoOne-Regular",
    "nome": "RussoOne",
    "arquivo": "assets/fontes/RussoOne-Regular.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "UnifrakturCook-Bold",
+   "nome": "UnifrakturCook",
+   "arquivo": "assets/fontes/UnifrakturCook-Bold.ttf",
+   "grupo": "Google"
+  },
+  {
+   "id": "UnifrakturMaguntia-Book",
+   "nome": "UnifrakturMaguntia Book",
+   "arquivo": "assets/fontes/UnifrakturMaguntia-Book.ttf",
    "grupo": "Google"
   }
  ],
