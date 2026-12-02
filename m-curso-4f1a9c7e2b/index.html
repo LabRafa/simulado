@@ -294,7 +294,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   <div class="col-esq">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
       <h1>Protetor modelo 3D</h1>
-      <span class="dica" id="medidas"></span><button id="b-cliente" hidden>Ver como cliente</button> <button id="b-rosto" title="Abre outra janela com um rosto 3D usando o protetor">Ver no rosto (outra janela)</button>
+      <span class="dica" id="medidas"></span><button id="b-cliente" hidden>Ver como cliente</button> <button id="b-rosto" title="Abre outra janela com um rosto 3D usando o protetor">Ver no rosto (outra janela)</button> <button id="b-compartilhar" title="Gera um arquivo para criar um link só de visualização, sem edição">Compartilhar (só ver)</button>
     </div>
     <div class="cartao" id="palco">
       <div class="barra">
@@ -398,7 +398,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261202132735'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261202133004'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1511,6 +1511,7 @@ document.addEventListener('paste',e=>{ const it=[...(e.clipboardData?.items||[])
     if(av<at){ t.repeat.set(av/at,1); t.offset.set((1-av/at)*0.3,0); } else { t.repeat.set(1,at/av); t.offset.set(0,(1-at/av)/2); } t.needsUpdate=true; window.__sujar&&window.__sujar(900); };
   window.__fundoCiclo=()=>{ const ordem=['claro','ceu','campo','academia','preto']; const i=ordem.indexOf(FUNDOS[fi][0]); window.__fundoSet(ordem[(i+1)%ordem.length]); }; }
 $('#b-rosto').onclick=()=>window.open('boca.html','janela-boca','width=1000,height=760');
+$('#b-compartilhar').onclick=()=>{ try{ const sn=window.ProtetorModelo.snapshot(); const o={v:1,img:sn.folha.toDataURL('image/jpeg',0.92),w:sn.folha.width,h:sn.folha.height,eva:sn.eva,interna:sn.interna,nome:($('#t1')&&$('#t1').value)||'',estilo:S.estiloId||'medio',em:new Date().toISOString()}; const blob=new Blob([JSON.stringify(o)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='protetor-compartilhar.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); const av=$('#medidas'); if(av) av.textContent='Arquivo protetor-compartilhar.json baixado. Envie ele para gerar o link só de visualização.'; }catch(e){ alert('Não consegui gerar o arquivo: '+e.message); } };
 window.ProtetorModelo={snapshot:()=>({folha,eva:'#'+evaVivo().getHexString(),interna:'#'+(S.cor1?evaVivoDe(S.cor1):evaVivo()).getHexString()}),logo:lerArquivoLogo,estado:S,pedido,adicionarTexto:addTexto,adicionarAdesivo:addAdesivo,redesenhar};
 { let ultimo=''; const publica=()=>{ try{ const s=window.ProtetorModelo.snapshot(); const j=JSON.stringify({img:s.folha.toDataURL('image/jpeg',0.93),w:s.folha.width,h:s.folha.height,eva:s.eva,interna:s.interna}); if(j===ultimo) return; ultimo=j; localStorage.setItem('protetor3d_snap',j); }catch(e){} }; setInterval(publica,1500); }   // 20/11/2026: a janela 'Protetor na boca' (boca.html) abre sozinha e pega o protetor daqui, sem precisar do botão da tela
 iniciar().catch(e=>{ $('#aviso').textContent='Erro ao iniciar: '+e.message; console.error(e); });
