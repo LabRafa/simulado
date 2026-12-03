@@ -226,6 +226,14 @@ html.restrito .p[data-p="logo"],html.restrito .p[data-p="sorriso"]{display:none!
 #sh-dock button{background:none;border:0;color:var(--tinta);font:600 15px "Instrument Sans",sans-serif;padding:13px 24px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 #sh-dock button:hover{background:rgba(23,25,28,.06)}
 #sh-dock button.on{background:var(--tinta);color:#fff}
+#sh-cor{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;padding:5px;background:rgba(251,250,247,.92);backdrop-filter:blur(10px);border:1px solid var(--linha);border-radius:99px;box-shadow:0 10px 30px rgba(23,25,28,.14)}
+#sh-cor button{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;color:var(--tinta);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sh-cor button:hover{background:rgba(23,25,28,.07)}
+#sh-cor button:active{transform:scale(.88)}
+#sh-cor button:focus-visible{outline:3px solid #1b6dff;outline-offset:2px}
+#sh-cor-bola{width:40px;height:40px;margin:0 2px;border-radius:50%;background:#111;border:3px solid #fbfaf7;box-shadow:0 0 0 1.5px rgba(23,25,28,.3);transition:background .25s}
+#sh-cor-nome{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);font:600 13.5px "Instrument Sans",sans-serif;background:var(--tinta);color:#fff;border-radius:99px;padding:6px 14px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#sh-cor-nome.on{opacity:1;transform:translate(-50%,0)}
 #sh-folha{width:0;overflow:hidden;background:var(--cartao);border-left:1px solid var(--linha);transition:width .35s cubic-bezier(.2,.8,.2,1);flex:none}
 #sh-folha.on{width:400px}
 #sh-folha .miolo{width:400px;height:100%;padding:22px 24px 28px;overflow:auto;display:flex;flex-direction:column}
@@ -280,6 +288,7 @@ html.restrito .p[data-p="logo"],html.restrito .p[data-p="sorriso"]{display:none!
   #sh-palco{flex:1}
   #shell .marca{left:16px;top:14px;font-size:20px}
   #sh-dock{bottom:14px}
+  #sh-cor{bottom:80px}
   #sh-dock button{padding:12px 10px;font-size:13.5px}
   #sh-folha{width:100%;height:0;border-left:0;border-top:1px solid var(--linha);transition:height .35s cubic-bezier(.2,.8,.2,1)}
   #sh-folha.on{width:100%;height:50vh}
@@ -401,7 +410,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261202134746'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261203025528'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -425,6 +434,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   <div id="sh-lib" role="dialog" aria-modal="true" aria-label="Meus protetores"><div class="cx"><h3>Meus protetores</h3><div id="lib-lista"></div><div class="bt"><button id="lib-x" type="button">Fechar</button></div></div></div>
   <button id="sh-enviar" type="button">Arquivo da gráfica</button>
     <nav id="sh-dock" role="tablist" aria-label="O que mudar"><button role="tab" aria-selected="false" data-p="cores">Cores</button><button role="tab" aria-selected="false" data-p="nome">Nome</button><button role="tab" aria-selected="false" data-p="logo">Logotipo</button><button role="tab" aria-selected="false" data-p="sorriso">Ornamentais</button></nav>
+    <div id="sh-cor" role="group" aria-label="Trocar a cor do protetor"><span id="sh-cor-nome" role="status" aria-live="polite"></span><button id="sh-cor-ant" type="button" aria-label="Cor anterior" title="Cor anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="sh-cor-bola" aria-hidden="true"></span><button id="sh-cor-prox" type="button" aria-label="Próxima cor" title="Próxima cor"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <aside id="sh-folha" aria-label="Opções"><div class="miolo">
     <div class="topo"><b id="sh-tit"></b><button id="sh-ok">Pronto</button></div>
@@ -466,6 +476,14 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
   const mv=(a,b)=>{ const x=document.getElementById(a),y=document.getElementById(b); if(x&&y) y.append(x); };
   sh.querySelector('#sh-palco').insertBefore(document.getElementById('palco'),sh.querySelector('.marca'));
   mv('cores','g-ext'); mv('cores-c1','g-int'); mv('cores-t1','g-ad'); mv('t1','g-nome'); mv('fontes','g-fontes');
+  // 03/12/2026 (pedido do Rafael): seletor de cor "‹ ● ›" sobre o protetor, sem abrir o menu de cores. Usa os mesmos botões da aba Cores.
+  { const bola=document.getElementById('sh-cor-bola'), nm=document.getElementById('sh-cor-nome'); let tn=0;
+    const lista=()=>[...document.querySelectorAll('#cores .cor')];
+    const sinc=()=>{ const a=lista().find(b=>b.classList.contains('ativa')); if(a){ bola.style.background=getComputedStyle(a).backgroundColor; bola.title=a.title||''; return a; } if(window.__evaCor){ bola.style.background=window.__evaCor; bola.title='Cor personalizada'; } return null; };      // cor fora da lista (ex.: link de compartilhar) = mostra a cor real do protetor
+    const alvo=document.getElementById('g-ext'); if(alvo) new MutationObserver(sinc).observe(alvo,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    const passo=d=>{ const L=lista(); if(!L.length) return; const i=L.findIndex(b=>b.classList.contains('ativa')); L[i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length].click(); const a=sinc(); if(a){ nm.textContent=a.title||''; nm.classList.add('on'); clearTimeout(tn); tn=setTimeout(()=>nm.classList.remove('on'),1300); } };
+    document.getElementById('sh-cor-ant').addEventListener('click',()=>passo(-1)); document.getElementById('sh-cor-prox').addEventListener('click',()=>passo(1));
+    sinc(); }
   const t1=document.getElementById('t1'); t1.placeholder='Digite o nome'; t1.autocomplete='off';
   const arq=document.getElementById('logo-arq'); const soltar=sh.querySelector('#g-soltar'); soltar.append(arq);
   mv('logo-colar','g-colar'); mv('logo-aviso','g-aviso');
@@ -617,7 +635,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 const $ = s => document.querySelector(s);
-const MOBILE=/[?&]pc/.test(location.search)?false:/[?&]cel/.test(location.search)?true:((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820||(navigator.deviceMemory&&navigator.deviceMemory<=4));   // 29/11/2026: perfil LEVE (celular): menos pixels, textura menor, sem SMAA, brilho do adesivo menor, desenha so quando muda
+const MOBILE=/[?&]pc/.test(location.search)?false:/[?&]cel/.test(location.search)?true:/^#r=/.test(location.hash)?true:((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820||(navigator.deviceMemory&&navigator.deviceMemory<=4));   // 29/11/2026: perfil LEVE (celular): menos pixels, textura menor, sem SMAA, brilho do adesivo menor, desenha so quando muda
 let PXMM = MOBILE?20:32;                       // pixels da folha por milímetro (nitidez da textura)
 const METAL={prata:{nome:'Prata (resina arenosa)',css:'linear-gradient(135deg,#f7f9fb,#9aa2a9 55%,#e3e7ea)',par:[[0,'#f7f9fb'],[0.3,'#cbd1d6'],[0.5,'#8d959c'],[0.62,'#dfe3e7'],[1,'#a9b0b6']]},
  ouro:{nome:'Dourado (resina arenosa)',linha:true,css:'linear-gradient(135deg,#fff3b0,#b98a1f 55%,#f3d77a)',par:[[0,'#fff1a8'],[0.3,'#e8c14a'],[0.5,'#a8791a'],[0.62,'#f3d77a'],[1,'#c79a2e']]},
@@ -1097,7 +1115,7 @@ function montaCores1(){ montaBarraTransl(); const b=$('#cores-c1'); if(!b) retur
   const ig=document.createElement('button'); ig.className='cor'+(!S.cor1?' ativa':''); ig.title='Igual à camada externa'; ig.style.background='repeating-linear-gradient(45deg,#fff,#fff 4px,#cfd3cb 4px,#cfd3cb 8px)';
   ig.onclick=()=>{ S.cor1=null; S.editaInt=false; ui(); montaAjustes(); aplicarAjustes(); }; b.append(ig);
   CORES.forEach(([n,hx])=>{ const x=document.createElement('button'); x.className='cor'+(S.cor1&&S.cor1.toLowerCase()===hx.toLowerCase()?' ativa':''); x.style.background=hx.toLowerCase()==='#d4d4d4'?'#ffffff':(((S.ajCor[hx.toLowerCase()]||{}).corBase)||hx); x.title=n; x.onclick=()=>{ S.cor1=hx; ui(); montaAjustes(); aplicarAjustes(); }; b.append(x); }); }
-function ui(){ montaCores1();
+function ui(){ window.__evaCor=S.evaCor; montaCores1();
   $('#cores').innerHTML=''; CORES.forEach(([n,h])=>{ const b=document.createElement('button'); b.className='cor'+(S.evaCor.toLowerCase()===h.toLowerCase()?' ativa':''); b.style.background=h.toLowerCase()==='#d4d4d4'?'#ffffff':(((S.ajCor[h.toLowerCase()]||{}).corBase)||h); b.title=n;
     b.onclick=()=>{ S.evaCor=h; ui(); montaAjustes(); aplicarAjustes(); }; $('#cores').append(b); });
   const cm=$('#camadas'); cm.innerHTML=S.camadas.length?'':'<div class="vazio">Nada aplicado ainda. Adicione um texto ou um adesivo.</div>';
@@ -1310,7 +1328,8 @@ function trocaPR(v){ renderer.setPixelRatio(v); const w=palco.clientWidth,h=palc
 (function laco(){ requestAnimationFrame(laco); { const agora=performance.now(); if(document.hidden) return;
   if(!girando&&agora>ateQuando+400&&!refinado&&false&&PR_NITIDO>PR_BASE+0.1&&compositor){ try{ trocaPR(PR_NITIDO); refinado=true; ultimoRender=0; }catch(e){ refinado=true; } }
   else if(refinado&&(girando||agora<=ateQuando)){ try{ trocaPR(PR_BASE); }catch(e){} refinado=false; ultimoRender=0; }
-  if(!girando&&agora>ateQuando&&agora-ultimoRender<2500&&!(refinado&&ultimoRender===0)) return; ultimoRender=agora; }
+  if(!girando&&agora>ateQuando&&agora-ultimoRender<2500&&!(refinado&&ultimoRender===0)) return; ultimoRender=agora;
+  { const dq=agora-(window.__uq||0); window.__uq=agora; if(dq>0&&dq<250){ window.__ms=(window.__ms||16)*0.88+dq*0.12; window.__nq=(window.__nq||0)+1; if(window.__nq>45&&window.__ms>(window.__LIM||34)){ const pr0=renderer.getPixelRatio(); if(pr0>0.82){ try{ trocaPR(Math.max(0.8,pr0*0.85)); }catch(e){} } window.__ms=16; window.__nq=0; } } else { window.__nq=0; } } }   // 02/12/2026: qualidade adaptativa: se os quadros passam de ~34 ms (menos de 30 por segundo) enquanto mexe, baixa a resolucao em passos de 15% (minimo 0,8); so desce, volta ao recarregar
   if(girando){ const q=new THREE.Quaternion().setFromAxisAngle(eixo.copy(cam.up).normalize(),0.007); cam.position.sub(ctl.target).applyQuaternion(q).add(ctl.target); }
   renderGlow(); ctl.update(); cam.updateMatrixWorld(); uSolV.value.copy(solMundo).transformDirection(cam.matrixWorldInverse); (compositor||renderer).render(cena,cam); })();
 
