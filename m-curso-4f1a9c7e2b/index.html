@@ -416,7 +416,7 @@ button.mini{padding:1px 7px;font-size:11px;margin-left:8px;font-weight:400}
 
 <script>
 /* ATUALIZACAO AUTOMATICA (29/11/2026): se existe versao mais nova publicada, a pagina recarrega sozinha uma vez */
-(function(){ const APP_V='20261203031810'; if(APP_V.startsWith('__')) return;
+(function(){ const APP_V='20261204101006'; if(APP_V.startsWith('__')) return;
   const consulta=()=>fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   try{ consulta().then(j=>{ if(j&&j.v&&j.v!==APP_V&&sessionStorage.getItem('pv_recarregou')!==j.v){ sessionStorage.setItem('pv_recarregou',j.v); const u=new URL(location.href); u.searchParams.set('u',j.v); location.replace(u.toString()); } }); }catch(e){}
   /* pagina aberta ha muito tempo: avisa que existe versao nova (nao recarrega sozinha para nao perder logotipos ainda nao salvos) */
@@ -1403,7 +1403,7 @@ async function iniciar(){
   const idSalvo=(()=>{ try{ return localStorage.getItem('protetor3d_estilo'); }catch(e){ return null; } })();
   const inicial=lista.find(e=>e.id===idSalvo)||lista.find(e=>e.id==='medio')||lista[0]||{id:'medio',nome:'Médio',arquivo:'protetor.glb'};
   const [info0,cat]=await Promise.all([fetch('modelo-info.json').then(r=>r.json()),fetch('catalogo.json').then(r=>r.json())]); const info=inicial.info||info0;
-  S.info=info; S.catalogo=cat; try{ await window.__carregaFontesUsuario(cat); }catch(e){} [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
+  S.info=info; S.catalogo=cat; try{ await window.__carregaFontesUsuario(cat); }catch(e){} try{ const oe=new FontFace('OldEnglishLocal','local("Old English Text MT"), local("OldEnglishTextMT")'); await oe.load(); document.fonts.add(oe); cat.fontes.splice(1,0,{id:'OldEnglishLocal',nome:'Old English Text MT',grupo:'Google',_ok:true}); }catch(e){}   /* fonte do proprio aparelho: o arquivo NAO vai pro site (licenca Microsoft) */ [FW,FH]=[Math.round(info.folha_mm[0]*PXMM),Math.round(info.folha_mm[1]*PXMM)];
   [folha,mascarada,prev,alturaRaw,alturaFin,alturaGlow,metalCv,rugCv,bordaCv,emiCv,tmpGraoCv,bandaCv].forEach(c=>{c.width=FW;c.height=FH;});
   $('#medidas').textContent=`Faixa de ${info.folha_mm[0]} × ${info.folha_mm[1]} mm · protetor ${info.largura_modelo_mm} × ${info.profundidade_mm} mm`;
   mascara=await new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.src='folha-contorno.png';});
@@ -1435,7 +1435,7 @@ async function iniciar(){
   const salvo=carregar();
   S.semNome=!!(salvo&&salvo.semNome);
   if(salvo){ S.evaCor=salvo.evaCor||S.evaCor; S.cor1=salvo.cor1||null; S.camadas=(salvo.camadas||[]); S.nextId=1+Math.max(0,...S.camadas.map(l=>l.id)); S.sel=S.camadas.length?S.camadas[S.camadas.length-1].id:null;
-    for(const L of S.camadas){ if(L.tipo==='texto'){ const f=cat.fontes.find(x=>x.id===L.fonte); if(f) await carregaFonte(f); } else imagem(L.arquivo); } }
+    for(const L of S.camadas){ if(L.tipo==='texto'){ if(L.fonte==='OldEnglishLocal'&&!cat.fontes.some(x=>x.id===L.fonte)) L.fonte='UnifrakturMaguntia-Book'; const f=cat.fontes.find(x=>x.id===L.fonte); if(f) await carregaFonte(f); } else imagem(L.arquivo); } }
   ligaAjustes(); montaCatalogo(); ui(); S.ajInicio=JSON.stringify({aj:S.aj,ajCor:S.ajCor}); montaAjustes(); aplicarAjustes();
   { const tx=S.camadas.filter(l=>l.tipo==='texto'&&!l.slot); if(!slotL(1)&&tx[0]) tx.shift().slot=1; if(!slotL(2)&&tx[0]) tx.shift().slot=2; }      // projetos antigos
   S.camadas.forEach(L=>{ if(L.tipo==='texto') L.h=altFonte(L.fonte); });      // projeto salvo antes da trava: volta ao tamanho fixo da fonte
